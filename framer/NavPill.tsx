@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
@@ -347,9 +347,31 @@ export default function NavPill(props: Props) {
             setNameSize(Math.floor(size * 10) / 10)
             setNameShift(inks.map((i) => -(i.lsb * size) / 100))
         }
-        const ready = (document as any).fonts && (document as any).fonts.ready
-        ready ? ready.then(fit) : fit()
+        // Measure only once Jost is really loaded, or the trim uses the fallback font's letters.
+        const fonts = (document as any).fonts
+        if (fonts && fonts.load) fonts.load(`${nameWeight} 100px "Jost KD"`).then(fit, fit)
+        else fit()
     }, [open, wide, nameWeight])
+
+    // A touch of motion: when the pill changes shape (menu opens, search stretches it),
+    // glide from the old width to the new one instead of jumping. Skipped for reduced motion.
+    const pillEl = useRef<HTMLDivElement>(null)
+    const pillW = useRef(0)
+    useLayoutEffect(() => {
+        const el = pillEl.current
+        if (!el) return
+        const to = el.getBoundingClientRect().width
+        const from = pillW.current
+        pillW.current = to
+        const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        if (!from || Math.abs(from - to) < 2 || still || !el.animate) return
+        el.style.overflow = "hidden"
+        const a = el.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" })
+        a.onfinish = a.oncancel = () => { el.style.overflow = "" }
+        for (const c of Array.from(el.children) as HTMLElement[]) {
+            if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: "ease-out" })
+        }
+    }, [open, searching, wide])
 
     // Project pages: the pill slides away while reading down and comes back on scroll up.
     useEffect(() => {
@@ -467,7 +489,7 @@ export default function NavPill(props: Props) {
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const pill = (
-        <div style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, transition: "width .3s cubic-bezier(.2,.8,.2,1)", display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
             {open ? (
                 <>
                     {!searching ? themeSwitch : null}

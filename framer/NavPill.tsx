@@ -352,20 +352,43 @@ export default function NavPill(props: Props) {
         const fit = () => {
             const box = lines[0]!.parentElement ? lines[0]!.parentElement!.clientWidth : 0
             if (!box) return
-            const ctx = document.createElement("canvas").getContext("2d")
+            // Find each letter's real ink edges by drawing it and scanning the pixels.
+            // (measureText's bounding box comes back wrong in iPhone Safari, which left the name off by ~14px.)
+            const cv = document.createElement("canvas")
+            cv.width = 300
+            cv.height = 260
+            const ctx = cv.getContext("2d", { willReadFrequently: true } as any) as CanvasRenderingContext2D | null
+            const O = 50 // drawing origin, leaves room for ink that pokes left of it
+            const edges = (ch: string) => {
+                if (!ctx) return { left: 0, right: 0, adv: 0 }
+                ctx.clearRect(0, 0, cv.width, cv.height)
+                ctx.font = `${nameWeight} 200px "Jost KD"`
+                ctx.fillStyle = "#000"
+                ctx.textBaseline = "alphabetic"
+                ctx.fillText(ch, O, 200)
+                const d = ctx.getImageData(0, 0, cv.width, cv.height).data
+                let lo = -1
+                let hi = -1
+                for (let x = 0; x < cv.width; x++) {
+                    for (let y = 0; y < cv.height; y++) {
+                        if (d[(y * cv.width + x) * 4 + 3] > 40) {
+                            if (lo < 0) lo = x
+                            hi = x
+                            break
+                        }
+                    }
+                }
+                const adv = ctx.measureText(ch).width
+                return lo < 0 ? { left: 0, right: adv / 2, adv: adv / 2 } : { left: (lo - O) / 2, right: (hi + 1 - O) / 2, adv: adv / 2 } // back to 100px units
+            }
             const cur = parseFloat(lines[0]!.style.fontSize) || 72
             const inks = lines.map((el) => {
                 const text = el!.textContent || ""
                 const adv = (el!.getBoundingClientRect().width / cur) * 100 // at 100px, includes tracking
-                let lsb = 0
-                let rsb = 0
-                if (ctx) {
-                    ctx.font = `${nameWeight} 100px "Jost KD"`
-                    const first = ctx.measureText(text[0])
-                    const last = ctx.measureText(text[text.length - 1])
-                    lsb = -first.actualBoundingBoxLeft
-                    rsb = last.width - last.actualBoundingBoxRight
-                }
+                const first = edges(text[0])
+                const last = edges(text[text.length - 1])
+                const lsb = first.left
+                const rsb = last.adv - last.right
                 return { ink: adv + 3 - lsb - rsb, lsb } // +3 undoes the trailing -0.03em
             })
             const widest = Math.max(inks[0].ink, inks[1].ink)

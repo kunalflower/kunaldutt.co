@@ -1,3 +1,7 @@
-# Kunal Dutt CV
+# kunaldutt.co
 
-A paged web CV with zoom, paper size and print-to-PDF. Edit the `CV` list near the bottom of `index.html`, then push; GitHub Pages redeploys automatically.
+Kunal Dutt's website, moving here from Framer one page at a time. Served by GitHub Pages.
+
+- `resume/` is the paged web CV (zoom, paper size, print to PDF).
+- `data/cv.json` holds the CV content. Edit it and push; the GitHub page and the Framer `/resume` page both read it.
+- `index.html` redirects to the CV until the homepage moves over.

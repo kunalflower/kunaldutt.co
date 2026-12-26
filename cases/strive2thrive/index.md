@@ -3,6 +3,9 @@ title: Strive2Thrive
 lede: Redesigning wellness at Pitzer College.
 color: #468D60
 color_dark: #8FD0A6
+ink: #134E9B
+ink_dark: #ADCDF5
+figures: whole
 bloom:
   - "#F37C81"
   - "#CFA8CD"
@@ -23,7 +26,7 @@ Strive2Thrive is Pitzer's mental health and well-being initiative. Foundational 
 
 I was hired in the spring of my first year to improve Strive2Thrive's service delivery and help increase student engagement, which ultimately led to new demonstrated need. This helped double the program's student and social worker staff, alongside the introduction of Masters of Social Work (MSW) interns. We also received a dedicated office on Pitzer's campus, centralizing and improving collaboration.
 
-![The new Strive2Thrive logo: a green cactus with the S2T letter mark, a wellness flower on top, in an orange Pitzer College pot](logo.svg#fit) ![The eight dimensions of wellness as interlaced circles around the S2T letter mark](dimensions.svg#fit)
+![The new Strive2Thrive logo: a green cactus with the S2T letter mark, a wellness flower on top, in an orange Pitzer College pot](logo.svg) ![The eight dimensions of wellness as interlaced circles around the S2T letter mark](dimensions.svg)
 
 ## The problem
 
@@ -33,7 +36,7 @@ Across posters, handouts, and digital content, the identity system lacked consis
 
 This disconnect showed up in more formal spaces too. In student senate meetings and open forum comments, students would voice frustration that Pitzer "didn't offer therapy or mental health services," and I would realize they genuinely had no idea Strive2Thrive existed as a support resource.
 
-![The original logo: a cartoon cactus with S2T painted on it](old-logo.jpg#fit) ![The original eight dimensions wheel](old-dimensions.jpg#fit) ![An original Intellectual Wellness poster on brown paper texture](old-poster.jpg#fit)
+![The original logo: a cartoon cactus with S2T painted on it](old-logo.jpg) ![The original eight dimensions wheel](old-dimensions.jpg) ![An original Intellectual Wellness poster on brown paper texture](old-poster.jpg)
 
 ## Design research
 
@@ -53,7 +56,7 @@ The letter mark S2T is designed to look like a heart. The font, Avant Garde Goth
 
 The logo and the dimensions of wellness were designed in concert with one another. I chose to interlace circles to visually convey the interconnectedness of each dimension and the holistic intention of the design. When these circles converge, they form the wellness flower atop the cactus.
 
-![The eight dimension circles around the cactus logo](dimensions-1.jpg#fit) ![The circles drawing in, with the wellness flower forming in the centre](dimensions-2.jpg#fit) ![The circles fully converged into the wellness flower](dimensions-3.jpg#fit)
+![The eight dimension circles around the cactus logo](dimensions-1.jpg) ![The circles drawing in, with the wellness flower forming in the centre](dimensions-2.jpg) ![The circles fully converged into the wellness flower](dimensions-3.jpg)
 
 ## An adaptable logo
 

@@ -49,7 +49,15 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="da
 @keyframes cs-bloom{from{transform:rotate(var(--a)) translateY(0) scale(.35);opacity:0}}
 body[framestack-theme="dark"] .cs-bloom i,body[data-framer-theme="dark"] .cs-bloom i{mix-blend-mode:normal;opacity:.62}
 @media (prefers-reduced-motion:reduce){.cs-bloom i{animation:none}}
-@media (max-width:640px){.cs-head{grid-template-columns:1fr}.cs-bloom{order:-1;width:150px}}
+@media (max-width:640px){.cs-bloom{width:76px}.cs-head{gap:16px}
+  .cs-facts{grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:24px}.cs-facts dd{font-size:0.9375rem;line-height:1.35}
+  .cs-lede{margin-top:14px}.cs-story{margin-top:40px}}
+.cs[data-body]{--cs-ink:var(--cs-i)}
+body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[data-body]{--cs-ink:var(--cs-id)}
+.cs[data-ink] .cs-story h2{color:var(--cs-c)}
+body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme="dark"] .cs[data-ink] .cs-story h2{color:var(--cs-cd)}
+.cs-figs.whole{display:flex;align-items:flex-start}.cs-figs.whole figure{flex:1 1 0;min-width:0}
+.cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs img.fit{object-fit:contain!important}
 `;
@@ -66,7 +74,7 @@ function parse(src) {
   return { data, body: m ? m[2] : src };
 }
 
-function story(body, base) {
+function story(body, base, whole = false) {
   const url = u => esc(new URL(u, base).href);
   const inline = s => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
@@ -76,7 +84,7 @@ function story(body, base) {
     if (/^- /.test(b) && b.split("\n").every(l => /^- /.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
     const imgs = [...b.matchAll(imgRe)];
     if (imgs.length && !b.replace(imgRe, "").trim())
-      return `<div class="cs-figs n${imgs.length}">${imgs.map(([, a, u]) => `<figure><img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}></figure>`).join("")}</div>`;
+      return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure><img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}></figure>`).join("")}</div>`;
     return `<p>${inline(b.replace(/\n/g, " "))}</p>`;
   }).join("\n");
 }
@@ -89,7 +97,8 @@ export function renderCase(root, src, base) {
     document.head.appendChild(st);
   }
   const slides = Array.isArray(d.slides) ? d.slides : [];
-  const ink = d.color ? ` data-ink style="--cs-c:${esc(d.color)};--cs-cd:${esc(d.color_dark || d.color)}"` : "";
+  const vars = [d.color && `--cs-c:${esc(d.color)};--cs-cd:${esc(d.color_dark || d.color)}`, d.ink && `--cs-i:${esc(d.ink)};--cs-id:${esc(d.ink_dark || d.ink)}`].filter(Boolean).join(";");
+  const ink = (d.color ? " data-ink" : "") + (d.ink ? " data-body" : "") + (vars ? ` style="${vars}"` : "");
   root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
   ${Array.isArray(d.bloom) && d.bloom.length ? `<div class="cs-head"><div>` : ""}
   <h1 class="cs-title">${esc(d.title)}</h1>
@@ -99,8 +108,12 @@ export function renderCase(root, src, base) {
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-  <div class="cs-story">${story(body, base)}</div>
+  <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
 </article>`;
+  root.querySelectorAll(".cs-figs.whole img").forEach(img => {
+    const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);
+    img.complete ? fit() : img.addEventListener("load", fit, { once: true });
+  });
   const track = root.querySelector(".cs-track");
   if (track) {
     const [prev, next] = root.querySelectorAll(".cs-nav button"), count = root.querySelector(".cs-count");

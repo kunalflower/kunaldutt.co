@@ -1,4 +1,8 @@
 ---
+color: #A75A3A
+color_dark: #E2A585
+ink: #723D27
+ink_dark: #E2BCAC
 title: AbilityFirst Sensory Garden
 lede: A redesign of the courtyard at AbilityFirst Claremont, co-designed with the staff and kids who use it every day.
 cover: table-after.jpg

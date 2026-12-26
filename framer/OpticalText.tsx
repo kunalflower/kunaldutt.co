@@ -5,6 +5,7 @@ import { addPropertyControls, ControlType } from "framer"
 // live on GitHub (assets/optical.js, assets/optical/jost.json); this only loads them.
 // The page first shows the words with plain tracking (also what search engines, Reader view
 // and screen readers get), then the measured per-letter spacing replaces it.
+// A line break in the text (Shift+Enter in the Text box) always starts a new line, at every size.
 const SRC = "https://kunalflower.github.io/kunaldutt.co/assets/optical.js"
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 
@@ -59,7 +60,7 @@ export default function OpticalText(props: Props) {
     return (
         <Tag
             ref={el}
-            style={{ margin: 0, width: "100%", fontFamily: '"Jost KD", Jost, Futura, sans-serif', fontFeatureSettings: '"ss01"', fontSize: size, fontWeight: weight, letterSpacing: `${tracking}em`, lineHeight, color, ...style }}
+            style={{ margin: 0, width: "100%", fontFamily: '"Jost KD", Jost, Futura, sans-serif', fontFeatureSettings: '"ss01"', fontSize: size, fontWeight: weight, letterSpacing: `${tracking}em`, lineHeight, color, whiteSpace: "pre-line", ...style }}
             dangerouslySetInnerHTML={{ __html: esc(text) }}
         />
     )

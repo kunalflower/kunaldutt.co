@@ -1,4 +1,4 @@
-// Rainbow Bubbles page renderer. Same building blocks as the About page: the site's type scale,
+// Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
 import { ROOT, esc, getJSON, loadType } from "./site.js";
 
@@ -36,9 +36,27 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-stack li h3{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
 .bb-stack li p{font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
 .bb-stack li:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font:var(--body);color:var(--bb-soft);z-index:1}
+.bb-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:clamp(40px,6vw,72px) 0 0}
+.bb-fact{background:var(--bb-card);border-radius:24px;padding:clamp(20px,2.5vw,28px)}
+.bb-fact b{display:block;font:var(--h1);letter-spacing:var(--h1-tracking);color:var(--bb-blue);white-space:nowrap}
+.bb-fact span{display:block;font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
+.bb-lede{font:var(--body);color:var(--bb-soft);margin:-4px 0 20px;max-width:56ch}
+.bb-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.bb-week li:first-child{grid-column:span 2;grid-row:span 2}
+.bb-week img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:24px;background:var(--bb-card)}
+.bb-week li:first-child img{aspect-ratio:auto;height:calc(100% - 34px)}
+.bb-week li:nth-child(6),.bb-week li:nth-child(7){grid-column:span 2}
+.bb-week li:nth-child(6) img,.bb-week li:nth-child(7) img{aspect-ratio:4/3}
+.bb-week figcaption{font:var(--fine);color:var(--bb-soft);margin:8px 2px 0}
+.bb-next{display:block;margin:clamp(56px,8vw,96px) 0 0;background:var(--bb-card);border-radius:24px;padding:clamp(24px,3.5vw,40px);color:inherit;text-decoration:none}
+.bb-next .bb-kicker{margin:0 0 6px}
+.bb-next h3{font:var(--title);letter-spacing:var(--title-tracking);margin:0;color:var(--bb-blue)}
+.bb-next p{font:var(--body);color:var(--bb-soft);margin:10px 0 0;max-width:56ch}
+.bb-next:hover h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .bb-foot{font:var(--fine);color:var(--bb-soft);margin:48px 0 0}
 @media (max-width:820px){
   .bb-hero{grid-template-columns:1fr}
+  .bb-facts,.bb-week{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bb-moods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bb-stack{grid-template-columns:1fr}
   .bb-stack li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}
@@ -66,6 +84,15 @@ export function renderBubbles(root, d) {
       ${d.image ? `<img class="bb-img" src="${ROOT}bubbles/${esc(d.image.src)}" alt="${esc(d.image.alt)}" width="1000" height="1000">` : ""}
     </section>
 
+    ${d.facts ? `<div class="bb-facts">${d.facts.map(f => `<div class="bb-fact"><b>${esc(f.n)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>` : ""}
+
+    ${d.week ? `<h2 class="bb-h">${esc(d.week.title)}</h2>
+    ${d.week.intro ? `<p class="bb-lede">${esc(d.week.intro)}</p>` : ""}
+    <ul class="bb-week">${d.week.photos.map(p => `<li><figure style="margin:0;height:100%"><img src="${ROOT}bubbles/${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy"><figcaption>${esc(p.caption)}</figcaption></figure></li>`).join("")}</ul>` : ""}
+
+    ${d.studio ? `<h2 class="bb-h">At the midterm</h2>
+    <div class="bb-cards">${d.studio.map(p => `<div class="bb-card"><h3>${esc(p.name)}</h3><p>${esc(p.about)}</p></div>`).join("")}</div>` : ""}
+
     <h2 class="bb-h">Machines</h2>
     <div class="bb-cards">${(d.machines || []).map(m => `
       <div class="bb-card"><h3>${esc(m.name)}</h3><p class="bb-tag">${esc(m.state)}${m.id ? ` · ${esc(m.id)}` : ""}</p><p>${esc(m.about)}</p></div>`).join("")}
@@ -86,6 +113,8 @@ export function renderBubbles(root, d) {
 
     <h2 class="bb-h">How it works</h2>
     <ol class="bb-stack">${(d.stack || []).map(s => `<li><h3>${esc(s.name)}</h3><p>${esc(s.about)}</p></li>`).join("")}</ol>
+
+    ${d.next ? `<a class="bb-next" href="${esc(d.next.href)}"><p class="bb-kicker">${esc(d.next.label)}</p><h3>${esc(d.next.title)} →</h3><p>${esc(d.next.about)}</p></a>` : ""}
 
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;

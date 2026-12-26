@@ -1,92 +1,161 @@
 {
-  "note": "Content for the Rainbow Bubbles page (bubbles/ now; bubbles.kunaldutt.co later). 'machines' lists every bubble machine: add one and it appears. Keep secrets out: no Worker URL, token or device IDs (this repo is public). Facts come from rainbow-bubbles-ar/DEVLOG.md.",
-  "title": "Baby Bubbles",
-  "intro": "A clear acrylic box with a blower and a slowly turning wand wheel. An iPhone app, an Apple Watch and Siri drive it over the internet: pick a mood, breathe into your phone, or let your heartbeat set the bubbles.",
-  "image": {
-    "src": "baby.jpg",
-    "alt": "Baby Bubbles: a clear acrylic box with finger-jointed edges, a pink wand wheel and a blower inside, on a white table."
+ "note": "Content for the Baby Bubbles page (bubbles/ now; bubbles.kunaldutt.co later). 'machines' lists every bubble machine: add one and it appears. Keep secrets out: no Worker URL, token or device IDs (this repo is public). Facts come from rainbow-bubbles-ar/DEVLOG.md.",
+ "title": "Baby Bubbles",
+ "headline": "Seven days. 100 millimetres. Six ways to play.",
+ "intro": "A bubble machine I built in a week. Inside a clear acrylic box 100 mm tall sit a blower and a slowly turning wand wheel, and an iPhone app, an Apple Watch and Siri drive it over the internet: pick a mood, breathe into your phone, or let your heartbeat set the bubbles.",
+ "image": {
+  "src": "baby.jpg",
+  "alt": "Baby Bubbles: a clear acrylic box with finger-jointed edges, a pink wand wheel and a blower inside, on a white table."
+ },
+ "status": "Major Studio 1 Prototype · Parsons School of Design · 2026",
+ "machines": [
+  {
+   "name": "Little bubbles",
+   "id": "bubbles-01",
+   "state": "Built",
+   "about": "The first machine. A blower pushes air through a stepper-driven wand wheel that dips in soap and turns at up to 15 rpm, so the blower and the wheel can be tuned separately."
   },
-  "status": "Major Studio 1 Prototype · Parsons School of Design · 2026",
-  "machines": [
-    {
-      "name": "Little bubbles",
-      "id": "bubbles-01",
-      "state": "Built",
-      "about": "The first machine. A blower pushes air through a stepper-driven wand wheel that dips in soap and turns at up to 15 rpm, so the blower and the wheel can be tuned separately."
-    },
-    {
-      "name": "Big bubbles",
-      "state": "Planned",
-      "about": "The next machine, for bigger bubbles. Same app, same moods; one more line in the machine list."
-    }
-  ],
-  "moods": [
-    {
-      "name": "Drift",
-      "blower": 80,
-      "wheel": 3
-    },
-    {
-      "name": "Float",
-      "blower": 95,
-      "wheel": 7
-    },
-    {
-      "name": "Flurry",
-      "blower": 110,
-      "wheel": 11
-    },
-    {
-      "name": "Storm",
-      "blower": 125,
-      "wheel": 15
-    }
-  ],
-  "moodsNote": "Calibrated by eye on the real machine. Blower is 0–255 (anything on runs at 80 or more); wheel is in rpm.",
-  "play": [
-    {
-      "name": "Breath",
-      "about": "Blow into the iPhone's microphone and the blower follows your breath."
-    },
-    {
-      "name": "Hold",
-      "about": "Press and hold: one bubble burst that ramps from Drift to Storm over three seconds."
-    },
-    {
-      "name": "Heart",
-      "about": "Apple Watch reads your heart rate and the bubbles rise and settle with it. Sessions save as Mindful Minutes."
-    },
-    {
-      "name": "Painting",
-      "about": "Burst, Drip and Hold patterns for printing bubbles onto paper, or describe your own and an on-device model writes it."
-    },
-    {
-      "name": "Wand",
-      "about": "Turn the 3D model's wheel in the app and the real wheel turns with it."
-    },
-    {
-      "name": "Siri, Watch and Lock Screen",
-      "about": "Start, stop and pick a mood by voice, from the Watch crown, or from a Live Activity."
-    }
-  ],
-  "stack": [
-    {
-      "name": "App",
-      "about": "SwiftUI on iPhone and Apple Watch, with Liquid Glass and Jost"
-    },
-    {
-      "name": "Worker",
-      "about": "A Cloudflare Worker that checks the app and forwards each change"
-    },
-    {
-      "name": "Arduino Cloud",
-      "about": "Holds the machine's variables: blower speed, wheel speed, direction"
-    },
-    {
-      "name": "Machine",
-      "about": "An Arduino running the blower and the stepper wheel"
-    }
-  ],
-  "color": "#2C3983",
-  "colorDark": "#AEB8F2"
+  {
+   "name": "Big bubbles",
+   "state": "Planned",
+   "about": "The next machine, for bigger bubbles. Same app, same moods; one more line in the machine list."
+  }
+ ],
+ "moods": [
+  {
+   "name": "Drift",
+   "blower": 80,
+   "wheel": 3
+  },
+  {
+   "name": "Float",
+   "blower": 95,
+   "wheel": 7
+  },
+  {
+   "name": "Flurry",
+   "blower": 110,
+   "wheel": 11
+  },
+  {
+   "name": "Storm",
+   "blower": 125,
+   "wheel": 15
+  }
+ ],
+ "moodsNote": "Calibrated by eye on the real machine. Blower is 0–255 (anything on runs at 80 or more); wheel is in rpm.",
+ "play": [
+  {
+   "name": "Breath",
+   "about": "Blow into the iPhone's microphone and the blower follows your breath."
+  },
+  {
+   "name": "Hold",
+   "about": "Press and hold: one bubble burst that ramps from Drift to Storm over three seconds."
+  },
+  {
+   "name": "Heart",
+   "about": "Apple Watch reads your heart rate and the bubbles rise and settle with it. Sessions save as Mindful Minutes."
+  },
+  {
+   "name": "Painting",
+   "about": "Burst, Drip and Hold patterns for printing bubbles onto paper, or describe your own and an on-device model writes it."
+  },
+  {
+   "name": "Wand",
+   "about": "Turn the 3D model's wheel in the app and the real wheel turns with it."
+  },
+  {
+   "name": "Siri, Watch and Lock Screen",
+   "about": "Start, stop and pick a mood by voice, from the Watch crown, or from a Live Activity."
+  }
+ ],
+ "stack": [
+  {
+   "name": "App",
+   "about": "SwiftUI on iPhone and Apple Watch, with Liquid Glass and Jost"
+  },
+  {
+   "name": "Worker",
+   "about": "A Cloudflare Worker that checks the app and forwards each change"
+  },
+  {
+   "name": "Arduino Cloud",
+   "about": "Holds the machine's variables: blower speed, wheel speed, direction"
+  },
+  {
+   "name": "Machine",
+   "about": "An Arduino running the blower and the stepper wheel"
+  }
+ ],
+ "color": "#2C3983",
+ "colorDark": "#AEB8F2",
+ "facts": [
+  {
+   "n": "7 days",
+   "l": "from the first laser cut to bubbles"
+  },
+  {
+   "n": "100 mm",
+   "l": "tall: a finger-jointed box with a lid"
+  },
+  {
+   "n": "6",
+   "l": "ways to play, from breath to heartbeat"
+  },
+  {
+   "n": "15 rpm",
+   "l": "top speed of the wand wheel"
+  }
+ ],
+ "week": {
+  "title": "Built in a week",
+  "intro": "Everything had to fit in a box you can hold in one hand, so every part was cut, printed or mixed to size.",
+  "photos": [
+   {
+    "src": "day-box.jpg",
+    "caption": "The first box with its lid: 100 mm a side."
+   },
+   {
+    "src": "day-laser.jpg",
+    "caption": "Cutting the 3 mm acrylic panels."
+   },
+   {
+    "src": "day-tape.jpg",
+    "caption": "Taping the box together to check the fit."
+   },
+   {
+    "src": "day-wands.jpg",
+    "caption": "3D-printed resin wands."
+   },
+   {
+    "src": "day-soap.jpg",
+    "caption": "Mixing my own bubble solution."
+   },
+   {
+    "src": "day-wheel.jpg",
+    "caption": "The wand wheel and blower, wired up inside."
+   },
+   {
+    "src": "day-demo.jpg",
+    "caption": "Showing it at the midterm."
+   }
+  ]
+ },
+ "studio": [
+  {
+   "name": "What the studio said",
+   "about": "Classmates said it was impressive to see a working prototype in such a short time. They liked the translucent acrylic box, and the material and tolerance tests showed the iterative process."
+  },
+  {
+   "name": "A love letter to me as a child",
+   "about": "My instructor described the project as a love letter to me as a child. I wanted toys to work a certain way, through making and play, and they didn't. My background in child development and psychology sits underneath that."
+  }
+ ],
+ "next": {
+  "label": "What came next",
+  "title": "Rainbow Bubbles",
+  "about": "The feedback on Baby Bubbles became Rainbow Bubbles: a taller curved shell that spins on a bearing ring and senses people with radar.",
+  "href": "https://kunaldutt.co/rainbowbubbles"
+ }
 }

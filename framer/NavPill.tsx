@@ -343,7 +343,7 @@ export default function NavPill(props: Props) {
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
     const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, boxShadow: RING, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", ...offRound }
-    const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 32, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord }
+    const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 35, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord }
 
     const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
         p.href ? (
@@ -362,7 +362,7 @@ export default function NavPill(props: Props) {
     const themeSwitch = (
         <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: TRACK, height: B, borderRadius: R_BTN, background: CHIP, boxShadow: "0 2px 8px rgba(0,0,0,.1)", flex: "none" }}>
             <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.1)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
-                {dark ? <Icon d={P.moon} size={20} color="#466F9D" /> : <Icon d={P.sun} size={22} color="#E3BA59" />}
+                {dark ? <Icon d={P.moon} size={22} color="#466F9D" /> : <Icon d={P.sun} size={25} color="#E3BA59" />}
             </span>
         </button>
     )
@@ -373,18 +373,18 @@ export default function NavPill(props: Props) {
                 <>
                     {themeSwitch}
                     <button type="button" className="np-chip np-btn" onClick={() => { if (!searching && !wide && field.current) field.current.focus({ preventScroll: true }); if (searching && field.current) field.current.blur(); setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
-                        <Icon d={P.search} size={24} />
+                        <Icon d={P.search} size={26} />
                         search
                     </button>
                 </>
             ) : project ? (
                 <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
-                    <Icon d={P.x} size={22} />
+                    <Icon d={P.x} size={26} />
                 </a>
             ) : (
                 <>
                     <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
-                        <Icon d={P.house} size={22} />
+                        <Icon d={P.house} size={32} />
                     </a>
                     {isHome ? (
                         <a href={workHref} className="np-chip np-btn" style={word}>work</a>
@@ -396,7 +396,7 @@ export default function NavPill(props: Props) {
                 </>
             )}
             <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
-                <Icon d={open ? P.x : P.list} size={22} />
+                <Icon d={open ? P.x : P.list} size={26} />
             </button>
         </div>
     )

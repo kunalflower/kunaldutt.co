@@ -6,6 +6,7 @@ color_dark: #6CC8F0
 copy: small
 slides:
   - ["finished.jpg", "The finished piece: six layers of acrylic inside a superellipse"]
+  - ["front.jpg", "Front view", "fit"]
   - ["sketches.jpg", "Sketching the six layers, one sheet per layer"]
   - ["cad-model.jpg", "The container modelled in CAD", "fit"]
   - ["cad-layout.jpg", "Dimensions, layer spacing and tolerances in CAD", "fit"]

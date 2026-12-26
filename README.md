@@ -7,3 +7,5 @@ Kunal Dutt's website, moving here from Framer one page at a time. Served by GitH
 - `index.html` redirects to the CV until the homepage moves over.
 - `framer/KunalCV.tsx` is a copy of the Framer code component behind kunaldutt.co/resume. It fetches `data/cv.json`.
 - `fonts/Jost-VF.woff2` is the original Jost (OFL, see `fonts/OFL.txt`). Google Fonts' Jost drops the ss01 single-story "a", so the site serves its own copy.
+- `data/type.json` is the type scale (Minor third, rem, fluid with `clamp()`). Pages turn it into CSS variables like `--h1` and classes like `.t-h1`.
+- `data/home.json` lists the homepage tiles in order. `mockup/` renders them, plus a type specimen. It's a mockup only; the live homepage is still on Framer.

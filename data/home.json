@@ -1,0 +1,142 @@
+{
+  "note": "Homepage tiles, in order. w and h are grid columns and rows (6 columns on desktop, 2 on phones). type: photo, text, link, image, tools, project, quote. Add \"show\": false to hide a tile. Images still load from Framer for now.",
+  "colors": {
+    "blue": "#466F9D",
+    "sky": "#91C2EE",
+    "sage": "#A7BDB1",
+    "pink": "#D9B8D3",
+    "grey": "#F5F5F5"
+  },
+  "tiles": [
+    {
+      "type": "photo",
+      "title": "Hello, I'm Kunal",
+      "images": [
+        "https://framerusercontent.com/images/eDcqoGP7EuoiZ4shmKXQ6mxNG8Y.png?width=960",
+        "https://framerusercontent.com/images/GkPXkUzXg0jsArk9FVv09ttfNc.png?width=960",
+        "https://framerusercontent.com/images/eyez54jpohvC6QWOkZTRD1mycyw.png?width=960",
+        "https://framerusercontent.com/images/cNIB9kn9NeMUAtI8yhEKmZVw8w.png?width=960",
+        "https://framerusercontent.com/images/d6a1tdXTO0dEtGUSGGxQ9gFRI.png?width=960"
+      ],
+      "w": 4,
+      "h": 4
+    },
+    {
+      "type": "text",
+      "color": "blue",
+      "role": "h1",
+      "text": "I'm a\nDesigner & Maker\nat Parsons",
+      "w": 2,
+      "h": 2
+    },
+    {
+      "type": "text",
+      "color": "sage",
+      "role": "h2",
+      "text": "I believe\nDesign\nis a force\nfor good.",
+      "w": 1,
+      "h": 2
+    },
+    {
+      "type": "link",
+      "color": "pink",
+      "icon": "mail",
+      "label": "hello@kunaldutt.co",
+      "href": "mailto:hello@kunaldutt.co",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "link",
+      "color": "sky",
+      "icon": "linkedin",
+      "label": "@kunaldutt27",
+      "href": "https://www.linkedin.com/in/kunaldutt27",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "type": "image",
+      "color": "grey",
+      "href": "/work",
+      "image": "https://framerusercontent.com/images/fKAYQVsQFQiJPaw1k0qInV61V4.png?scale-down-to=1024",
+      "alt": "Glass object with a painted landscape inside",
+      "w": 2,
+      "h": 4,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "color": "grey",
+      "href": "/work",
+      "image": "https://framerusercontent.com/images/tiTI3CNxwfbYlcHJ4EOrSskQc.png?scale-down-to=512",
+      "alt": "Icon wheel",
+      "fit": "contain",
+      "w": 2,
+      "h": 2
+    },
+    {
+      "type": "image",
+      "color": "grey",
+      "href": "/work",
+      "image": "https://framerusercontent.com/images/2s4kI00K5PVgqshCcvF5UXcEf5k.png?scale-down-to=512",
+      "alt": "Bay book cover",
+      "fit": "contain",
+      "w": 2,
+      "h": 2
+    },
+    {
+      "type": "tools",
+      "color": "grey",
+      "images": [
+        "https://framerusercontent.com/images/kABI7jhBiUmDoofiePffi12iO4.png?scale-down-to=512",
+        "https://framerusercontent.com/images/ihldCmdJxHWUqkGQeyOOeztdXI.png?scale-down-to=512",
+        "https://framerusercontent.com/images/SLkVapp30RMqUy9X6a3DR7KZ0.png?scale-down-to=512",
+        "https://framerusercontent.com/images/N9H2q10sqx9JASFBedKiLIVRA.png?scale-down-to=512",
+        "https://framerusercontent.com/images/M8tZIb8sAfnI1ZO9rCzgDQBAGUc.png?scale-down-to=512",
+        "https://framerusercontent.com/images/BSsx15EUGuG0iatCniSm1DRhAY.png?scale-down-to=512",
+        "https://framerusercontent.com/images/BxEZt8wogdc8qdeLtO6NiJ4uI.png?scale-down-to=512",
+        "https://framerusercontent.com/images/QBiGvTOvOWghBkMFUsIrszjIaW8.png",
+        "https://framerusercontent.com/images/kKlvCNuyM2zF5GzMdmQ67FHpCQ.png",
+        "https://framerusercontent.com/images/Bqyo2UsBd8YktsbM0oDjg4JEfw.png?scale-down-to=512",
+        "https://framerusercontent.com/images/LHVv5a3wj4d4fL6aP58Xz320U.png?scale-down-to=512"
+      ],
+      "w": 4,
+      "h": 1
+    },
+    {
+      "type": "text",
+      "color": "pink",
+      "role": "h2",
+      "text": "With a diverse toolset,\nI design with empathy & care,\ncrafting beautifully honest things.",
+      "href": "/work",
+      "w": 4,
+      "h": 1
+    },
+    {
+      "type": "image",
+      "href": "/work",
+      "image": "https://framerusercontent.com/images/m1Voe56tSOnodO5GUtYpPce6DAI.png?scale-down-to=1024",
+      "alt": "Painting of pine trees by the bay",
+      "w": 2,
+      "h": 4
+    },
+    {
+      "type": "project",
+      "color": "grey",
+      "title": "The Bay School Yearbook",
+      "date": "Jan 1, 2023",
+      "href": "/work",
+      "w": 2,
+      "h": 4
+    },
+    {
+      "type": "quote",
+      "color": "sky",
+      "text": "In a world where you can be anything,\nbe kind",
+      "footer": "Designed by Kunal Dutt,\nin California",
+      "w": 2,
+      "h": 4
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // The menu list comes from data/nav.json on GitHub, so both sites share it.
 // Light/dark uses the same mechanism as the Framestack Theme Toggle already on the site
 // (the framestack-theme attribute, cookie and signal), so the two never disagree.
-// Icons: Phosphor regular (MIT, phosphoricons.com), the same set the site already uses. Concentric radii: outer radius = inner radius + gap.
+// Icons: Phosphor (MIT, phosphoricons.com), the set the site already uses: fill for house, sun and moon, regular for the rest. Concentric radii: outer radius = inner radius + gap.
 
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 const THEME_ATTR = "framestack-theme"
@@ -18,6 +18,13 @@ const PILL_FILL = "var(--token-8a69b34a-8370-4c21-beba-f81e23211748, #91C2EE)"
 const CHIP = "var(--token-3f01bec1-aa6c-4fd5-8cfb-202f22af0cb3, #F5F5F5)"
 const ICON = "var(--token-c0c6063f-99de-4982-a866-e8d552315ca4, #27272A)"
 const BLUE = "var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb, #466F9D)"
+// The live nav's two button states. Unselected: a solid chip with pill-blue content.
+// Selected: the chip drops away to the pill colour, leaving only a faint ring, with content in the Background token.
+const BG = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #FFFFFF)"
+const RING = "inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04)"
+const on = { background: "transparent", color: BG }
+const offRound = { background: BG, color: PILL_FILL }
+const offWord = { background: CHIP, color: PILL_FILL }
 
 // Geometry (matches the live pill): buttons 45, padding 4, so the pill is 53 with radius 26.5.
 const B = 45
@@ -41,12 +48,12 @@ const FALLBACK: Nav = {
 }
 
 const P = {
-    house: "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z",
+    house: "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",
     list: "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z",
     x: "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
     search: "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
-    sun: "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
-    moon: "M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z",
+    sun: "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+    moon: "M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z",
 }
 
 function Icon({ d, size = 22, color = "currentColor" }: { d: string; size?: number; color?: string }) {
@@ -248,8 +255,8 @@ export default function NavPill(props: Props) {
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
-    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, background: CHIP, color: ICON, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }
-    const word: CSSProperties = { ...btnBase, height: B, padding: "0 18px", borderRadius: R_BTN, background: CHIP, color: ICON, fontSize: 22, fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none" }
+    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, boxShadow: RING, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", ...offRound }
+    const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 32, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord }
 
     const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
         p.href ? (
@@ -262,10 +269,13 @@ export default function NavPill(props: Props) {
             </button>
         )
 
+    // Matches the live switch: Card/Background track, white knob, filled sun or moon.
+    const KNOB = B - PAD * 2
+    const TRACK = 81
     const themeSwitch = (
-        <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: 85, height: B, borderRadius: R_BTN, background: dark ? BLUE : "rgba(31,41,55,.12)", flex: "none" }}>
-            <span style={{ position: "absolute", top: PAD, left: dark ? 85 - PAD - (B - PAD * 2) : PAD, width: B - PAD * 2, height: B - PAD * 2, borderRadius: R_BTN - PAD, background: CHIP, boxShadow: "0 1px 4px rgba(0,0,0,.12)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
-                {dark ? <Icon d={P.moon} size={18} color={BLUE} /> : <Icon d={P.sun} size={20} color="#E3BA59" />}
+        <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: TRACK, height: B, borderRadius: R_BTN, background: CHIP, boxShadow: "0 2px 8px rgba(0,0,0,.1)", flex: "none" }}>
+            <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.1)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
+                {dark ? <Icon d={P.moon} size={20} color="#466F9D" /> : <Icon d={P.sun} size={22} color="#E3BA59" />}
             </span>
         </button>
     )
@@ -275,31 +285,31 @@ export default function NavPill(props: Props) {
             {open ? (
                 <>
                     {themeSwitch}
-                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 18px 0 14px", background: searching ? BLUE : CHIP, color: searching ? "#fff" : ICON }}>
-                        <Icon d={P.search} size={20} />
+                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
+                        <Icon d={P.search} size={24} />
                         search
                     </button>
                 </>
             ) : project ? (
                 <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
-                    <Icon d={P.x} size={20} />
+                    <Icon d={P.x} size={22} />
                 </a>
             ) : (
                 <>
-                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, background: isHome ? BLUE : CHIP, color: isHome ? "#fff" : ICON }}>
+                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
                         <Icon d={P.house} size={22} />
                     </a>
                     {isHome ? (
                         <a href={workHref} className="np-chip np-btn" style={word}>work</a>
                     ) : (
-                        <button type="button" className="np-chip np-btn" onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, background: BLUE, color: "#fff" }}>
+                        <button type="button" className="np-chip np-btn" onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
                             {pageLabel.toLowerCase()}
                         </button>
                     )}
                 </>
             )}
-            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, background: open ? ICON : CHIP, color: open ? CHIP : ICON }}>
-                <Icon d={open ? P.x : P.list} size={20} />
+            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
+                <Icon d={open ? P.x : P.list} size={22} />
             </button>
         </div>
     )

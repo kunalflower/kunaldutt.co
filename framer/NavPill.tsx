@@ -402,7 +402,7 @@ export default function NavPill(props: Props) {
     const ink = dark ? "#F2F1ED" : "#1F2937"
     const sheetBg = dark ? "#15191F" : "#F2F1ED"
     const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"
-    const fieldBg = wide ? (dark ? "rgba(255,255,255,.08)" : "rgba(31,41,55,.06)") : dark ? "#262B33" : "#FFFFFF"
+    const fieldBg = dark ? "#262B33" : "#FFFFFF"
 
     // While the phone menu is open, paint the page and Safari's bars the sheet colour,
     // so the project's own colour doesn't show above and below the menu.
@@ -465,21 +465,15 @@ export default function NavPill(props: Props) {
     )
 
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
-    const stretch = open && searching && !wide
+    const stretch = open && searching
     const pill = (
-        <div style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? "calc(100% - 32px)" : undefined, maxWidth: 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+        <div style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, transition: "width .3s cubic-bezier(.2,.8,.2,1)", display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
             {open ? (
                 <>
-                    {wide || !searching ? themeSwitch : null}
-                    {wide ? (
-                        <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
-                            <Icon d={P.search} size={26} />
-                            search
-                        </button>
-                    ) : (
-                        // Phone: one dynamic pill. The "search" button stretches into the field itself.
-                        // The input is always mounted so the tap can focus it at once and the keyboard rises.
-                        <div style={{ ...word, position: "relative", cursor: "text", padding: searching ? "0 4px 0 14px" : "0 14px 0 12px", flex: searching ? "1 1 auto" : "none", minWidth: 0, gap: searching ? 10 : 8, ...(searching ? { background: fieldBg, color: ink } : offWord) }}>
+                    {!searching ? themeSwitch : null}
+                    {/* One dynamic pill: the "search" button stretches into the field itself.
+                        The input is always mounted so the tap can focus it at once (on phones the keyboard rises). */}
+                    <div style={{ ...word, position: "relative", cursor: "text", padding: searching ? "0 4px 0 14px" : "0 14px 0 12px", flex: searching ? "1 1 auto" : "none", minWidth: 0, gap: searching ? 10 : 8, ...(searching ? { background: fieldBg, color: ink } : offWord) }}>
                             {!searching ? <button type="button" className="np-btn" aria-label="Search" onClick={() => { field.current && field.current.focus({ preventScroll: true }); setSearching(true); setQuery("") }} style={{ ...btnBase, position: "absolute", inset: 0, borderRadius: R_BTN, zIndex: 1 }} /> : null}
                             <span style={{ display: "flex", opacity: searching ? 0.6 : 1 }}><Icon d={P.search} size={searching ? 20 : 26} /></span>
                             {!searching ? <span aria-hidden="true">search</span> : null}
@@ -490,7 +484,6 @@ export default function NavPill(props: Props) {
                                 </button>
                             ) : null}
                         </div>
-                    )}
                 </>
             ) : project ? (
                 <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
@@ -510,23 +503,10 @@ export default function NavPill(props: Props) {
                     )}
                 </>
             )}
-            <button type="button" className="np-chip np-btn" onClick={() => (open && searching && !wide ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching && !wide ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
+            <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
                 <Icon d={open ? P.x : P.list} size={26} />
             </button>
         </div>
-    )
-
-    const searchField = (
-        <label style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
-            <span style={{ opacity: 0.6, display: "flex" }}><Icon d={P.search} size={20} /></span>
-            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search the site</span>
-            <input ref={field} type="search" className="np-field" tabIndex={searching ? 0 : -1} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
-            {query ? (
-                <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...chip, background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)", color: ink }}>
-                    <Icon d={P.x} size={18} />
-                </button>
-            ) : null}
-        </label>
     )
 
     const links = (size: number, columns: number) => (
@@ -630,7 +610,6 @@ export default function NavPill(props: Props) {
             <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
             <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.16)", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
                 {deskPanel}
-                {searching ? searchField : null}
             </nav>
         </>
     ) : (

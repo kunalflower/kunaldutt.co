@@ -257,6 +257,7 @@ export default function NavPill(props: Props) {
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     const [kb, setKb] = useState(0) // height of the on-screen keyboard
+    const [kbGap, setKbGap] = useState(0) // distance from the visible bottom to the page's bottom while it's up
     const [vvBox, setVvBox] = useState<[number, number] | null>(null) // visible area [top, height] while the keyboard is up
     const field = useRef<HTMLInputElement | null>(null)
     const nameEl = useRef<HTMLSpanElement | null>(null)
@@ -439,14 +440,19 @@ export default function NavPill(props: Props) {
         const vv = (window as any).visualViewport
         if (!open || wide || !vv) {
             setKb(0)
+            setKbGap(0)
             setVvBox(null)
             return
         }
-        // iOS pans the page when the keyboard opens; pin the sheet to what is actually visible.
+        // iOS pans the visible area when the keyboard opens (and when you drag). Measure the keyboard
+        // from the visible height alone, so a pan can't make it look like the keyboard went away,
+        // and pin the sheet and pill to whatever part of the page is actually on screen.
         const onVV = () => {
-            const k = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-            setKb(k)
-            setVvBox(k ? [Math.round(vv.offsetTop), Math.round(vv.height)] : null)
+            const shrink = Math.round(window.innerHeight - vv.height)
+            const up = shrink > 80
+            setKb(up ? shrink : 0)
+            setKbGap(up ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0)
+            setVvBox(up ? [Math.round(vv.offsetTop), Math.round(vv.height)] : null)
         }
         vv.addEventListener("resize", onVV)
         vv.addEventListener("scroll", onVV)
@@ -648,7 +654,7 @@ export default function NavPill(props: Props) {
     )
 
     const pillBar = (
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kb + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
+        <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kbGap + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
     )
 
     // Desktop: a wide panel above the pill. Name and contact | pages | every project.
@@ -711,10 +717,10 @@ export default function NavPill(props: Props) {
         <>
             {/* Backdrop larger than the screen so a panned page never peeks out above the keyboard */}
             <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, top: "-100vh", bottom: "-100vh", background: sheetBg, zIndex: 2147482999 }} />
-            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : kb ? kb + 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
-                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
+                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
         </>
     )

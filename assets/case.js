@@ -42,6 +42,16 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="da
 .cs-nav button{width:40px;height:40px;border-radius:999px;border:0;background:var(--cs-card);color:var(--cs-ink);font:500 18px/1 "Jost KD",Jost,sans-serif;cursor:pointer}
 .cs-nav button:disabled{opacity:.35;cursor:default}
 .cs-count{font:var(--fine);color:var(--cs-soft);margin-left:4px;font-variant-numeric:tabular-nums}
+.cs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(24px,5vw,64px)}
+.cs-bloom{position:relative;width:clamp(150px,22vw,260px);aspect-ratio:1;flex:none}
+.cs-bloom i{position:absolute;width:46%;height:46%;left:27%;top:27%;border-radius:50%;background:var(--c);opacity:.78;mix-blend-mode:multiply;
+  transform:rotate(var(--a)) translateY(-52%) rotate(calc(-1 * var(--a)));animation:cs-bloom 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes cs-bloom{from{transform:rotate(var(--a)) translateY(0) scale(.35);opacity:0}}
+body[framestack-theme="dark"] .cs-bloom i,body[data-framer-theme="dark"] .cs-bloom i{mix-blend-mode:normal;opacity:.62}
+@media (prefers-reduced-motion:reduce){.cs-bloom i{animation:none}}
+@media (max-width:640px){.cs-head{grid-template-columns:1fr}.cs-bloom{order:-1;width:150px}}
+.cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
+.cs img.fit{object-fit:contain!important}
 `;
 
 function parse(src) {
@@ -63,9 +73,10 @@ function story(body, base) {
   return body.trim().split(/\n{2,}/).map(b => {
     const h = b.match(/^(#{2,3})\s+(.*)$/);
     if (h) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
+    if (/^- /.test(b) && b.split("\n").every(l => /^- /.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
     const imgs = [...b.matchAll(imgRe)];
     if (imgs.length && !b.replace(imgRe, "").trim())
-      return `<div class="cs-figs n${imgs.length}">${imgs.map(([, a, u]) => `<figure><img src="${url(u)}" alt="${esc(a)}" loading="lazy"></figure>`).join("")}</div>`;
+      return `<div class="cs-figs n${imgs.length}">${imgs.map(([, a, u]) => `<figure><img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}></figure>`).join("")}</div>`;
     return `<p>${inline(b.replace(/\n/g, " "))}</p>`;
   }).join("\n");
 }
@@ -80,8 +91,10 @@ export function renderCase(root, src, base) {
   const slides = Array.isArray(d.slides) ? d.slides : [];
   const ink = d.color ? ` data-ink style="--cs-c:${esc(d.color)};--cs-cd:${esc(d.color_dark || d.color)}"` : "";
   root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
+  ${Array.isArray(d.bloom) && d.bloom.length ? `<div class="cs-head"><div>` : ""}
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}
+  ${Array.isArray(d.bloom) && d.bloom.length ? `</div><div class="cs-bloom" aria-hidden="true">${d.bloom.map((c, i) => `<i style="--c:${esc(c)};--a:${(360 / d.bloom.length) * i}deg;--i:${i}"></i>`).join("")}</div></div>` : ""}
   ${d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></figure>` : ""}
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}

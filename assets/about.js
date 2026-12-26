@@ -34,9 +34,10 @@ const CSS = `
 .ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
 .ab-field{margin:28px 0 0}
 .ab-field-label{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 12px}
-.ab-group+.ab-group{margin-top:16px}
+.ab-group+.ab-group{margin-top:22px}
 .ab-at{font:var(--small);color:var(--ab-soft);margin:0 0 8px}
 .ab-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ab-chip-at{color:var(--ab-dot-ink)}
 .ab-chip{font:var(--small);background:var(--ab-chip);border-radius:999px;padding:7px 14px;box-shadow:inset 0 0 0 1px var(--ab-line)}
 
 .ab-foot{font:var(--small);color:var(--ab-soft);margin:40px 0 0}
@@ -59,8 +60,10 @@ export function renderAbout(root, d) {
     document.head.appendChild(st);
   }
   const schools = d.schools || [];
-  const courses = schools.flatMap(s => (s.courses || []).flatMap(g => g.items.map(c => ({ c, at: g.at || s.short }))));
-  const colleges = new Set(courses.map(x => x.at));
+  const item = (c, g, s) => typeof c === "string" ? { name: c, at: g.at || null, home: s.short } : { name: c.name, at: c.at || g.at || null, home: s.short };
+  const courses = schools.flatMap(s => (s.courses || []).flatMap(g => g.items.map(c => item(c, g, s))));
+  courses.forEach(x => x.where = x.at || x.home);
+  const colleges = new Set(courses.map(x => x.where));
 
   const route = schools.map(s => `
     <li class="ab-stop"><a href="#${slug(s.short)}">
@@ -71,8 +74,9 @@ export function renderAbout(root, d) {
   const blocks = schools.map(s => {
     const groups = (s.courses || []).map(g => `
       <div class="ab-group">
-        ${g.at ? `<p class="ab-at">Cross-registered at ${esc(g.at)}</p>` : ""}
-        <ul class="ab-chips">${g.items.map(c => `<li class="ab-chip">${esc(c)}</li>`).join("")}</ul>
+        ${g.label ? `<p class="ab-at">${esc(g.label)}</p>` : ""}
+        <ul class="ab-chips">${g.items.map(c => { const x = item(c, g, s);
+          return `<li class="ab-chip">${esc(x.name)}${x.at ? `<span class="ab-chip-at"> · ${esc(x.at)}</span>` : ""}</li>`; }).join("")}</ul>
       </div>`).join("");
     return `
     <section class="ab-school" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
@@ -92,7 +96,7 @@ export function renderAbout(root, d) {
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
     <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>
-    <p class="ab-tally"><b>${courses.length} courses</b> across <b>${colleges.size} colleges</b>, from a psychology degree on one coast to a design M.F.A. on the other.</p>
+    <p class="ab-tally"><b>${courses.length} courses</b> across <b>${colleges.size} colleges</b>, with a semester in Copenhagen, from a psychology degree on one coast to a design M.F.A. on the other.</p>
     ${blocks}
     <p class="ab-foot">Want the formal version? <a href="https://kunaldutt.co/resume">Read the CV</a>.</p>
   </article>`;

@@ -1,5 +1,5 @@
 {
-  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Schools run oldest to newest. 'courses' is a list of groups; 'at' names the college when a course was taken somewhere else (Claremont cross-registration). Leave courses out of a school to hide that field.",
+  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Schools run oldest to newest. 'courses' is a list of groups (a 'label' like a year, then 'items'). An item is a course name, or {name, at} when it was taken at another college (Claremont cross-registration or study abroad). Leave courses out of a school to hide that field. Pitzer's list comes from the course folders in iCloud (Kunal's Education/4 Pitzer/Courses by Semester).",
   "headline": "I design things that turn care into something you can touch.",
   "intro": "I love finding creative ways to design with emerging technology and physical computing, making playful objects for children especially. I like designing with the people who'll use something, not just for them, and I believe the inside of an object deserves as much care as the interface on the outside.",
   "schools": [
@@ -18,9 +18,87 @@
       "credential": "B.A. Psychology",
       "focus": "Developmental psychology and design.",
       "courses": [
-        { "items": ["Child Development", "Children & Families in South Asia", "Psychology of Fatherhood", "Adult & Child Clinical LGBTQ Psychology", "Social Norms Theory", "Independent study in child wellbeing & creativity"] },
-        { "at": "Harvey Mudd", "items": ["Intro Human-Centered Design", "Advanced Human-Centered Design", "Game Design for Climate Change Literacy", "Design & Equity Seminar"] },
-        { "at": "Pomona", "items": ["Design for Environmental Behavior Change", "2D Design", "Lighting Design", "Theatrical Design", "Biomimicry Design Innovation"] }
+        {
+          "label": "First year · 2022–23",
+          "items": [
+            "Art of the United States",
+            "Environmental Data Visualization",
+            "Graphic Narratives",
+            "Intro to Psychology",
+            "Child Development",
+            "Adult & Child Clinical LGBTQ Psychology",
+            {
+              "name": "Intro to Human-Centered Design",
+              "at": "Harvey Mudd"
+            },
+            "Sustainable Sculpture"
+          ]
+        },
+        {
+          "label": "Second year · 2023–24",
+          "items": [
+            "Brain & Behavior",
+            "Psychological Statistics",
+            "Social Norms Theory",
+            {
+              "name": "Theatrical Design",
+              "at": "Pomona"
+            },
+            {
+              "name": "Advanced Human-Centered Design",
+              "at": "Harvey Mudd"
+            },
+            {
+              "name": "Design for Environmental Behavior Change",
+              "at": "Pomona"
+            },
+            "Drawing"
+          ]
+        },
+        {
+          "label": "Third year · 2024–25",
+          "items": [
+            {
+              "name": "Design & Equity Seminar",
+              "at": "Harvey Mudd"
+            },
+            "Painting",
+            "Research Methods",
+            "Children & Families in South Asia",
+            "Entrepreneurship",
+            {
+              "name": "Game Design for Climate Change Literacy",
+              "at": "Harvey Mudd"
+            },
+            "Group Processes & Intergroup Relations",
+            "Settler Colonialism",
+            {
+              "name": "Architecture Foundations Studio",
+              "at": "DIS Copenhagen"
+            }
+          ]
+        },
+        {
+          "label": "Fourth year · 2025–26",
+          "items": [
+            {
+              "name": "2D Design",
+              "at": "Pomona"
+            },
+            "Art & the Brain",
+            {
+              "name": "Lighting Design",
+              "at": "Pomona"
+            },
+            "Oppression & Liberation",
+            {
+              "name": "Biomimicry Design Innovation",
+              "at": "Pomona"
+            },
+            "Independent study in child wellbeing & creativity",
+            "Psychology of Fatherhood"
+          ]
+        }
       ]
     },
     {
@@ -31,7 +109,16 @@
       "credential": "M.F.A. Design & Technology",
       "focus": "Merit scholarship recipient.",
       "courses": [
-        { "items": ["Major Studio", "xFab", "Critical Computation", "Creative Practice Seminar", "Bio-Based Materials"] }
+        {
+          "label": "First year · 2026–27",
+          "items": [
+            "Major Studio",
+            "xFab",
+            "Critical Computation",
+            "Creative Practice Seminar",
+            "Bio-Based Materials"
+          ]
+        }
       ]
     }
   ]

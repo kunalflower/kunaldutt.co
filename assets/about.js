@@ -1,12 +1,13 @@
 // About page renderer. Used by about/index.html, and importable from Framer by URL.
 // Everything is scoped under .ab; type comes from the --h1 / --body ... variables that loadType() sets.
-import { esc, getJSON, loadType } from "./site.js";
+import { ROOT, esc, getJSON, loadType } from "./site.js";
 
 const CSS = `
 .ab{--ab-ink:#1F2937;--ab-soft:#5b6472;--ab-line:rgba(31,41,55,.14);--ab-dot:#91C2EE;--ab-dot-ink:#466F9D;--ab-chip:#fff;
-  color:var(--ab-ink);font-family:Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
+  color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(20px,5vw) clamp(120px,14vw,180px)}
 .ab *{box-sizing:border-box}
+body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-ink:#F2F1ED;--ab-soft:#A3ABB8;--ab-line:rgba(242,241,237,.16);--ab-dot-ink:#91C2EE;--ab-chip:#1E232A}
 .ab-kicker{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 18px}
 .ab-headline{font:var(--display);letter-spacing:var(--display-tracking);margin:0;max-width:16ch;text-wrap:balance}
 .ab-intro{font:var(--lead);color:var(--ab-soft);margin:28px 0 0;max-width:58ch;text-wrap:pretty}
@@ -15,7 +16,7 @@ const CSS = `
 .ab-route{list-style:none;margin:clamp(56px,9vw,104px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
 .ab-route::before{content:"";position:absolute;left:7px;right:calc(100% / var(--n) - 7px);top:7px;height:2px;background:linear-gradient(90deg,var(--ab-dot) 0 100%);opacity:.6}
 .ab-stop{position:relative;padding:34px 16px 0 0}
-.ab-stop::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 2px var(--ab-dot)}
+.ab-stop::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:8px;background:var(--ab-chip);box-shadow:inset 0 0 0 2px var(--ab-dot)}
 .ab-stop:last-child::before{background:var(--ab-dot)}
 .ab-stop a{text-decoration:none;color:inherit;display:block;border-radius:8px}
 .ab-stop a:focus-visible{outline:2px solid var(--ab-dot-ink);outline-offset:4px}
@@ -56,7 +57,7 @@ export function renderAbout(root, d) {
   if (!document.getElementById("ab-css")) {
     const st = document.createElement("style");
     st.id = "ab-css";
-    st.textContent = CSS;
+    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + CSS;
     document.head.appendChild(st);
   }
   const schools = d.schools || [];

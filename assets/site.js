@@ -15,7 +15,7 @@ export async function loadType() {
       const slope = (v.max - v.min) * 16 / 840, inter = v.min * 16 - slope * 360;
       size = `clamp(${v.min}rem, ${(inter / 16).toFixed(3)}rem + ${(slope * 100).toFixed(3)}vw, ${v.max}rem)`;
     }
-    s.setProperty(`--${name}`, `${v.weight} ${size}/${v.leading} ${t.family},Futura,sans-serif`);
+    s.setProperty(`--${name}`, `${v.weight} ${size}/${v.leading} "Jost KD",${t.family},Futura,sans-serif`);
     s.setProperty(`--${name}-tracking`, v.tracking);
   }
   return t;

@@ -117,8 +117,11 @@
     },
     {
       "title": "Coursework",
-      "note": "Cross-registered across the Claremont Colleges",
       "items": [
+        {
+          "date": "Parsons",
+          "description": "Major Studio · xFab · Critical Computation · Creative Practice Seminar"
+        },
         {
           "date": "Harvey Mudd",
           "description": "Intro and Advanced Human-Centered Design · Game Design for Climate Change Literacy · Design & Equity Seminar"

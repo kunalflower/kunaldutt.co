@@ -227,7 +227,8 @@ function useFont() {
 .np-scroll::-webkit-scrollbar{display:none}.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .np-sheet{animation:npFade .3s cubic-bezier(.2,.8,.2,1)}.np-pop{animation:npUp .26s cubic-bezier(.2,.9,.3,1.15)}
-@media (prefers-reduced-motion:reduce){.np-sheet,.np-pop{animation:none}.np-chip,.np-link{transition:none}}`
+@keyframes npIn{from{opacity:0;transform:scale(.9)}}.np-in{animation:npIn .35s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.np-sheet,.np-pop,.np-in{animation:none}.np-chip,.np-link{transition:none}}`
         document.head.appendChild(s)
     }, [])
 }
@@ -237,6 +238,7 @@ interface Props {
     nameWeight: number
     desktopFrom: number
     previewPath: string
+    intro?: boolean
     style?: CSSProperties
 }
 
@@ -300,6 +302,10 @@ export default function NavPill(props: Props) {
     const [nameSize, setNameSize] = useState(72)
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
+    // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
+    // button, then the page label fades into the middle. 0 = home only, 1 = + menu, 2 = all there.
+    const [stage, setStage] = useState(props.intro ? 0 : 2)
+    const introJump = useRef(false)
     const [kb, setKb] = useState(0) // height of the on-screen keyboard
     const [kbGap, setKbGap] = useState(0) // distance from the visible bottom to the page's bottom while it's up
     const [vvBox, setVvBox] = useState<[number, number] | null>(null) // visible area [top, height] while the keyboard is up
@@ -467,6 +473,23 @@ export default function NavPill(props: Props) {
         }
     }, [open, wide, nameWeight, optName])
 
+    useEffect(() => {
+        if (!props.intro) return
+        const KEY = "np-intro-played"
+        let seen = false
+        try { seen = sessionStorage.getItem(KEY) === "1" } catch (e) {}
+        const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        if (seen || still || RenderTarget.current() === RenderTarget.canvas) {
+            introJump.current = true // straight to the full pill, no glide
+            setStage(2)
+            return
+        }
+        try { sessionStorage.setItem(KEY, "1") } catch (e) {}
+        const t1 = setTimeout(() => setStage(1), 350)
+        const t2 = setTimeout(() => setStage(2), 750)
+        return () => { clearTimeout(t1); clearTimeout(t2) }
+    }, [props.intro])
+
     // A touch of motion: when the pill changes shape (menu opens, search stretches it),
     // glide from the old width to the new one instead of jumping. Skipped for reduced motion.
     const pillEl = useRef<HTMLDivElement>(null)
@@ -478,6 +501,7 @@ export default function NavPill(props: Props) {
         const from = pillW.current
         pillW.current = to
         const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        if (introJump.current) { introJump.current = false; return }
         if (!from || Math.abs(from - to) < 2 || still || !el.animate) return
         el.style.overflow = "hidden"
         const a = el.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" })
@@ -485,7 +509,7 @@ export default function NavPill(props: Props) {
         for (const c of Array.from(el.children) as HTMLElement[]) {
             if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: "ease-out" })
         }
-    }, [open, searching, wide])
+    }, [open, searching, wide, stage])
 
     // Project pages: the pill slides away while reading down and comes back on scroll up.
     useEffect(() => {
@@ -705,18 +729,18 @@ export default function NavPill(props: Props) {
                     <A href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
                         <Icon d={P.house} size={32} />
                     </A>
-                    {isHome ? (
-                        <A href={workHref} className="np-chip np-btn" style={word}>work</A>
+                    {stage < 2 ? null : isHome ? (
+                        <A href={workHref} className={`np-chip np-btn${props.intro ? " np-in" : ""}`} style={word}>work</A>
                     ) : (
-                        <button type="button" className="np-chip np-btn" onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
+                        <button type="button" className={`np-chip np-btn${props.intro ? " np-in" : ""}`} onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
                             {pageLabel.toLowerCase()}
                         </button>
                     )}
                 </>
             )}
-            <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
+            {stage < 1 && !open && !project ? null : <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
                 <Icon d={open ? P.x : P.list} size={26} />
-            </button>
+            </button>}
         </div>
     )
 
@@ -871,4 +895,5 @@ addPropertyControls(NavPill, {
     nameWeight: { type: ControlType.Number, title: "Name weight", defaultValue: 200, min: 100, max: 400, step: 10 },
     desktopFrom: { type: ControlType.Number, title: "Desktop from", defaultValue: 900, min: 600, max: 1400, step: 10, unit: "px" },
     previewPath: { type: ControlType.String, title: "Preview as", defaultValue: "", placeholder: "e.g. /presidio (test pages only)" },
+    intro: { type: ControlType.Boolean, title: "Intro", defaultValue: false, enabledTitle: "Once per visit", disabledTitle: "Off" },
 })

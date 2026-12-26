@@ -5,7 +5,7 @@ import { ROOT, esc, getJSON, loadType } from "./site.js";
 const CSS = `
 /* Colours come from the site's own Framer tokens (page, card, text), with the same values as fallbacks off Framer. */
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
-.ab,.ab *{font-feature-settings:"ss01"}
+.ab,.ab *{font-feature-settings:"ss01" !important}
 .ab{--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
   --ab-soft:color-mix(in srgb,var(--ab-ink) 60%,transparent);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
   --ab-dot:#91C2EE;--ab-dot-ink:#3870A1;

@@ -4,7 +4,7 @@ import { ROOT, esc, getText, loadType } from "./site.js";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
-.cs,.cs *{font-feature-settings:"ss01"}
+.cs,.cs *{font-feature-settings:"ss01" !important}
 .cs{--cs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--cs-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
   --cs-soft:color-mix(in srgb,var(--cs-ink) 62%,transparent);--cs-line:color-mix(in srgb,var(--cs-ink) 12%,transparent);
   color:var(--cs-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;

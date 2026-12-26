@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translucent Horizons · Kunal Dutt</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<main id="case"></main>
+<script type="module">
+import { mountCase } from "../../assets/case.js";
+mountCase(document.getElementById("case"), "translucent-horizons").catch(e => { document.getElementById("case").textContent = "Could not load this page."; console.error(e); });
+</script>
+</body>
+</html>

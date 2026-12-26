@@ -26,6 +26,22 @@ const CSS = `
 .cs-figs figure{margin:0}
 @media (max-width:1100px){.cs-figs{margin-left:0;margin-right:0}}
 @media (max-width:640px){.cs-figs.n3{grid-template-columns:1fr 1fr}.cs-figs.n3 figure:first-child{grid-column:span 2}.cs-figs.n3 figure:first-child img{aspect-ratio:4/3}}
+.cs[data-ink] .cs-title{color:var(--cs-c)}
+body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="dark"] .cs[data-ink] .cs-title{color:var(--cs-cd)}
+.cs.small .cs-lede{font:var(--body);color:var(--cs-soft);margin-top:16px}
+.cs.small .cs-story{max-width:36rem;margin-top:clamp(32px,4vw,48px)}
+.cs.small .cs-story p{font:var(--fine);font-size:0.9375rem;line-height:1.6}
+.cs-slides{margin:clamp(32px,5vw,56px) 0 0;position:relative}
+.cs-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.cs-track::-webkit-scrollbar{display:none}
+.cs-track figure{flex:0 0 100%;margin:0;scroll-snap-align:start}
+.cs-track img{aspect-ratio:4/3;object-fit:cover}
+.cs-track img.fit{object-fit:contain}
+.cs-track figcaption{font:var(--fine);color:var(--cs-soft);margin:10px 2px 0}
+.cs-nav{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.cs-nav button{width:40px;height:40px;border-radius:999px;border:0;background:var(--cs-card);color:var(--cs-ink);font:500 18px/1 "Jost KD",Jost,sans-serif;cursor:pointer}
+.cs-nav button:disabled{opacity:.35;cursor:default}
+.cs-count{font:var(--fine);color:var(--cs-soft);margin-left:4px;font-variant-numeric:tabular-nums}
 `;
 
 function parse(src) {
@@ -61,13 +77,26 @@ export function renderCase(root, src, base) {
     st.textContent = `@font-face{font-family:"Jost KD";src:url(${ROOT}fonts/Jost-VF.woff2) format("woff2");font-weight:100 900;font-display:swap}` + CSS;
     document.head.appendChild(st);
   }
-  root.innerHTML = `<article class="cs">
+  const slides = Array.isArray(d.slides) ? d.slides : [];
+  const ink = d.color ? ` data-ink style="--cs-c:${esc(d.color)};--cs-cd:${esc(d.color_dark || d.color)}"` : "";
+  root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}
   ${d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></figure>` : ""}
+  ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
+    <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   <div class="cs-story">${story(body, base)}</div>
 </article>`;
+  const track = root.querySelector(".cs-track");
+  if (track) {
+    const [prev, next] = root.querySelectorAll(".cs-nav button"), count = root.querySelector(".cs-count");
+    const at = () => Math.round(track.scrollLeft / (track.clientWidth + 12));
+    const sync = () => { const i = at(); count.textContent = `${i + 1} / ${slides.length}`; prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
+    const go = d => track.scrollTo({ left: (at() + d) * (track.clientWidth + 12), behavior: "smooth" });
+    prev.onclick = () => go(-1); next.onclick = () => go(1);
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true }); sync();
+  }
 }
 
 export async function mountCase(root, slug) {

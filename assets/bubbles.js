@@ -9,6 +9,8 @@ const CSS = `
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .bb *{box-sizing:border-box}
 body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-blue:#91C2EE}
+.bb[data-ink]{--bb-ink:var(--bb-c);--bb-blue:var(--bb-c)}
+body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[data-ink]{--bb-ink:var(--bb-cd);--bb-blue:var(--bb-cd)}
 .bb-kicker{font:var(--label);letter-spacing:var(--label-tracking);color:var(--bb-soft);margin:0 0 12px}
 .bb-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .bb-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0}
@@ -27,7 +29,7 @@ body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-blue:#
 .bb-bars{margin:14px 0 0;display:grid;gap:8px}
 .bb-bar{font:var(--fine);color:var(--bb-soft)}
 .bb-bar i{display:block;height:6px;border-radius:3px;background:var(--bb-line);margin-top:4px;overflow:hidden}
-.bb-bar i b{display:block;height:100%;border-radius:3px;background:#91C2EE}
+.bb-bar i b{display:block;height:100%;border-radius:3px;background:var(--bb-blue)}
 .bb-note{font:var(--fine);color:var(--bb-soft);margin:12px 0 0}
 .bb-stack{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
 .bb-stack li{background:var(--bb-card);border-radius:24px;padding:clamp(20px,2.5vw,28px);position:relative}
@@ -53,12 +55,11 @@ export function renderBubbles(root, d) {
   const maxBlower = 255, maxWheel = 15;
   const pct = (v, m) => Math.round((v / m) * 100);
   root.innerHTML = `
-  <article class="bb">
+  <article class="bb"${d.color ? ` data-ink style="--bb-c:${esc(d.color)};--bb-cd:${esc(d.colorDark || d.color)}"` : ""}>
     <section class="bb-hero">
       <div>
-        <p class="bb-kicker">Project</p>
-        <h1 class="bb-title">${esc(d.title)}</h1>
-        <p class="bb-headline">${esc(d.headline)}</p>
+                <h1 class="bb-title">${esc(d.title)}</h1>
+        ${d.headline ? `<p class="bb-headline">${esc(d.headline)}</p>` : ""}
         <p class="bb-intro">${esc(d.intro)}</p>
         ${d.status ? `<p class="bb-status">${esc(d.status)}</p>` : ""}
       </div>

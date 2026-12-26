@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
-import { addPropertyControls, ControlType, RenderTarget } from "framer"
+import { addPropertyControls, ControlType, RenderTarget, useRouter } from "framer"
 
 // Kunal's site nav: the bottom pill, a menu, and search.
 // The menu list comes from data/nav.json on GitHub, so both sites share it.
@@ -243,6 +243,8 @@ export default function NavPill(props: Props) {
     const { navUrl, nameWeight = 200, desktopFrom = 900, previewPath = "", style } = props
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
+    // Framer's router: swap pages in place (with the site's page fade) instead of reloading.
+    const router = useRouter() as any
 
     const [mounted, setMounted] = useState(false)
     // Some pages place the shared nav more than once (one per layout). Only one pill may show:
@@ -633,7 +635,59 @@ export default function NavPill(props: Props) {
         </button>
     )
 
+    // Match a site path to one of Framer's routes, including ones with variables like /:slug.
+    const routeFor = (href: string) => {
+        const routes = router && router.routes
+        if (!routes || typeof router.navigate !== "function") return null
+        const u = new URL(href, window.location.href)
+        if (u.origin !== window.location.origin) return null
+        const trim = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p)
+        const want = trim(u.pathname).split("/")
+        let loose: { id: string; vars: Record<string, string> } | null = null
+        for (const [id, r] of Object.entries<any>(routes)) {
+            if (!r || typeof r.path !== "string") continue
+            const have = trim(r.path).split("/")
+            if (have.length !== want.length) continue
+            const vars: Record<string, string> = {}
+            let ok = true
+            let exact = true
+            have.forEach((seg, i) => {
+                if (seg.startsWith(":")) {
+                    vars[seg.slice(1)] = decodeURIComponent(want[i])
+                    exact = false
+                } else if (seg !== want[i]) ok = false
+            })
+            if (!ok) continue
+            if (exact) return { id, vars, hash: u.hash.slice(1) }
+            if (!loose) loose = { id, vars }
+        }
+        return loose ? { ...loose, hash: u.hash.slice(1) } : null
+    }
+    // Close the menu first (that releases the scroll lock), then let Framer change the page.
+    const navigate = (href: string) => {
+        const r = routeFor(href)
+        if (!r) return false
+        close()
+        setTimeout(() => {
+            try {
+                router.navigate(r.id, r.hash || undefined, r.vars)
+            } catch {
+                window.location.href = href
+            }
+        }, 30)
+        return true
+    }
+    const onLinkClick = (e: React.MouseEvent) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        const t = e.target as Element
+        const a = t && t.closest ? t.closest("a[href]") : null
+        if (!a || a.getAttribute("target") === "_blank") return
+        const href = a.getAttribute("href") || ""
+        if (isInternal(href) && navigate(href)) e.preventDefault()
+    }
+
     const go = (href: string) => {
+        if (isInternal(href) && navigate(href)) return
         if (isInternal(href) || href.startsWith("mailto:")) window.location.href = href
         else window.open(href, "_blank", "noopener")
     }
@@ -819,7 +873,7 @@ export default function NavPill(props: Props) {
     return (
         <div style={{ ...style, pointerEvents: "none" }}>
             {createPortal(
-                <div ref={rootEl} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
+                <div ref={rootEl} onClickCapture={onLinkClick} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
                     {pillBar}
                     {overlay}
                     <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>

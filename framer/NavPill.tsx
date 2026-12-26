@@ -1,0 +1,406 @@
+import * as React from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { createPortal } from "react-dom"
+import { addPropertyControls, ControlType, RenderTarget } from "framer"
+
+// Kunal's site nav: the bottom pill, a menu, and search.
+// The menu list comes from data/nav.json on GitHub, so both sites share it.
+// Light/dark uses the same mechanism as the Framestack Theme Toggle already on the site
+// (the framestack-theme attribute, cookie and signal), so the two never disagree.
+// Icons: Phosphor regular (MIT, phosphoricons.com), the same set the site already uses. Concentric radii: outer radius = inner radius + gap.
+
+const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
+const THEME_ATTR = "framestack-theme"
+const SIGNAL = "framestack-theme-changed"
+const STYLE_ID = "framestack-theme-toggle"
+const PILL_FILL = "var(--token-8a69b34a-8370-4c21-beba-f81e23211748, #91C2EE)"
+const ICON = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #466F9D)"
+const BLUE = "#466F9D"
+
+// Geometry (matches the live pill): buttons 45, padding 4, so the pill is 53 with radius 26.5.
+const B = 45
+const PAD = 4
+const R_BTN = B / 2
+const R_PILL = R_BTN + PAD
+const BOTTOM = 32
+
+type Item = { label: string; href?: string; keywords?: string; children?: Item[] }
+type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
+
+const FALLBACK: Nav = {
+    workHref: "/work",
+    sections: [
+        { label: "Home", href: "/" },
+        { label: "Work", href: "/work" },
+        { label: "Play", href: "/play" },
+        { label: "About", href: "/about" },
+    ],
+    projects: [],
+}
+
+const P = {
+    house: "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z",
+    list: "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z",
+    x: "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
+    search: "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
+    sun: "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+    moon: "M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z",
+}
+
+function Icon({ d, size = 22, color = "currentColor" }: { d: string; size?: number; color?: string }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 256 256" fill={color} aria-hidden="true" style={{ display: "block", flex: "none" }}>
+            <path d={d} />
+        </svg>
+    )
+}
+
+const clean = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p) || "/"
+const isInternal = (href?: string) => !!href && href.startsWith("/")
+
+// ---- theme: shared with the Framestack Theme Toggle ----
+function readTheme(): "light" | "dark" {
+    if (typeof document === "undefined") return "light"
+    const attr = document.body.getAttribute(THEME_ATTR) || (document.cookie.match(/(?:^|;\s*)framestack-theme=(\w+)/) || [])[1]
+    if (attr === "light" || attr === "dark") return attr
+    if (document.body.getAttribute("data-framer-theme") === "dark") return "dark"
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+}
+function bodySection(s: string) {
+    const i = s.indexOf("body{")
+    if (i < 0) return ""
+    const j = s.indexOf("}", i + 5)
+    return j < 0 ? "" : s.substring(i + 5, j)
+}
+function ensureThemeStyle() {
+    if (document.body.hasAttribute("data-framer-theme")) return // Framer preview handles itself
+    if (document.head.querySelector(`style#${STYLE_ID}`)) return
+    const ssr = document.querySelector("style[data-framer-css-ssr-minified]")
+    const text = ssr && ssr.textContent
+    if (!text) return
+    const dark = text.indexOf("@media (prefers-color-scheme: dark){body{--token")
+    if (dark < 0) return
+    const el = document.createElement("style")
+    el.id = STYLE_ID
+    el.textContent = `body[${THEME_ATTR}="light"]{${bodySection(text)}} body[${THEME_ATTR}="dark"]{${bodySection(text.substring(dark))}}`
+    document.head.appendChild(el)
+}
+function applyTheme(t: "light" | "dark") {
+    ensureThemeStyle()
+    if (document.body.hasAttribute("data-framer-theme")) document.body.setAttribute("data-framer-theme", t)
+    document.body.setAttribute(THEME_ATTR, t)
+    document.documentElement.setAttribute(THEME_ATTR, t)
+    document.cookie = `framestack-theme=${t}; max-age=31536000; path=/`
+    window.dispatchEvent(new CustomEvent(SIGNAL))
+}
+
+function useFont() {
+    useEffect(() => {
+        if (document.getElementById("navpill-font")) return
+        const s = document.createElement("style")
+        s.id = "navpill-font"
+        s.textContent = `@font-face{font-family:"Jost KD";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-display:swap}
+.np-chip{transition:transform .15s cubic-bezier(.3,1.4,.6,1),filter .15s,background-color .2s}
+.np-chip:hover{filter:brightness(.96)}.np-chip:active{transform:scale(.93)}
+.np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:.7}.np-link:active{transform:translateX(4px);opacity:.55}
+.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.np-sheet{animation:npFade .3s cubic-bezier(.2,.8,.2,1)}.np-pop{animation:npUp .26s cubic-bezier(.2,.9,.3,1.15)}
+@media (prefers-reduced-motion:reduce){.np-sheet,.np-pop{animation:none}.np-chip,.np-link{transition:none}}`
+        document.head.appendChild(s)
+    }, [])
+}
+
+interface Props {
+    navUrl: string
+    nameWeight: number
+    desktopFrom: number
+    previewPath: string
+    style?: CSSProperties
+}
+
+/**
+ * NavPill
+ *
+ * @framerIntrinsicWidth 390
+ * @framerIntrinsicHeight 53
+ *
+ * @framerSupportedLayoutWidth any-prefer-fixed
+ * @framerSupportedLayoutHeight fixed
+ */
+export default function NavPill(props: Props) {
+    const { navUrl, nameWeight = 200, desktopFrom = 900, previewPath = "", style } = props
+    const isCanvas = RenderTarget.current() === RenderTarget.canvas
+    useFont()
+
+    const [mounted, setMounted] = useState(false)
+    const [nav, setNav] = useState<Nav>(FALLBACK)
+    const [path, setPath] = useState("/")
+    const [open, setOpen] = useState(false)
+    const [searching, setSearching] = useState(false)
+    const [query, setQuery] = useState("")
+    const [expanded, setExpanded] = useState<string | null>(null)
+    const [theme, setTheme] = useState<"light" | "dark">("light")
+    const [wide, setWide] = useState(false)
+    const [nameSize, setNameSize] = useState(72)
+    const field = useRef<HTMLInputElement | null>(null)
+    const nameEl = useRef<HTMLSpanElement | null>(null)
+
+    useEffect(() => {
+        setMounted(true)
+        setPath(clean(previewPath || window.location.pathname))
+        setTheme(readTheme())
+        const onTheme = () => setTheme(readTheme())
+        const onResize = () => setWide(window.innerWidth >= desktopFrom)
+        onResize()
+        window.addEventListener(SIGNAL, onTheme)
+        window.addEventListener("resize", onResize)
+        return () => {
+            window.removeEventListener(SIGNAL, onTheme)
+            window.removeEventListener("resize", onResize)
+        }
+    }, [desktopFrom, previewPath])
+
+    useEffect(() => {
+        if (!navUrl) return
+        let alive = true
+        fetch(navUrl, { cache: "no-cache" })
+            .then((r) => (r.ok ? r.json() : Promise.reject()))
+            .then((d) => alive && d && Array.isArray(d.sections) && setNav({ workHref: d.workHref, sections: d.sections, projects: d.projects || [] }))
+            .catch(() => {})
+        return () => {
+            alive = false
+        }
+    }, [navUrl])
+
+    // Escape closes; body scroll locks while the phone menu covers the screen.
+    useEffect(() => {
+        if (!open) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") close()
+        }
+        document.addEventListener("keydown", onKey)
+        const prev = document.body.style.overflow
+        if (!wide) document.body.style.overflow = "hidden"
+        return () => {
+            document.removeEventListener("keydown", onKey)
+            document.body.style.overflow = prev
+        }
+    }, [open, wide])
+
+    useEffect(() => {
+        if (searching && field.current) field.current.focus()
+    }, [searching])
+
+    // Fit "Kunal Dutt" to the full width of the phone menu.
+    useEffect(() => {
+        if (!open || wide) return
+        const el = nameEl.current
+        if (!el) return
+        const fit = () => {
+            const box = el.parentElement ? el.parentElement.clientWidth : 0
+            const w = el.scrollWidth
+            const cur = parseFloat(el.style.fontSize) || 72
+            if (box && w) setNameSize(Math.floor(((cur * box) / w) * 10) / 10)
+        }
+        const ready = (document as any).fonts && (document as any).fonts.ready
+        ready ? ready.then(fit) : fit()
+    }, [open, wide, nameWeight])
+
+    const close = () => {
+        setOpen(false)
+        setSearching(false)
+        setQuery("")
+        setExpanded(null)
+    }
+    const toggleTheme = () => {
+        const next = theme === "dark" ? "light" : "dark"
+        setTheme(next)
+        applyTheme(next)
+    }
+
+    // ---- where are we? ----
+    const workHref = nav.workHref || "/work"
+    const isHome = path === "/"
+    const project = nav.projects.find((p) => p.href && clean(p.href) === path)
+    const section = nav.sections.find((s) => s.href && clean(s.href) === path)
+    const pageLabel = section ? section.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
+
+    const dark = theme === "dark"
+    const ink = dark ? "#F2F1ED" : "#1F2937"
+    const sheetBg = dark ? "rgba(21,25,31,.94)" : "rgba(242,241,237,.94)"
+    const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"
+    const fieldBg = wide ? (dark ? "rgba(255,255,255,.08)" : "rgba(31,41,55,.06)") : dark ? "#262B33" : "#FFFFFF"
+
+    const q = query.trim().toLowerCase()
+    const all: Item[] = [...nav.sections, ...nav.projects]
+    const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
+    const list: Item[] = q
+        ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter(matches)))
+        : nav.sections
+
+    const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
+    const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
+    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, background: "#fff", color: ICON, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }
+    const word: CSSProperties = { ...btnBase, height: B, padding: "0 18px", borderRadius: R_BTN, background: "#fff", color: ICON, fontSize: 22, fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none" }
+
+    const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
+        p.href ? (
+            <a href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
+                {p.children}
+            </a>
+        ) : (
+            <button type="button" aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick}>
+                {p.children}
+            </button>
+        )
+
+    const themeSwitch = (
+        <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: 85, height: B, borderRadius: R_BTN, background: dark ? BLUE : "rgba(31,41,55,.12)", flex: "none" }}>
+            <span style={{ position: "absolute", top: PAD, left: dark ? 85 - PAD - (B - PAD * 2) : PAD, width: B - PAD * 2, height: B - PAD * 2, borderRadius: R_BTN - PAD, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.12)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
+                {dark ? <Icon d={P.moon} size={18} color={BLUE} /> : <Icon d={P.sun} size={20} color="#E3BA59" />}
+            </span>
+        </button>
+    )
+
+    const pill = (
+        <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: 6, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+            {open ? (
+                <>
+                    {themeSwitch}
+                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 18px 0 14px", background: searching ? BLUE : "#fff", color: searching ? "#fff" : ICON }}>
+                        <Icon d={P.search} size={20} />
+                        search
+                    </button>
+                </>
+            ) : project ? (
+                <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
+                    <Icon d={P.x} size={20} />
+                </a>
+            ) : (
+                <>
+                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, background: isHome ? BLUE : "#fff", color: isHome ? "#fff" : ICON }}>
+                        <Icon d={P.house} size={22} />
+                    </a>
+                    {isHome ? (
+                        <a href={workHref} className="np-chip np-btn" style={word}>work</a>
+                    ) : (
+                        <button type="button" className="np-chip np-btn" onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, background: BLUE, color: "#fff" }}>
+                            {pageLabel.toLowerCase()}
+                        </button>
+                    )}
+                </>
+            )}
+            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, background: open ? "#1F2937" : "#fff", color: open ? "#fff" : ICON }}>
+                <Icon d={open ? P.x : P.list} size={20} />
+            </button>
+        </div>
+    )
+
+    const searchField = (
+        <label className="np-pop" style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
+            <span style={{ opacity: 0.6, display: "flex" }}><Icon d={P.search} size={20} /></span>
+            <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search the site</span>
+            <input ref={field} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+            {query ? (
+                <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...chip, background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)", color: ink }}>
+                    <Icon d={P.x} size={18} />
+                </button>
+            ) : null}
+        </label>
+    )
+
+    const links = (size: number, columns: number) => (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: 24, rowGap: 2, alignContent: "end" }}>
+            {list.map((i) => {
+                const current = !!i.href && clean(i.href) === path
+                const isOpen = expanded === i.label
+                return (
+                    <li key={i.label} style={{ gridColumn: isOpen ? "1 / -1" : undefined }}>
+                        <Link
+                            href={i.children ? undefined : i.href}
+                            className="np-link"
+                            onClick={i.children ? () => setExpanded(isOpen ? null : i.label) : undefined}
+                            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none" }}
+                        >
+                            {i.label}
+                            {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} /> : null}
+                        </Link>
+                        {isOpen && i.children ? (
+                            <ul style={{ listStyle: "none", margin: "4px 0 8px", padding: 0, display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
+                                {i.children.map((c) => (
+                                    <li key={c.label}>
+                                        <Link href={c.href} className="np-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 19, color: ink, textDecoration: "none" }}>
+                                            {c.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
+                    </li>
+                )
+            })}
+            {q && list.length === 0 ? <li style={{ fontSize: 17, opacity: 0.7, gridColumn: "1 / -1" }}>Nothing matches “{query}”.</li> : null}
+        </ul>
+    )
+
+    const name = (
+        <p style={{ margin: 0, lineHeight: 1 }}>
+            <span ref={nameEl} style={{ display: "inline-block", whiteSpace: "nowrap", fontSize: wide ? 30 : nameSize, lineHeight: 0.9, fontWeight: wide ? 600 : nameWeight, letterSpacing: wide ? "-0.01em" : "-0.03em" }}>
+                Kunal Dutt
+            </span>
+        </p>
+    )
+
+    const pillBar = (
+        <div style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001 }}>{pill}</div>
+    )
+
+    const overlay = !open ? null : wide ? (
+        <>
+            <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
+            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 560, maxWidth: "calc(100% - 48px)", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.16)", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+                <div style={{ padding: "16px 16px 8px", display: "flex", flexDirection: "column", gap: 16 }}>
+                    {name}
+                    {links(30, 2)}
+                </div>
+                {searching ? searchField : null}
+            </nav>
+        </>
+    ) : (
+        <>
+            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", padding: `60px 24px ${searching ? BOTTOM + (B + PAD * 2) * 2 + 34 : BOTTOM + B + PAD * 2 + 24}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+                {name}
+                <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>{links(38, 1)}</div>
+            </nav>
+            {searching ? <div style={{ position: "fixed", left: 24, right: 24, bottom: BOTTOM + B + PAD * 2 + 10, zIndex: 2147483001 }}>{searchField}</div> : null}
+        </>
+    )
+
+    // In the Framer canvas, draw the pill in place so it can be positioned.
+    if (isCanvas || !mounted) {
+        return (
+            <div style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
+                {pill}
+            </div>
+        )
+    }
+    return (
+        <div style={{ ...style, pointerEvents: "none" }}>
+            {createPortal(
+                <>
+                    {overlay}
+                    {pillBar}
+                </>,
+                document.body
+            )}
+        </div>
+    )
+}
+
+addPropertyControls(NavPill, {
+    navUrl: { type: ControlType.String, title: "Menu data", defaultValue: "https://kunalflower.github.io/kunaldutt.co/data/nav.json" },
+    nameWeight: { type: ControlType.Number, title: "Name weight", defaultValue: 200, min: 100, max: 400, step: 10 },
+    desktopFrom: { type: ControlType.Number, title: "Desktop from", defaultValue: 900, min: 600, max: 1400, step: 10, unit: "px" },
+    previewPath: { type: ControlType.String, title: "Preview as", defaultValue: "", placeholder: "e.g. /presidio (test pages only)" },
+})

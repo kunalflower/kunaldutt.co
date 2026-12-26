@@ -464,15 +464,33 @@ export default function NavPill(props: Props) {
         </button>
     )
 
+    const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
+    const stretch = open && searching && !wide
     const pill = (
-        <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+        <div style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? "calc(100% - 32px)" : undefined, maxWidth: 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
             {open ? (
                 <>
-                    {themeSwitch}
-                    <button type="button" className="np-chip np-btn" onClick={() => { if (!searching && !wide && field.current) field.current.focus({ preventScroll: true }); if (searching && field.current) field.current.blur(); setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
-                        <Icon d={P.search} size={26} />
-                        search
-                    </button>
+                    {wide || !searching ? themeSwitch : null}
+                    {wide ? (
+                        <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
+                            <Icon d={P.search} size={26} />
+                            search
+                        </button>
+                    ) : (
+                        // Phone: one dynamic pill. The "search" button stretches into the field itself.
+                        // The input is always mounted so the tap can focus it at once and the keyboard rises.
+                        <div style={{ ...word, position: "relative", cursor: "text", padding: searching ? "0 4px 0 14px" : "0 14px 0 12px", flex: searching ? "1 1 auto" : "none", minWidth: 0, gap: searching ? 10 : 8, ...(searching ? { background: fieldBg, color: ink } : offWord) }}>
+                            {!searching ? <button type="button" className="np-btn" aria-label="Search" onClick={() => { field.current && field.current.focus({ preventScroll: true }); setSearching(true); setQuery("") }} style={{ ...btnBase, position: "absolute", inset: 0, borderRadius: R_BTN, zIndex: 1 }} /> : null}
+                            <span style={{ display: "flex", opacity: searching ? 0.6 : 1 }}><Icon d={P.search} size={searching ? 20 : 26} /></span>
+                            {!searching ? <span aria-hidden="true">search</span> : null}
+                            <input ref={field} type="search" className="np-field" aria-label="Search the site" tabIndex={searching ? 0 : -1} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endSearch() } }} placeholder="Search projects and pages" style={{ flex: searching ? 1 : "none", width: searching ? "auto" : 0, minWidth: 0, opacity: searching ? 1 : 0, padding: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+                            {searching && query ? (
+                                <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...btnBase, width: B - PAD * 2, height: B - PAD * 2, borderRadius: (B - PAD * 2) / 2, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)" }}>
+                                    <Icon d={P.x} size={16} />
+                                </button>
+                            ) : null}
+                        </div>
+                    )}
                 </>
             ) : project ? (
                 <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
@@ -492,7 +510,7 @@ export default function NavPill(props: Props) {
                     )}
                 </>
             )}
-            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
+            <button type="button" className="np-chip np-btn" onClick={() => (open && searching && !wide ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching && !wide ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
                 <Icon d={open ? P.x : P.list} size={26} />
             </button>
         </div>
@@ -617,12 +635,11 @@ export default function NavPill(props: Props) {
         </>
     ) : (
         <>
-            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(kb ? kb + 10 : BOTTOM) + (searching ? (B + PAD * 2) * 2 + 34 : B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(kb ? kb + 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb ? 0 : nameSize * 2, opacity: kb ? 0 : 1, marginBottom: kb ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
                 <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
-            <div aria-hidden={!searching} style={{ position: "fixed", left: 24, right: 24, bottom: (kb ? kb + 10 : BOTTOM) + B + PAD * 2 + 10, zIndex: 2147483001, opacity: searching ? 1 : 0, transform: searching ? "none" : "translateY(12px) scale(.97)", pointerEvents: searching ? "auto" : "none", transition: "opacity .22s ease, transform .3s cubic-bezier(.2,.9,.3,1.15), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{searchField}</div>
         </>
     )
 

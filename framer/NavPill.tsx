@@ -614,6 +614,8 @@ export default function NavPill(props: Props) {
     const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }
     const q = query.trim().toLowerCase()
     const all: Item[] = [...nav.sections, ...nav.projects]
+    // Page names are always lowercase (home, work, play, about, contact); project names keep their capitals.
+    const isPage = (i: Item) => nav.sections.some((sct) => sct.label === i.label && sct.href === i.href)
     const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
     const list: Item[] = q
         ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter(matches)))
@@ -717,7 +719,7 @@ export default function NavPill(props: Props) {
                             href={i.children ? undefined : i.href}
                             className="np-link"
                             onClick={i.children ? () => setExpanded(isOpen ? null : i.label) : undefined}
-                            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none", textTransform: searching ? undefined : "lowercase" }}
+                            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none", textTransform: isPage(i) ? "lowercase" : undefined }}
                         >
                             {i.label}
                             {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} /> : null}
@@ -758,11 +760,11 @@ export default function NavPill(props: Props) {
     // Radii stay concentric: panel 34.5 = search field 26.5 + 8 inset.
     const contact = nav.sections.find((sct) => sct.children && sct.children.length)
     const pages = nav.sections.filter((sct) => !(sct.children && sct.children.length))
-    const muted: CSSProperties = { fontSize: 13, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55, margin: "0 0 12px" }
+    const muted: CSSProperties = { fontSize: 14, fontWeight: 500, letterSpacing: 0, textTransform: "lowercase", opacity: 0.55, margin: "0 0 12px" }
     const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} />
     const row = (i: Item, size: number, weight: number, minH: number, lower = false) => (
         <li key={i.label + (i.href || "")}>
-            <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none", textTransform: lower ? "lowercase" : undefined }}>
+            <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none", textTransform: lower || isPage(i) ? "lowercase" : undefined }}>
                 {i.label}
                 {isAt(i, path) ? dot : null}
             </Link>
@@ -786,7 +788,7 @@ export default function NavPill(props: Props) {
             </div>
             {q ? (
                 <div style={{ gridColumn: "2 / -1" }}>
-                    <p style={muted}>{results.length ? `Results for “${query}”` : `Nothing matches “${query}”`}</p>
+                    <p style={{ ...muted, textTransform: "none" }}>{results.length ? `results for “${query}”` : `nothing matches “${query}”`}</p>
                     <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{results.map((i) => row(i, 26, 500, 44))}</ul>
                 </div>
             ) : (

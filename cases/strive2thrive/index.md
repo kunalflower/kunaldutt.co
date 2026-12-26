@@ -16,7 +16,7 @@ bloom:
   - "#AAC0DF"
   - "#A398B1"
 facts:
-  - ["Date", "Spring 2022 – present"]
+  - ["Date", "2022 – 2026"]
   - ["Where", "Strive2Thrive, Pitzer College"]
   - ["Work", "Brand identity, wellness content, templates"]
   - ["Tools", "Figma, Illustrator, Photoshop, InDesign"]

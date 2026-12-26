@@ -51,10 +51,6 @@ const FALLBACK: Nav = {
             "keywords": "projects portfolio"
         },
         {
-            "label": "Play",
-            "href": "/play"
-        },
-        {
             "label": "About",
             "href": "/about"
         },

@@ -615,7 +615,7 @@ export default function NavPill(props: Props) {
     const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
     const list: Item[] = q
         ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter(matches)))
-        : nav.sections
+        : nav.sections.filter((sct) => !(sct.children && sct.children.length)) // contact shows as its own block, like on desktop
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
@@ -816,7 +816,16 @@ export default function NavPill(props: Props) {
             <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
-                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
+                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>
+                    {/* Same order as the desktop panel: name, contact, then pages. Hidden while searching (search finds them). */}
+                    {contact && !q ? (
+                        <div style={{ marginBottom: 20 }}>
+                            <p style={muted}>{contact.label}</p>
+                            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", columnGap: 20 }}>{(contact.children || []).map((c) => row(c, 19, 400, 40))}</ul>
+                        </div>
+                    ) : null}
+                    {links(38, 1)}
+                </div></div>
             </nav>
         </>
     )

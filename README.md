@@ -3,6 +3,7 @@
 Kunal Dutt's website, moving here from Framer one page at a time. Served by GitHub Pages.
 
 - `resume/` is the paged web CV (zoom, paper size, print to PDF).
+- `cases/<slug>/` holds a case study: `index.md` (words, with photo lines) and its photos, rendered by `assets/case.js`. Framer shows it with the KunalCase component (`framer/KunalCase.tsx`). First one: `cases/ability-first/`, on /sensorygarden.
 - `bubbles/` is the Rainbow Bubbles page (`data/bubbles.json`, rendered by `assets/bubbles.js`). Built to move to bubbles.kunaldutt.co later.
 - `about/` is the About page. Its content is `data/about.json` (schools oldest to newest, each with a `courses` field); `assets/about.js` renders it, for this page and for Framer.
 - `data/cv.json` holds the CV content. Edit it and push; the GitHub page and the Framer `/resume` page both read it.

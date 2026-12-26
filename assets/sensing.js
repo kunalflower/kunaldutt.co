@@ -15,6 +15,8 @@ const CSS = `
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-c:${C.colorDark};--rs-pink:${C.inkDark}}
 .rs *{box-sizing:border-box}
+.rs-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.rs-img{width:100%;height:auto;display:block;border-radius:24px;aspect-ratio:1;object-fit:cover}
 .rs-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0;color:var(--rs-c)}
 .rs-headline{font:var(--statement);letter-spacing:var(--statement-tracking);margin:14px 0 0;max-width:22ch;text-wrap:balance;color:var(--rs-pink)}
 .rs-intro{font:var(--body);color:var(--rs-soft);margin:22px 0 0;max-width:56ch;text-wrap:pretty}
@@ -57,7 +59,7 @@ body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-c:${C.
 .rs-next p{font:var(--body);color:var(--rs-soft);margin:10px 0 0;max-width:56ch}
 .rs-next:hover h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .rs-foot{font:var(--fine);color:var(--rs-soft);margin:48px 0 0}
-@media (max-width:860px){.rs-play{grid-template-columns:1fr}.rs-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.rs-hero{grid-template-columns:1fr}.rs-play{grid-template-columns:1fr}.rs-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
 
 // Base v16 inner wall, top half (y ≥ 0), left to right. The base is mirror-symmetric about the x axis.
@@ -176,9 +178,13 @@ export async function mountCase(root) {
   }
   root.innerHTML = `
   <article class="rs">
+    <section class="rs-hero"><div>
     <h1 class="rs-title">Rainbow Sensing</h1>
     <p class="rs-headline">Everything that lets Rainbow Bubbles notice you fits in a base 20 mm tall.</p>
     <p class="rs-intro">Under the vase is a round, 3D-printed base. Three radars sit around its edge, one every 120°, so someone can walk up from any side. In the middle, a slip ring keeps the centre clear for the part that turns. Around it go three things: USB-C power, a converter that brings it down to 5 V, and a Nano ESP32 that reads the radars. The trick was getting all of that to fit.</p>
+    </div>
+    <img class="rs-img" src="${ROOT}sensing/plate.jpg" width="1100" height="1097" alt="The finished base held in two hands: a white 3D-printed ring around a clear blue acrylic plate, engraved around its edge with kunaldutt.co, Rainbow Bubbles, Designed by Kunal Dutt, New York City and Parsons MFA DT.">
+    </section>
 
     <div class="rs-facts">
       <div class="rs-fact"><b>3</b><span>radars, 120° apart</span></div>

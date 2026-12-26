@@ -1,6 +1,6 @@
 @font-face{font-family:"Jost KD";src:url("../fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Jost";src:url("../fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-:root{--canvas:#F2F1ED;--ink:#1F2937;--soft:#5b6472;--accent:#466F9D;--radius:22px}
+:root{--canvas:#F5F5F5;--ink:#27272A;--soft:#5b6472;--accent:#466F9D;--radius:22px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:Jost,Futura,sans-serif;font-feature-settings:"ss01";-webkit-font-smoothing:antialiased}
 .t-meta{font:var(--meta);letter-spacing:var(--meta-tracking)}.t-small{font:var(--small)}.t-body{font:var(--body)}.t-lead{font:var(--lead)}

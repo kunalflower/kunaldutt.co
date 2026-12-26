@@ -3,20 +3,23 @@
 import { ROOT, esc, getJSON, loadType } from "./site.js";
 
 const CSS = `
-.ab{--ab-ink:#1F2937;--ab-soft:#5b6472;--ab-line:rgba(31,41,55,.14);--ab-dot:#91C2EE;--ab-dot-ink:#466F9D;--ab-chip:#fff;
+/* Colours come from the site's own Framer tokens (page, card, text), with the same values as fallbacks off Framer. */
+.ab{--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
+  --ab-soft:color-mix(in srgb,var(--ab-ink) 60%,transparent);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
+  --ab-dot:#91C2EE;--ab-dot-ink:#3870A1;
   color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
-  padding:clamp(40px,8vw,112px) max(20px,5vw) clamp(120px,14vw,180px)}
+  padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .ab *{box-sizing:border-box}
-body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-ink:#F2F1ED;--ab-soft:#A3ABB8;--ab-line:rgba(242,241,237,.16);--ab-dot-ink:#91C2EE;--ab-chip:#1E232A}
+body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-ink:#91C2EE}
 .ab-kicker{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 18px}
 .ab-headline{font:var(--display);letter-spacing:var(--display-tracking);margin:0;max-width:16ch;text-wrap:balance}
 .ab-intro{font:var(--lead);color:var(--ab-soft);margin:28px 0 0;max-width:58ch;text-wrap:pretty}
 
-/* The route: three stops, oldest to newest, joined by a line. */
+/* The route: oldest to newest, left to right, joined by a line. The filled dot is now. */
 .ab-route{list-style:none;margin:clamp(56px,9vw,104px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
-.ab-route::before{content:"";position:absolute;left:7px;right:calc(100% / var(--n) - 7px);top:7px;height:2px;background:linear-gradient(90deg,var(--ab-dot) 0 100%);opacity:.6}
+.ab-route::before{content:"";position:absolute;left:7px;right:calc(100% / var(--n) - 7px);top:7px;height:2px;background:var(--ab-dot);opacity:.6}
 .ab-stop{position:relative;padding:34px 16px 0 0}
-.ab-stop::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:8px;background:var(--ab-chip);box-shadow:inset 0 0 0 2px var(--ab-dot)}
+.ab-stop::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:8px;background:var(--ab-card);box-shadow:inset 0 0 0 2px var(--ab-dot)}
 .ab-stop:last-child::before{background:var(--ab-dot)}
 .ab-stop a{text-decoration:none;color:inherit;display:block;border-radius:8px}
 .ab-stop a:focus-visible{outline:2px solid var(--ab-dot-ink);outline-offset:4px}
@@ -24,22 +27,23 @@ body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-ink:#F
 .ab-stop-meta{font:var(--small);color:var(--ab-soft);display:block;margin-top:4px}
 .ab-stop a:hover .ab-place{color:var(--ab-dot-ink)}
 
-.ab-tally{font:var(--small);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 0;padding-top:20px;border-top:1px solid var(--ab-line)}
+.ab-tally{font:var(--small);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 clamp(20px,3vw,28px)}
 .ab-tally b{font-weight:500;color:var(--ab-ink)}
 
-/* One block per school. */
-.ab-school{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2.6fr);gap:12px clamp(24px,5vw,72px);padding:clamp(36px,5vw,56px) 0;border-bottom:1px solid var(--ab-line);scroll-margin-top:24px}
-.ab-years{font:var(--meta);letter-spacing:var(--meta-tracking);color:var(--ab-soft);margin:6px 0 0;font-variant-numeric:tabular-nums}
+/* One card per school, same 24px corners as the Work cards. */
+.ab-school{background:var(--ab-card);border-radius:24px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2.8fr);gap:12px clamp(24px,5vw,64px);scroll-margin-top:24px}
+.ab-school+.ab-school{margin-top:16px}
+.ab-years{font:var(--meta);letter-spacing:var(--meta-tracking);color:var(--ab-soft);margin:8px 0 0;font-variant-numeric:tabular-nums}
 .ab-name{font:var(--h1);letter-spacing:var(--h1-tracking);margin:0}
 .ab-cred{font:var(--h3);letter-spacing:var(--h3-tracking);margin:10px 0 0}
 .ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
-.ab-field{margin:28px 0 0}
-.ab-field-label{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 12px}
-.ab-group+.ab-group{margin-top:22px}
-.ab-at{font:var(--small);color:var(--ab-soft);margin:0 0 8px}
-.ab-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.ab-chip-at{color:var(--ab-dot-ink)}
-.ab-chip{font:var(--small);background:var(--ab-chip);border-radius:999px;padding:7px 14px;box-shadow:inset 0 0 0 1px var(--ab-line)}
+.ab-field{margin:32px 0 0}
+.ab-field-label{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 14px}
+.ab-group+.ab-group{margin-top:24px}
+.ab-at{font:var(--small);color:var(--ab-soft);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ab-line)}
+.ab-list{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,48px)}
+.ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
+.ab-list-at{font:var(--small);color:var(--ab-dot-ink);white-space:nowrap}
 
 .ab-foot{font:var(--small);color:var(--ab-soft);margin:40px 0 0}
 
@@ -48,6 +52,7 @@ body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-ink:#F
   .ab-route::before{left:7px;right:auto;top:8px;bottom:calc((100% - (var(--n) - 1) * 28px) / var(--n) - 8px);width:2px;height:auto}
   .ab-stop{padding:0 0 0 36px}
   .ab-school{grid-template-columns:1fr}
+  .ab-list{columns:1}
 }
 `;
 
@@ -64,9 +69,11 @@ export function renderAbout(root, d) {
   const item = (c, g, s) => typeof c === "string" ? { name: c, at: g.at || null, home: s.short } : { name: c.name, at: c.at || g.at || null, home: s.short };
   const courses = schools.flatMap(s => (s.courses || []).flatMap(g => g.items.map(c => item(c, g, s))));
   courses.forEach(x => x.where = x.at || x.home);
-  const colleges = new Set(courses.map(x => x.where));
+  const homes = schools.filter(s => s.courses).map(s => s.short);
+  const away = [...new Set(courses.filter(x => x.at).map(x => x.at))];
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 
-  const route = schools.map(s => `
+  const route = [...schools].reverse().map(s => `
     <li class="ab-stop"><a href="#${slug(s.short)}">
       <span class="ab-place">${esc(s.place)}</span>
       <span class="ab-stop-meta">${esc(s.short)} · ${esc(s.years)}</span>
@@ -76,8 +83,8 @@ export function renderAbout(root, d) {
     const groups = (s.courses || []).map(g => `
       <div class="ab-group">
         ${g.label ? `<p class="ab-at">${esc(g.label)}</p>` : ""}
-        <ul class="ab-chips">${g.items.map(c => { const x = item(c, g, s);
-          return `<li class="ab-chip">${esc(x.name)}${x.at ? `<span class="ab-chip-at"> · ${esc(x.at)}</span>` : ""}</li>`; }).join("")}</ul>
+        <ul class="ab-list">${g.items.map(c => { const x = item(c, g, s);
+          return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}</li>`; }).join("")}</ul>
       </div>`).join("");
     return `
     <section class="ab-school" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
@@ -97,7 +104,7 @@ export function renderAbout(root, d) {
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
     <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>
-    <p class="ab-tally"><b>${courses.length} courses</b> across <b>${colleges.size} colleges</b>, with a semester in Copenhagen, from a psychology degree on one coast to a design M.F.A. on the other.</p>
+    <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first.</p>
     ${blocks}
     <p class="ab-foot">Want the formal version? <a href="https://kunaldutt.co/resume">Read the CV</a>.</p>
   </article>`;

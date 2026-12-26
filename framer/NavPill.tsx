@@ -34,7 +34,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; keywords?: string; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 const FALLBACK: Nav = {
@@ -66,6 +66,7 @@ function Icon({ d, size = 22, color = "currentColor" }: { d: string; size?: numb
 }
 
 const clean = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p) || "/"
+const isAt = (i: Item, path: string) => (!!i.href && clean(i.href) === path) || (i.aliases || []).some((a) => clean(a) === path)
 const isInternal = (href?: string) => !!href && href.startsWith("/")
 
 // ---- theme: shared with the Framestack Theme Toggle ----
@@ -166,7 +167,7 @@ export default function NavPill(props: Props) {
     // ---- where are we? ----
     const workHref = nav.workHref || "/work"
     const isHome = path === "/"
-    const project = nav.projects.find((p) => p.href && clean(p.href) === path)
+    const project = nav.projects.find((p) => isAt(p, path))
     const section = nav.sections.find((s) => s.href && clean(s.href) === path)
     const pageLabel = section ? section.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
 
@@ -416,7 +417,7 @@ export default function NavPill(props: Props) {
     const links = (size: number, columns: number) => (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: 24, rowGap: 2, alignContent: "end" }}>
             {list.map((i) => {
-                const current = !!i.href && clean(i.href) === path
+                const current = isAt(i, path)
                 const isOpen = expanded === i.label
                 return (
                     <li key={i.label} style={{ gridColumn: isOpen ? "1 / -1" : undefined }}>
@@ -460,14 +461,60 @@ export default function NavPill(props: Props) {
         <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kb + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
     )
 
+    // Desktop: a wide panel above the pill. Name and contact | pages | every project.
+    // Radii stay concentric: panel 34.5 = search field 26.5 + 8 inset.
+    const contact = nav.sections.find((sct) => sct.children && sct.children.length)
+    const pages = nav.sections.filter((sct) => !(sct.children && sct.children.length))
+    const muted: CSSProperties = { fontSize: 13, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55, margin: "0 0 12px" }
+    const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} />
+    const row = (i: Item, size: number, weight: number, minH: number) => (
+        <li key={i.label + (i.href || "")}>
+            <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none" }}>
+                {i.label}
+                {isAt(i, path) ? dot : null}
+            </Link>
+        </li>
+    )
+    const results = list.filter((i) => i.href)
+    const deskPanel = (
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
+                <p aria-label="Kunal Dutt" style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+                    <span aria-hidden="true" style={{ display: "block" }}>Kunal</span>
+                    <span aria-hidden="true" style={{ display: "block" }}>Dutt</span>
+                </p>
+                {contact ? (
+                    <div>
+                        <p style={muted}>{contact.label}</p>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{(contact.children || []).map((c) => row(c, 17, 400, 34))}</ul>
+                    </div>
+                ) : null}
+            </div>
+            {q ? (
+                <div style={{ gridColumn: "2 / -1" }}>
+                    <p style={muted}>{results.length ? `Results for “${query}”` : `Nothing matches “${query}”`}</p>
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{results.map((i) => row(i, 26, 500, 44))}</ul>
+                </div>
+            ) : (
+                <>
+                    <div>
+                        <p style={muted}>Pages</p>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{pages.map((i) => row(i, 34, 500, 48))}</ul>
+                    </div>
+                    <div>
+                        <p style={muted}>Work</p>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{nav.projects.map((i) => row(i, 17, 400, 36))}</ul>
+                    </div>
+                </>
+            )}
+        </div>
+    )
+
     const overlay = !open ? null : wide ? (
         <>
             <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
-            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 560, maxWidth: "calc(100% - 48px)", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.16)", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
-                <div style={{ padding: "16px 16px 8px", display: "flex", flexDirection: "column", gap: 16 }}>
-                    {name}
-                    {links(30, 2)}
-                </div>
+            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.16)", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+                {deskPanel}
                 {searching ? searchField : null}
             </nav>
         </>

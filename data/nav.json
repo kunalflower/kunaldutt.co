@@ -1,28 +1,106 @@
 {
-  "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu.",
+  "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project).",
   "workHref": "/work",
   "sections": [
-    { "label": "Home", "href": "/" },
-    { "label": "Work", "href": "/work", "keywords": "projects portfolio" },
-    { "label": "Play", "href": "/play" },
-    { "label": "About", "href": "/about" },
-    { "label": "Contact", "keywords": "email linkedin cv resume", "children": [
-      { "label": "hello@kunaldutt.co", "href": "mailto:hello@kunaldutt.co" },
-      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/kunaldutt27" },
-      { "label": "CV", "href": "/resume" }
-    ] }
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Work",
+      "href": "/work",
+      "keywords": "projects portfolio"
+    },
+    {
+      "label": "Play",
+      "href": "/play"
+    },
+    {
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "label": "Contact",
+      "keywords": "email linkedin cv resume",
+      "children": [
+        {
+          "label": "hello@kunaldutt.co",
+          "href": "mailto:hello@kunaldutt.co"
+        },
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/in/kunaldutt27"
+        },
+        {
+          "label": "CV",
+          "href": "/resume"
+        }
+      ]
+    }
   ],
   "projects": [
-    { "label": "Presidio", "href": "/presidio", "keywords": "painting golden gate trees" },
-    { "label": "Painting System", "href": "/paintingsystem", "keywords": "painting workspace modular laser" },
-    { "label": "Translucent Horizons", "href": "/translucenthorizons", "keywords": "glass acrylic sonoma painting" },
-    { "label": "Rainbow Bubbles", "href": "/rainbowbubbles", "keywords": "bubble machine arduino" },
-    { "label": "Snoopy", "href": "/snoopy", "keywords": "painting" },
-    { "label": "Sonoma", "href": "/sonoma", "keywords": "painting landscape" },
-    { "label": "Sensory Garden", "href": "/sensorygarden", "keywords": "garden" },
-    { "label": "Summer House", "href": "/summer-house", "keywords": "house" },
-    { "label": "The Bay School Yearbook", "href": "/bayschool", "keywords": "book yearbook" },
-    { "label": "Strive2Thrive", "href": "/strive2thrive", "keywords": "nonprofit" },
-    { "label": "Major Studio 1", "href": "/majorstudio1", "keywords": "parsons" }
+    {
+      "label": "Please Look Inside",
+      "href": "/pleaselookinside",
+      "keywords": "bus stop pitzer equity acrylic flowers"
+    },
+    {
+      "label": "Presidio",
+      "href": "/presidi",
+      "keywords": "painting golden gate trees",
+      "aliases": [
+        "/presidio"
+      ]
+    },
+    {
+      "label": "Painting System",
+      "href": "/paintingsystem",
+      "keywords": "painting workspace modular laser"
+    },
+    {
+      "label": "Translucent Horizons",
+      "href": "/translucenthorizons",
+      "keywords": "glass acrylic sonoma painting"
+    },
+    {
+      "label": "Rainbow Bubbles",
+      "href": "/rainbowbubbles",
+      "keywords": "bubble machine arduino"
+    },
+    {
+      "label": "Snoopy",
+      "href": "/snoopy",
+      "keywords": "painting"
+    },
+    {
+      "label": "Sonoma",
+      "href": "/sonoma",
+      "keywords": "painting landscape"
+    },
+    {
+      "label": "Sensory Garden",
+      "href": "/sensorygarden",
+      "keywords": "garden"
+    },
+    {
+      "label": "Summer House",
+      "href": "/summer-house",
+      "keywords": "house"
+    },
+    {
+      "label": "The Bay School Yearbook",
+      "href": "/bayschool",
+      "keywords": "book yearbook"
+    },
+    {
+      "label": "Strive2Thrive",
+      "href": "/strive2thrive",
+      "keywords": "nonprofit"
+    },
+    {
+      "label": "Major Studio 1",
+      "href": "/majorstudio1",
+      "keywords": "parsons"
+    }
   ]
 }

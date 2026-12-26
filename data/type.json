@@ -1,10 +1,10 @@
 {
   "name": "Minor third",
   "ratio": 1.2,
-  "base": "1rem",
+  "base": "1.1rem",
   "family": "Jost",
   "features": "\"ss01\"",
-  "note": "Each role: min and max in rem, fluid in between. Sizes follow 1rem x 1.2^step. Edit a value here and every page that loads this file follows.",
+  "note": "Minor third (x1.2) built on a 1.1rem body: each role's max is 1.1rem x 1.2^step. Min is the phone size; sizes grow fluidly between. Two deliberate overrides: meta stays 0.8125rem (13px) so small labels stay readable, and display goes to 3.6rem for big titles. Edit a value here and every page that loads this file follows.",
   "roles": {
     "meta": {
       "step": -2,
@@ -16,55 +16,55 @@
     },
     "small": {
       "step": -1,
-      "min": 0.833,
-      "max": 0.833,
+      "min": 0.917,
+      "max": 0.917,
       "weight": 400,
       "leading": 1.4,
       "tracking": "0"
     },
     "body": {
       "step": 0,
-      "min": 1,
-      "max": 1,
+      "min": 1.1,
+      "max": 1.1,
       "weight": 400,
       "leading": 1.5,
       "tracking": "0"
     },
     "lead": {
       "step": 1,
-      "min": 1.1,
-      "max": 1.2,
+      "min": 1.2,
+      "max": 1.32,
       "weight": 400,
       "leading": 1.4,
       "tracking": "0"
     },
     "h3": {
       "step": 2,
-      "min": 1.25,
-      "max": 1.44,
+      "min": 1.375,
+      "max": 1.584,
       "weight": 500,
       "leading": 1.25,
       "tracking": "-0.005em"
     },
     "h2": {
       "step": 3,
-      "min": 1.4,
-      "max": 1.728,
+      "min": 1.55,
+      "max": 1.901,
       "weight": 400,
       "leading": 1.2,
       "tracking": "-0.01em"
     },
     "h1": {
       "step": 4,
-      "min": 1.6,
-      "max": 2.074,
+      "min": 1.75,
+      "max": 2.281,
       "weight": 400,
       "leading": 1.15,
       "tracking": "-0.015em"
     },
     "display": {
       "step": 6,
-      "min": 2.2,
+      "min": 2.4,
       "max": 3.6,
       "weight": 500,
       "leading": 1.05,

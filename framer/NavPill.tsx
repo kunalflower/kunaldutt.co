@@ -266,7 +266,9 @@ export default function NavPill(props: Props) {
     const isHome = path === "/"
     const project = nav.projects.find((p) => isAt(p, path))
     const section = nav.sections.find((s) => s.href && clean(s.href) === path)
-    const pageLabel = section ? section.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
+    // Pages that live inside a section (e.g. CV under Contact) show their own label.
+    const child = section ? undefined : nav.sections.flatMap((s) => s.children || []).find((c) => isAt(c, path))
+    const pageLabel = section ? section.label : child ? child.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
 
     useEffect(() => {
         setMounted(true)

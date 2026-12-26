@@ -108,7 +108,7 @@ function useFont() {
 .np-chip{transition:transform .15s cubic-bezier(.3,1.4,.6,1),filter .15s,background-color .2s}
 .np-chip:hover{filter:brightness(.96)}.np-chip:active{transform:scale(.93)}
 .np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:.7}.np-link:active{transform:translateX(4px);opacity:.55}
-.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.np-scroll::-webkit-scrollbar{display:none}.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .np-sheet{animation:npFade .3s cubic-bezier(.2,.8,.2,1)}.np-pop{animation:npUp .26s cubic-bezier(.2,.9,.3,1.15)}
 @media (prefers-reduced-motion:reduce){.np-sheet,.np-pop{animation:none}.np-chip,.np-link{transition:none}}`
@@ -378,7 +378,7 @@ export default function NavPill(props: Props) {
         <>
             <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", padding: `60px 24px ${searching ? BOTTOM + (B + PAD * 2) * 2 + 34 : BOTTOM + B + PAD * 2 + 24}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {name}
-                <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>{links(38, 1)}</div>
+                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>{links(38, 1)}</div>
             </nav>
             {searching ? <div style={{ position: "fixed", left: 24, right: 24, bottom: BOTTOM + B + PAD * 2 + 10, zIndex: 2147483001 }}>{searchField}</div> : null}
         </>

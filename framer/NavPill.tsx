@@ -367,7 +367,7 @@ export default function NavPill(props: Props) {
     )
 
     const pill = (
-        <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: 6, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+        <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
             {open ? (
                 <>
                     {themeSwitch}

@@ -14,8 +14,10 @@ const THEME_ATTR = "framestack-theme"
 const SIGNAL = "framestack-theme-changed"
 const STYLE_ID = "framestack-theme-toggle"
 const PILL_FILL = "var(--token-8a69b34a-8370-4c21-beba-f81e23211748, #91C2EE)"
-const ICON = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #466F9D)"
-const BLUE = "#466F9D"
+// Same tokens the live nav uses: Card/Background chips, Text labels, dark blue v3 for the current page.
+const CHIP = "var(--token-3f01bec1-aa6c-4fd5-8cfb-202f22af0cb3, #F5F5F5)"
+const ICON = "var(--token-c0c6063f-99de-4982-a866-e8d552315ca4, #27272A)"
+const BLUE = "var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb, #466F9D)"
 
 // Geometry (matches the live pill): buttons 45, padding 4, so the pill is 53 with radius 26.5.
 const B = 45
@@ -66,24 +68,27 @@ function readTheme(): "light" | "dark" {
     if (document.body.getAttribute("data-framer-theme") === "dark") return "dark"
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
-function bodySection(s: string) {
-    const i = s.indexOf("body{")
-    if (i < 0) return ""
-    const j = s.indexOf("}", i + 5)
-    return j < 0 ? "" : s.substring(i + 5, j)
+function bodyVars(s: string) {
+    const m = s.match(/body\s*\{([^}]*)\}/)
+    return m ? m[1] : ""
 }
+// Framer ships light tokens on body and dark ones inside a prefers-color-scheme media query.
+// Copy both onto [framestack-theme] selectors so the switch can override the device setting.
+// Handles both the older minified style tag and the current spaced one.
 function ensureThemeStyle() {
     if (document.body.hasAttribute("data-framer-theme")) return // Framer preview handles itself
     if (document.head.querySelector(`style#${STYLE_ID}`)) return
-    const ssr = document.querySelector("style[data-framer-css-ssr-minified]")
-    const text = ssr && ssr.textContent
-    if (!text) return
-    const dark = text.indexOf("@media (prefers-color-scheme: dark){body{--token")
-    if (dark < 0) return
-    const el = document.createElement("style")
-    el.id = STYLE_ID
-    el.textContent = `body[${THEME_ATTR}="light"]{${bodySection(text)}} body[${THEME_ATTR}="dark"]{${bodySection(text.substring(dark))}}`
-    document.head.appendChild(el)
+    const tags = Array.from(document.querySelectorAll("style[data-framer-css-ssr-minified], style[data-framer-css-ssr]"))
+    for (const tag of tags) {
+        const text = tag.textContent || ""
+        const dark = text.search(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*body\s*\{\s*--token/)
+        if (dark < 0) continue
+        const el = document.createElement("style")
+        el.id = STYLE_ID
+        el.textContent = `body[${THEME_ATTR}="light"]{${bodyVars(text.substring(0, dark))}} body[${THEME_ATTR}="dark"]{${bodyVars(text.substring(dark))}} html[${THEME_ATTR}="light"]{color-scheme:light} html[${THEME_ATTR}="dark"]{color-scheme:dark}`
+        document.head.appendChild(el)
+        return
+    }
 }
 function applyTheme(t: "light" | "dark") {
     ensureThemeStyle()
@@ -103,7 +108,7 @@ function useFont() {
 .np-chip{transition:transform .15s cubic-bezier(.3,1.4,.6,1),filter .15s,background-color .2s}
 .np-chip:hover{filter:brightness(.96)}.np-chip:active{transform:scale(.93)}
 .np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:.7}.np-link:active{transform:translateX(4px);opacity:.55}
-.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .np-sheet{animation:npFade .3s cubic-bezier(.2,.8,.2,1)}.np-pop{animation:npUp .26s cubic-bezier(.2,.9,.3,1.15)}
 @media (prefers-reduced-motion:reduce){.np-sheet,.np-pop{animation:none}.np-chip,.np-link{transition:none}}`
@@ -149,7 +154,9 @@ export default function NavPill(props: Props) {
     useEffect(() => {
         setMounted(true)
         setPath(clean(previewPath || window.location.pathname))
-        setTheme(readTheme())
+        const start = readTheme()
+        setTheme(start)
+        if (document.body.getAttribute(THEME_ATTR) !== start && /framestack-theme=(light|dark)/.test(document.cookie)) applyTheme(start)
         const onTheme = () => setTheme(readTheme())
         const onResize = () => setWide(window.innerWidth >= desktopFrom)
         onResize()
@@ -241,8 +248,8 @@ export default function NavPill(props: Props) {
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
-    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, background: "#fff", color: ICON, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }
-    const word: CSSProperties = { ...btnBase, height: B, padding: "0 18px", borderRadius: R_BTN, background: "#fff", color: ICON, fontSize: 22, fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none" }
+    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, background: CHIP, color: ICON, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }
+    const word: CSSProperties = { ...btnBase, height: B, padding: "0 18px", borderRadius: R_BTN, background: CHIP, color: ICON, fontSize: 22, fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none" }
 
     const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
         p.href ? (
@@ -257,7 +264,7 @@ export default function NavPill(props: Props) {
 
     const themeSwitch = (
         <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: 85, height: B, borderRadius: R_BTN, background: dark ? BLUE : "rgba(31,41,55,.12)", flex: "none" }}>
-            <span style={{ position: "absolute", top: PAD, left: dark ? 85 - PAD - (B - PAD * 2) : PAD, width: B - PAD * 2, height: B - PAD * 2, borderRadius: R_BTN - PAD, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.12)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
+            <span style={{ position: "absolute", top: PAD, left: dark ? 85 - PAD - (B - PAD * 2) : PAD, width: B - PAD * 2, height: B - PAD * 2, borderRadius: R_BTN - PAD, background: CHIP, boxShadow: "0 1px 4px rgba(0,0,0,.12)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
                 {dark ? <Icon d={P.moon} size={18} color={BLUE} /> : <Icon d={P.sun} size={20} color="#E3BA59" />}
             </span>
         </button>
@@ -268,7 +275,7 @@ export default function NavPill(props: Props) {
             {open ? (
                 <>
                     {themeSwitch}
-                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 18px 0 14px", background: searching ? BLUE : "#fff", color: searching ? "#fff" : ICON }}>
+                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 18px 0 14px", background: searching ? BLUE : CHIP, color: searching ? "#fff" : ICON }}>
                         <Icon d={P.search} size={20} />
                         search
                     </button>
@@ -279,7 +286,7 @@ export default function NavPill(props: Props) {
                 </a>
             ) : (
                 <>
-                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, background: isHome ? BLUE : "#fff", color: isHome ? "#fff" : ICON }}>
+                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, background: isHome ? BLUE : CHIP, color: isHome ? "#fff" : ICON }}>
                         <Icon d={P.house} size={22} />
                     </a>
                     {isHome ? (
@@ -291,7 +298,7 @@ export default function NavPill(props: Props) {
                     )}
                 </>
             )}
-            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, background: open ? "#1F2937" : "#fff", color: open ? "#fff" : ICON }}>
+            <button type="button" className="np-chip np-btn" onClick={() => (open ? close() : setOpen(true))} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, background: open ? ICON : CHIP, color: open ? CHIP : ICON }}>
                 <Icon d={open ? P.x : P.list} size={20} />
             </button>
         </div>
@@ -301,7 +308,7 @@ export default function NavPill(props: Props) {
         <label className="np-pop" style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
             <span style={{ opacity: 0.6, display: "flex" }}><Icon d={P.search} size={20} /></span>
             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search the site</span>
-            <input ref={field} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+            <input ref={field} type="search" className="np-field" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
             {query ? (
                 <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...chip, background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)", color: ink }}>
                     <Icon d={P.x} size={18} />

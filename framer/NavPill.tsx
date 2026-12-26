@@ -37,16 +37,113 @@ const BOTTOM = 32
 type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
+// FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
 const FALLBACK: Nav = {
-    workHref: "/work",
-    sections: [
-        { label: "Home", href: "/" },
-        { label: "Work", href: "/work" },
-        { label: "Play", href: "/play" },
-        { label: "About", href: "/about" },
+    "workHref": "/work",
+    "sections": [
+        {
+            "label": "Home",
+            "href": "/"
+        },
+        {
+            "label": "Work",
+            "href": "/work",
+            "keywords": "projects portfolio"
+        },
+        {
+            "label": "Play",
+            "href": "/play"
+        },
+        {
+            "label": "About",
+            "href": "/about"
+        },
+        {
+            "label": "Contact",
+            "keywords": "email linkedin cv resume",
+            "children": [
+                {
+                    "label": "hello@kunaldutt.co",
+                    "href": "mailto:hello@kunaldutt.co"
+                },
+                {
+                    "label": "LinkedIn",
+                    "href": "https://www.linkedin.com/in/kunaldutt27"
+                },
+                {
+                    "label": "CV",
+                    "href": "/resume"
+                }
+            ]
+        }
     ],
-    projects: [],
+    "projects": [
+        {
+            "label": "Please Look Inside",
+            "href": "/pleaselookinside",
+            "keywords": "bus stop pitzer equity acrylic flowers"
+        },
+        {
+            "label": "Presidio",
+            "href": "/presidi",
+            "keywords": "painting golden gate trees",
+            "aliases": [
+                "/presidio"
+            ]
+        },
+        {
+            "label": "Painting System",
+            "href": "/paintingsystem",
+            "keywords": "painting workspace modular laser"
+        },
+        {
+            "label": "Translucent Horizons",
+            "href": "/translucenthorizons",
+            "keywords": "glass acrylic sonoma painting"
+        },
+        {
+            "label": "Rainbow Bubbles",
+            "href": "/rainbowbubbles",
+            "keywords": "bubble machine arduino"
+        },
+        {
+            "label": "Snoopy",
+            "href": "/snoopy",
+            "keywords": "painting"
+        },
+        {
+            "label": "Sonoma",
+            "href": "/sonoma",
+            "keywords": "painting landscape"
+        },
+        {
+            "label": "Sensory Garden",
+            "href": "/sensorygarden",
+            "keywords": "garden"
+        },
+        {
+            "label": "Summer House",
+            "href": "/summer-house",
+            "keywords": "house"
+        },
+        {
+            "label": "The Bay School Yearbook",
+            "href": "/bayschool",
+            "keywords": "book yearbook"
+        },
+        {
+            "label": "Strive2Thrive",
+            "href": "/strive2thrive",
+            "keywords": "nonprofit"
+        },
+        {
+            "label": "Major Studio 1",
+            "href": "/majorstudio1",
+            "keywords": "parsons"
+        }
+    ]
 }
+// FALLBACK:END
 
 const P = {
     house: "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",

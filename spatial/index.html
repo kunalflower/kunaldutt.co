@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial · Kunal Dutt</title>
+<meta name="description" content="An experimental spatial version of kunaldutt.co, built on WebKit's spatial CSS proposal.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="spatial.css">
+</head>
+<body>
+<header class="sp-pill" aria-label="Site">
+  <a href="https://kunaldutt.co/">Home</a>
+  <a href="https://kunaldutt.co/work">Work</a>
+  <span aria-current="page">Spatial</span>
+</header>
+<main class="sp" id="sp">
+  <section class="sp-intro">
+    <h1 class="sp-title">A room for each kind of work</h1>
+    <p class="sp-lede">An experiment: kunaldutt.co as a space you move through, not a page you scroll. Each world comes forward as you reach it, and some projects are windows you can look into.</p>
+    <p class="sp-status" id="sp-status" aria-live="polite"></p>
+  </section>
+  <div id="sp-worlds"></div>
+</main>
+<script type="module" src="spatial.js"></script>
+</body>
+</html>

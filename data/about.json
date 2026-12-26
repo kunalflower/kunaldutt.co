@@ -1,19 +1,21 @@
 {
-  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Schools run oldest to newest. 'courses' is a list of groups (a 'label' like a year, then 'items'). An item is a course name, or {name, at} when it was taken at another college (Claremont cross-registration or study abroad). Leave courses out of a school to hide that field. Pitzer's list comes from the course folders in iCloud (Kunal's Education/4 Pitzer/Courses by Semester).",
+  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Schools run oldest to newest. 'courses' is a list of groups (a 'label' like a year, then 'items'). An item is a course name, or {name, at} when it was taken at another college (Claremont cross-registration or study abroad). Leave courses out of a school to hide that field. Pitzer's list comes from the course folders in iCloud (Kunal's Education/4 Pitzer/Courses by Semester). 'place' is the short city shown on the route (SF, LA, NYC); 'area' is the neighbourhood, stored for later design and not shown yet.",
   "headline": "I design things that turn care into something you can touch.",
   "intro": "I love finding creative ways to design with emerging technology and physical computing, making playful objects for children especially. I like designing with the people who'll use something, not just for them, and I believe the inside of an object deserves as much care as the interface on the outside.",
   "schools": [
     {
       "name": "The Bay School of San Francisco",
       "short": "Bay",
-      "place": "San Francisco",
+      "place": "SF",
+      "area": "Presidio",
       "years": "2018 – 2022",
       "credential": "High school diploma"
     },
     {
       "name": "Pitzer College",
       "short": "Pitzer",
-      "place": "Claremont",
+      "place": "LA",
+      "area": "Claremont",
       "years": "2022 – 2026",
       "credential": "B.A. Psychology",
       "focus": "Developmental psychology and design.",
@@ -104,7 +106,8 @@
     {
       "name": "Parsons School of Design",
       "short": "Parsons",
-      "place": "New York",
+      "place": "NYC",
+      "area": "Greenwich Village",
       "years": "2026 – 2028",
       "credential": "M.F.A. Design & Technology",
       "focus": "Merit scholarship recipient.",

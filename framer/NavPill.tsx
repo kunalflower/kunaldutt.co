@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
-import { addPropertyControls, ControlType, RenderTarget, useRouter } from "framer"
+import { addPropertyControls, ControlType, RenderTarget, Link as FramerLink } from "framer"
 
 // Kunal's site nav: the bottom pill, a menu, and search.
 // The menu list comes from data/nav.json on GitHub, so both sites share it.
@@ -165,6 +165,16 @@ function Icon({ d, size = 22, color = "currentColor" }: { d: string; size?: numb
 const clean = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p) || "/"
 const isAt = (i: Item, path: string) => (!!i.href && clean(i.href) === path) || (i.aliases || []).some((a) => clean(a) === path)
 const isInternal = (href?: string) => !!href && href.startsWith("/")
+// Internal links go through Framer's Link, so pages change in place (with the site's page fade) instead of reloading.
+function A(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+    return isInternal(props.href) ? (
+        <FramerLink href={props.href as string}>
+            <a {...props} />
+        </FramerLink>
+    ) : (
+        <a {...props} />
+    )
+}
 
 // ---- theme: shared with the Framestack Theme Toggle ----
 function readTheme(): "light" | "dark" {
@@ -243,8 +253,6 @@ export default function NavPill(props: Props) {
     const { navUrl, nameWeight = 200, desktopFrom = 900, previewPath = "", style } = props
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
-    // Framer's router: swap pages in place (with the site's page fade) instead of reloading.
-    const router = useRouter() as any
 
     const [mounted, setMounted] = useState(false)
     // Some pages place the shared nav more than once (one per layout). Only one pill may show:
@@ -340,6 +348,7 @@ export default function NavPill(props: Props) {
         // (worst with the keyboard up). Pin the page in place, and only let the list take drags.
         const b = document.body.style
         const y = window.scrollY
+        const lockedOn = window.location.pathname
         const prev = [b.overflow, b.position, b.top, b.left, b.right, b.width]
         b.overflow = "hidden"
         b.position = "fixed"
@@ -358,7 +367,8 @@ export default function NavPill(props: Props) {
             document.removeEventListener("keydown", onKey)
             document.removeEventListener("touchmove", onMove)
             ;[b.overflow, b.position, b.top, b.left, b.right, b.width] = prev
-            window.scrollTo(0, y)
+            // Only put the scroll back if we're still on the same page (a link may have changed it).
+            if (window.location.pathname === lockedOn) window.scrollTo(0, y)
         }
     }, [open, wide])
 
@@ -570,7 +580,8 @@ export default function NavPill(props: Props) {
 
     const dark = theme === "dark"
     const ink = dark ? "#F2F1ED" : "#1F2937"
-    const sheetBg = dark ? "#15191F" : "#F2F1ED"
+    // The site's own page background tokens (Framer: 3f01bec1), not a separate cream.
+    const sheetBg = dark ? "#121212" : "#F5F5F5"
     const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"
     const fieldBg = dark ? "#262B33" : "#FFFFFF"
 
@@ -615,9 +626,9 @@ export default function NavPill(props: Props) {
 
     const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
         p.href ? (
-            <a href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
+            <A href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
                 {p.children}
-            </a>
+            </A>
         ) : (
             <button type="button" aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick}>
                 {p.children}
@@ -635,59 +646,10 @@ export default function NavPill(props: Props) {
         </button>
     )
 
-    // Match a site path to one of Framer's routes, including ones with variables like /:slug.
-    const routeFor = (href: string) => {
-        const routes = router && router.routes
-        if (!routes || typeof router.navigate !== "function") return null
-        const u = new URL(href, window.location.href)
-        if (u.origin !== window.location.origin) return null
-        const trim = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p)
-        const want = trim(u.pathname).split("/")
-        let loose: { id: string; vars: Record<string, string> } | null = null
-        for (const [id, r] of Object.entries<any>(routes)) {
-            if (!r || typeof r.path !== "string") continue
-            const have = trim(r.path).split("/")
-            if (have.length !== want.length) continue
-            const vars: Record<string, string> = {}
-            let ok = true
-            let exact = true
-            have.forEach((seg, i) => {
-                if (seg.startsWith(":")) {
-                    vars[seg.slice(1)] = decodeURIComponent(want[i])
-                    exact = false
-                } else if (seg !== want[i]) ok = false
-            })
-            if (!ok) continue
-            if (exact) return { id, vars, hash: u.hash.slice(1) }
-            if (!loose) loose = { id, vars }
-        }
-        return loose ? { ...loose, hash: u.hash.slice(1) } : null
-    }
-    // Close the menu first (that releases the scroll lock), then let Framer change the page.
-    const navigate = (href: string) => {
-        const r = routeFor(href)
-        if (!r) return false
-        close()
-        setTimeout(() => {
-            try {
-                router.navigate(r.id, r.hash || undefined, r.vars)
-            } catch {
-                window.location.href = href
-            }
-        }, 30)
-        return true
-    }
-    const onLinkClick = (e: React.MouseEvent) => {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-        const t = e.target as Element
-        const a = t && t.closest ? t.closest("a[href]") : null
-        if (!a || a.getAttribute("target") === "_blank") return
-        const href = a.getAttribute("href") || ""
-        if (isInternal(href) && navigate(href)) e.preventDefault()
-    }
-
     const go = (href: string) => {
-        if (isInternal(href) && navigate(href)) return
+        // Internal: click the rendered result link so Framer changes the page in place.
+        const a = isInternal(href) && scrollEl.current ? (scrollEl.current.querySelector(`a[href="${CSS.escape(href)}"]`) as HTMLAnchorElement | null) : null
+        if (a) return a.click()
         if (isInternal(href) || href.startsWith("mailto:")) window.location.href = href
         else window.open(href, "_blank", "noopener")
     }
@@ -721,16 +683,16 @@ export default function NavPill(props: Props) {
                         </div>
                 </>
             ) : project ? (
-                <a href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
+                <A href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
                     <Icon d={P.x} size={26} />
-                </a>
+                </A>
             ) : (
                 <>
-                    <a href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
+                    <A href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
                         <Icon d={P.house} size={32} />
-                    </a>
+                    </A>
                     {isHome ? (
-                        <a href={workHref} className="np-chip np-btn" style={word}>work</a>
+                        <A href={workHref} className="np-chip np-btn" style={word}>work</A>
                     ) : (
                         <button type="button" className="np-chip np-btn" onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
                             {pageLabel.toLowerCase()}
@@ -755,7 +717,7 @@ export default function NavPill(props: Props) {
                             href={i.children ? undefined : i.href}
                             className="np-link"
                             onClick={i.children ? () => setExpanded(isOpen ? null : i.label) : undefined}
-                            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none" }}
+                            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none", textTransform: searching ? undefined : "lowercase" }}
                         >
                             {i.label}
                             {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} /> : null}
@@ -798,9 +760,9 @@ export default function NavPill(props: Props) {
     const pages = nav.sections.filter((sct) => !(sct.children && sct.children.length))
     const muted: CSSProperties = { fontSize: 13, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.55, margin: "0 0 12px" }
     const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} />
-    const row = (i: Item, size: number, weight: number, minH: number) => (
+    const row = (i: Item, size: number, weight: number, minH: number, lower = false) => (
         <li key={i.label + (i.href || "")}>
-            <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none" }}>
+            <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none", textTransform: lower ? "lowercase" : undefined }}>
                 {i.label}
                 {isAt(i, path) ? dot : null}
             </Link>
@@ -831,7 +793,7 @@ export default function NavPill(props: Props) {
                 <>
                     <div>
                         <p style={muted}>Pages</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{pages.map((i) => row(i, 34, 500, 48))}</ul>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{pages.map((i) => row(i, 34, 500, 48, true))}</ul>
                     </div>
                     <div>
                         <p style={muted}>Work</p>
@@ -873,7 +835,7 @@ export default function NavPill(props: Props) {
     return (
         <div style={{ ...style, pointerEvents: "none" }}>
             {createPortal(
-                <div ref={rootEl} onClickCapture={onLinkClick} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
+                <div ref={rootEl} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
                     {pillBar}
                     {overlay}
                     <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>

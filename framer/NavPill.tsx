@@ -10,6 +10,10 @@ import { addPropertyControls, ControlType, RenderTarget, Link as FramerLink } fr
 // Icons: Phosphor (MIT, phosphoricons.com), the set the site already uses: fill for house, sun and moon, regular for the rest. Concentric radii: outer radius = inner radius + gap.
 
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
+// Optical spacing for the big "Kunal Dutt": measured from Jost's letter shapes (see assets/optical.js).
+const OPTICAL_URL = "https://kunalflower.github.io/kunaldutt.co/assets/optical.js"
+const NAME_TRACK = -0.07 // tracking on top of the optical spacing, in em
+type Spaced = { c: string; em: number }[]
 const THEME_ATTR = "framestack-theme"
 const SIGNAL = "framestack-theme-changed"
 const STYLE_ID = "framestack-theme-toggle"
@@ -247,6 +251,18 @@ interface Props {
  */
 export default function NavPill(props: Props) {
     const { navUrl, nameWeight = 200, desktopFrom = 900, previewPath = "", style } = props
+    // Per-letter spacing for "Kunal" / "Dutt". Until it loads (or if it fails) the name uses plain tracking.
+    const [optName, setOptName] = useState<{ Kunal: Spaced; Dutt: Spaced } | null>(null)
+    useEffect(() => {
+        let gone = false
+        import(/* @vite-ignore */ OPTICAL_URL)
+            .then((m) => m.space("Kunal\nDutt", { weight: nameWeight, track: NAME_TRACK }))
+            .then(([a, b]: Spaced[]) => { if (!gone) setOptName({ Kunal: a, Dutt: b }) })
+            .catch(() => {})
+        return () => { gone = true }
+    }, [nameWeight])
+    const nameWord = (w: "Kunal" | "Dutt") => optName ? optName[w].map((x, i) => <span key={i} style={{ letterSpacing: `${x.em.toFixed(4)}em` }}>{x.c}</span>) : w
+    const nameType: CSSProperties = { letterSpacing: `${NAME_TRACK}em`, fontKerning: optName ? "none" : undefined }
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
 
@@ -419,7 +435,7 @@ export default function NavPill(props: Props) {
                 const last = edges(text[text.length - 1])
                 const lsb = first.left
                 const rsb = last.adv - last.right
-                return { ink: adv + 3 - lsb - rsb, lsb } // +3 undoes the trailing -0.03em
+                return { ink: adv + NAME_TRACK * -100 - lsb - rsb, lsb } // undoes the trailing tracking
             })
             const widest = Math.max(inks[0].ink, inks[1].ink)
             // The links always win: the name gets only the height they leave (two lines at 0.86).
@@ -449,7 +465,7 @@ export default function NavPill(props: Props) {
             window.removeEventListener("resize", onTurn)
             window.removeEventListener("orientationchange", onTurn)
         }
-    }, [open, wide, nameWeight])
+    }, [open, wide, nameWeight, optName])
 
     // A touch of motion: when the pill changes shape (menu opens, search stretches it),
     // glide from the old width to the new one instead of jumping. Skipped for reduced motion.
@@ -741,10 +757,10 @@ export default function NavPill(props: Props) {
     const name = wide ? (
         <p style={{ margin: 0, lineHeight: 1, color: NAME_BLUE, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
     ) : (
-        <p style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+        <p style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
             <span style={srOnly}>Kunal Dutt</span>
-            <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>Kunal</span>
-            <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>Dutt</span>
+            <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>{nameWord("Kunal")}</span>
+            <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>{nameWord("Dutt")}</span>
         </p>
     )
 
@@ -768,10 +784,10 @@ export default function NavPill(props: Props) {
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
-                <p style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+                <p style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
                     <span style={srOnly}>Kunal Dutt</span>
-                    <span aria-hidden="true" style={{ display: "block" }}>Kunal</span>
-                    <span aria-hidden="true" style={{ display: "block" }}>Dutt</span>
+                    <span aria-hidden="true" style={{ display: "block" }}>{nameWord("Kunal")}</span>
+                    <span aria-hidden="true" style={{ display: "block" }}>{nameWord("Dutt")}</span>
                 </p>
             </div>
             {q ? (

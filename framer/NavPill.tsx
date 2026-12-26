@@ -20,6 +20,7 @@ const ICON = "var(--token-c0c6063f-99de-4982-a866-e8d552315ca4, #27272A)"
 const BLUE = "var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb, #466F9D)"
 // The live nav's two button states. Unselected: a solid chip with pill-blue content.
 // Selected: the chip drops away to the pill colour, leaving only a faint ring, with content in the Background token.
+const NAME_BLUE = "var(--token-a9f67911-d787-41bc-bd06-fad6892ad2b6, #91C2EE)" // Kunal Blue
 const BG = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #FFFFFF)"
 const RING = "inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04)"
 const on = { background: "transparent", color: BG }
@@ -155,8 +156,19 @@ export default function NavPill(props: Props) {
     const [theme, setTheme] = useState<"light" | "dark">("light")
     const [wide, setWide] = useState(false)
     const [nameSize, setNameSize] = useState(72)
+    const [nameShift, setNameShift] = useState<number[]>([0, 0])
+    const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
+    const [kb, setKb] = useState(0) // height of the on-screen keyboard
     const field = useRef<HTMLInputElement | null>(null)
     const nameEl = useRef<HTMLSpanElement | null>(null)
+    const nameEl2 = useRef<HTMLSpanElement | null>(null)
+
+    // ---- where are we? ----
+    const workHref = nav.workHref || "/work"
+    const isHome = path === "/"
+    const project = nav.projects.find((p) => p.href && clean(p.href) === path)
+    const section = nav.sections.find((s) => s.href && clean(s.href) === path)
+    const pageLabel = section ? section.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
 
     useEffect(() => {
         setMounted(true)
@@ -203,23 +215,78 @@ export default function NavPill(props: Props) {
     }, [open, wide])
 
     useEffect(() => {
-        if (searching && field.current) field.current.focus()
+        if (searching && wide && field.current) field.current.focus()
     }, [searching])
 
-    // Fit "Kunal Dutt" to the full width of the phone menu.
+    // Fit the stacked "Kunal / Dutt" so the ink of the wider line spans the column exactly.
+    // Text boxes include side bearings (the gap built into each letter), which made the
+    // single line look shifted right. Measure the first and last letters' ink and trim it.
     useEffect(() => {
         if (!open || wide) return
-        const el = nameEl.current
-        if (!el) return
+        const lines = [nameEl.current, nameEl2.current]
+        if (!lines[0] || !lines[1]) return
         const fit = () => {
-            const box = el.parentElement ? el.parentElement.clientWidth : 0
-            const w = el.scrollWidth
-            const cur = parseFloat(el.style.fontSize) || 72
-            if (box && w) setNameSize(Math.floor(((cur * box) / w) * 10) / 10)
+            const box = lines[0]!.parentElement ? lines[0]!.parentElement!.clientWidth : 0
+            if (!box) return
+            const ctx = document.createElement("canvas").getContext("2d")
+            const cur = parseFloat(lines[0]!.style.fontSize) || 72
+            const inks = lines.map((el) => {
+                const text = el!.textContent || ""
+                const adv = (el!.getBoundingClientRect().width / cur) * 100 // at 100px, includes tracking
+                let lsb = 0
+                let rsb = 0
+                if (ctx) {
+                    ctx.font = `${nameWeight} 100px "Jost KD"`
+                    const first = ctx.measureText(text[0])
+                    const last = ctx.measureText(text[text.length - 1])
+                    lsb = -first.actualBoundingBoxLeft
+                    rsb = last.width - last.actualBoundingBoxRight
+                }
+                return { ink: adv + 3 - lsb - rsb, lsb } // +3 undoes the trailing -0.03em
+            })
+            const widest = Math.max(inks[0].ink, inks[1].ink)
+            const size = Math.min((box * 100) / widest, window.innerHeight * 0.2)
+            setNameSize(Math.floor(size * 10) / 10)
+            setNameShift(inks.map((i) => -(i.lsb * size) / 100))
         }
         const ready = (document as any).fonts && (document as any).fonts.ready
         ready ? ready.then(fit) : fit()
     }, [open, wide, nameWeight])
+
+    // Project pages: the pill slides away while reading down and comes back on scroll up.
+    useEffect(() => {
+        if (!mounted || !project || open) {
+            setHidden(false)
+            return
+        }
+        let last = window.scrollY
+        const onScroll = () => {
+            const y = window.scrollY
+            if (y > last + 6 && y > 120) setHidden(true)
+            else if (y < last - 6 || y < 120) setHidden(false)
+            last = y
+        }
+        window.addEventListener("scroll", onScroll, { passive: true })
+        return () => window.removeEventListener("scroll", onScroll)
+    }, [mounted, !!project, open])
+
+    // Keep the pill and search field just above the keyboard instead of behind it.
+    useEffect(() => {
+        const vv = (window as any).visualViewport
+        if (!open || wide || !vv) {
+            setKb(0)
+            return
+        }
+        const onVV = () => setKb(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)))
+        vv.addEventListener("resize", onVV)
+        vv.addEventListener("scroll", onVV)
+        onVV()
+        return () => {
+            vv.removeEventListener("resize", onVV)
+            vv.removeEventListener("scroll", onVV)
+        }
+    }, [open, wide])
+
 
     const close = () => {
         setOpen(false)
@@ -233,18 +300,37 @@ export default function NavPill(props: Props) {
         applyTheme(next)
     }
 
-    // ---- where are we? ----
-    const workHref = nav.workHref || "/work"
-    const isHome = path === "/"
-    const project = nav.projects.find((p) => p.href && clean(p.href) === path)
-    const section = nav.sections.find((s) => s.href && clean(s.href) === path)
-    const pageLabel = section ? section.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
-
     const dark = theme === "dark"
     const ink = dark ? "#F2F1ED" : "#1F2937"
-    const sheetBg = dark ? "rgba(21,25,31,.94)" : "rgba(242,241,237,.94)"
+    const sheetBg = dark ? "#15191F" : "#F2F1ED"
     const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"
     const fieldBg = wide ? (dark ? "rgba(255,255,255,.08)" : "rgba(31,41,55,.06)") : dark ? "#262B33" : "#FFFFFF"
+
+    // While the phone menu is open, paint the page and Safari's bars the sheet colour,
+    // so the project's own colour doesn't show above and below the menu.
+    useEffect(() => {
+        if (!open || wide) return
+        const html = document.documentElement
+        const body = document.body
+        const prev = [html.style.backgroundColor, body.style.backgroundColor]
+        html.style.backgroundColor = sheetBg
+        body.style.backgroundColor = sheetBg
+        let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
+        const created = !meta
+        if (!meta) {
+            meta = document.createElement("meta")
+            meta.name = "theme-color"
+            document.head.appendChild(meta)
+        }
+        const prevMeta = meta.content
+        meta.content = sheetBg
+        return () => {
+            html.style.backgroundColor = prev[0]
+            body.style.backgroundColor = prev[1]
+            if (created) meta!.remove()
+            else meta!.content = prevMeta
+        }
+    }, [open, wide, sheetBg])
 
     const q = query.trim().toLowerCase()
     const all: Item[] = [...nav.sections, ...nav.projects]
@@ -285,7 +371,7 @@ export default function NavPill(props: Props) {
             {open ? (
                 <>
                     {themeSwitch}
-                    <button type="button" className="np-chip np-btn" onClick={() => { setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
+                    <button type="button" className="np-chip np-btn" onClick={() => { if (!searching && !wide && field.current) field.current.focus({ preventScroll: true }); if (searching && field.current) field.current.blur(); setSearching(!searching); setQuery("") }} aria-label="Search" aria-pressed={searching} style={{ ...word, padding: "0 14px 0 12px", ...(searching ? on : offWord) }}>
                         <Icon d={P.search} size={24} />
                         search
                     </button>
@@ -315,7 +401,7 @@ export default function NavPill(props: Props) {
     )
 
     const searchField = (
-        <label className="np-pop" style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
+        <label style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
             <span style={{ opacity: 0.6, display: "flex" }}><Icon d={P.search} size={20} /></span>
             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search the site</span>
             <input ref={field} type="search" className="np-field" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
@@ -361,16 +447,17 @@ export default function NavPill(props: Props) {
         </ul>
     )
 
-    const name = (
-        <p style={{ margin: 0, lineHeight: 1 }}>
-            <span ref={nameEl} style={{ display: "inline-block", whiteSpace: "nowrap", fontSize: wide ? 30 : nameSize, lineHeight: 0.9, fontWeight: wide ? 600 : nameWeight, letterSpacing: wide ? "-0.01em" : "-0.03em" }}>
-                Kunal Dutt
-            </span>
+    const name = wide ? (
+        <p style={{ margin: 0, lineHeight: 1, color: NAME_BLUE, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
+    ) : (
+        <p aria-label="Kunal Dutt" style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+            <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>Kunal</span>
+            <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>Dutt</span>
         </p>
     )
 
     const pillBar = (
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001 }}>{pill}</div>
+        <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kb + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
     )
 
     const overlay = !open ? null : wide ? (
@@ -386,11 +473,11 @@ export default function NavPill(props: Props) {
         </>
     ) : (
         <>
-            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", padding: `60px 24px ${searching ? BOTTOM + (B + PAD * 2) * 2 + 34 : BOTTOM + B + PAD * 2 + 24}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, padding: `60px 24px ${(kb ? kb + 10 : BOTTOM) + (searching ? (B + PAD * 2) * 2 + 34 : B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {name}
                 <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>{links(38, 1)}</div>
             </nav>
-            {searching ? <div style={{ position: "fixed", left: 24, right: 24, bottom: BOTTOM + B + PAD * 2 + 10, zIndex: 2147483001 }}>{searchField}</div> : null}
+            <div aria-hidden={!searching} style={{ position: "fixed", left: 24, right: 24, bottom: (kb ? kb + 10 : BOTTOM) + B + PAD * 2 + 10, zIndex: 2147483001, opacity: searching ? 1 : 0, transform: searching ? "none" : "translateY(12px) scale(.97)", pointerEvents: searching ? "auto" : "none", transition: "opacity .22s ease, transform .3s cubic-bezier(.2,.9,.3,1.15), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{searchField}</div>
         </>
     )
 

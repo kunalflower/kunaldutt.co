@@ -64,6 +64,11 @@
    "keywords": "bubble machine arduino"
   },
   {
+   "label": "Rainbow Sensing",
+   "href": "/rainbowsensing",
+   "keywords": "radar base electronics esp32 bubble"
+  },
+  {
    "label": "Snoopy",
    "href": "/snoopy",
    "keywords": "painting"

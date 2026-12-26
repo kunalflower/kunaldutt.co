@@ -615,7 +615,7 @@ export default function NavPill(props: Props) {
     const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
     const list: Item[] = q
         ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter(matches)))
-        : nav.sections.filter((sct) => !(sct.children && sct.children.length)) // contact shows as its own block, like on desktop
+        : nav.sections
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
@@ -752,10 +752,8 @@ export default function NavPill(props: Props) {
         <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kbGap + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
     )
 
-    // Desktop: a wide panel above the pill. Name and contact | pages | every project.
+    // Desktop: a wide panel above the pill. Name | pages (contact opens in place, like on phones) | every project.
     // Radii stay concentric: panel 34.5 = search field 26.5 + 8 inset.
-    const contact = nav.sections.find((sct) => sct.children && sct.children.length)
-    const pages = nav.sections.filter((sct) => !(sct.children && sct.children.length))
     const muted: CSSProperties = { fontSize: 14, fontWeight: 500, letterSpacing: 0, textTransform: "lowercase", opacity: 0.55, margin: "0 0 12px" }
     const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} />
     const row = (i: Item, size: number, weight: number, minH: number, lower = false) => (
@@ -775,12 +773,6 @@ export default function NavPill(props: Props) {
                     <span aria-hidden="true" style={{ display: "block" }}>Kunal</span>
                     <span aria-hidden="true" style={{ display: "block" }}>Dutt</span>
                 </p>
-                {contact ? (
-                    <div>
-                        <p style={muted}>{contact.label}</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{(contact.children || []).map((c) => row(c, 17, 400, 34))}</ul>
-                    </div>
-                ) : null}
             </div>
             {q ? (
                 <div style={{ gridColumn: "2 / -1" }}>
@@ -791,7 +783,21 @@ export default function NavPill(props: Props) {
                 <>
                     <div>
                         <p style={muted}>Pages</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{pages.map((i) => row(i, 34, 500, 48, true))}</ul>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                            {/* Same as the phone menu: contact is a page row that opens its links in place. */}
+                            {nav.sections.map((i) =>
+                                i.children && i.children.length ? (
+                                    <li key={i.label}>
+                                        <button type="button" className="np-link" aria-expanded={expanded === i.label} onClick={() => setExpanded(expanded === i.label ? null : i.label)} style={{ ...btnBase, display: "flex", alignItems: "center", minHeight: 48, fontSize: 34, fontWeight: 500, lineHeight: 1.15, letterSpacing: "-0.02em", color: ink, textTransform: "lowercase" }}>
+                                            {i.label}
+                                        </button>
+                                        {expanded === i.label ? <ul style={{ listStyle: "none", margin: "2px 0 8px", padding: 0 }}>{i.children.map((c) => row(c, 19, 400, 40))}</ul> : null}
+                                    </li>
+                                ) : (
+                                    row(i, 34, 500, 48, true)
+                                )
+                            )}
+                        </ul>
                     </div>
                     <div>
                         <p style={muted}>Work</p>
@@ -816,16 +822,7 @@ export default function NavPill(props: Props) {
             <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
-                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>
-                    {/* Same order as the desktop panel: name, contact, then pages. Hidden while searching (search finds them). */}
-                    {contact && !q ? (
-                        <div style={{ marginBottom: 20 }}>
-                            <p style={muted}>{contact.label}</p>
-                            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", columnGap: 20 }}>{(contact.children || []).map((c) => row(c, 19, 400, 40))}</ul>
-                        </div>
-                    ) : null}
-                    {links(38, 1)}
-                </div></div>
+                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
         </>
     )

@@ -1,0 +1,38 @@
+{
+  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Schools run oldest to newest. 'courses' is a list of groups; 'at' names the college when a course was taken somewhere else (Claremont cross-registration). Leave courses out of a school to hide that field.",
+  "headline": "I design things that turn care into something you can touch.",
+  "intro": "I love finding creative ways to design with emerging technology and physical computing, making playful objects for children especially. I like designing with the people who'll use something, not just for them, and I believe the inside of an object deserves as much care as the interface on the outside.",
+  "schools": [
+    {
+      "name": "The Bay School of San Francisco",
+      "short": "Bay",
+      "place": "San Francisco",
+      "years": "2018 – 2022",
+      "credential": "High school diploma"
+    },
+    {
+      "name": "Pitzer College",
+      "short": "Pitzer",
+      "place": "Claremont",
+      "years": "2022 – 2026",
+      "credential": "B.A. Psychology",
+      "focus": "Developmental psychology and design.",
+      "courses": [
+        { "items": ["Child Development", "Children & Families in South Asia", "Psychology of Fatherhood", "Adult & Child Clinical LGBTQ Psychology", "Social Norms Theory", "Independent study in child wellbeing & creativity"] },
+        { "at": "Harvey Mudd", "items": ["Intro Human-Centered Design", "Advanced Human-Centered Design", "Game Design for Climate Change Literacy", "Design & Equity Seminar"] },
+        { "at": "Pomona", "items": ["Design for Environmental Behavior Change", "2D Design", "Lighting Design", "Theatrical Design", "Biomimicry Design Innovation"] }
+      ]
+    },
+    {
+      "name": "Parsons School of Design",
+      "short": "Parsons",
+      "place": "New York",
+      "years": "2026 – 2028",
+      "credential": "M.F.A. Design & Technology",
+      "focus": "Merit scholarship recipient.",
+      "courses": [
+        { "items": ["Major Studio", "xFab", "Critical Computation", "Creative Practice Seminar", "Bio-Based Materials"] }
+      ]
+    }
+  ]
+}

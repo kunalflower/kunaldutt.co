@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Kunal Dutt</title>
+<meta name="description" content="Kunal Dutt: designer and Parsons M.F.A. student. Schools, courses and what I care about.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main id="about"></main>
+<noscript><p style="padding:24px">This page needs JavaScript. The same information is in the <a href="../resume/">CV</a>.</p></noscript>
+<script type="module">
+import { mountAbout } from "../assets/about.js";
+mountAbout(document.getElementById("about")).catch(e => {
+  document.getElementById("about").innerHTML = '<p style="padding:24px">Could not load the About page. <a href="../resume/">Read the CV instead</a>.</p>';
+  console.error(e);
+});
+</script>
+</body>
+</html>

@@ -15,6 +15,8 @@ interface Props {
 }
 
 const DATA_URL = "https://kunalflower.github.io/kunaldutt.co/data/cv.json"
+// Original Jost with ss01 (single-story a); Google Fonts' copy drops it.
+const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 
 const SIZES = [
     { name: "Letter", w: "8.5in", h: "11in" },
@@ -171,8 +173,6 @@ export default function KunalCV(props: Props) {
     )
     return (
         <div className="kcv-root" style={{ ...style, width: "100%", height: "100%" }}>
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300..700;1,300..700&display=swap" />
             <style>{css(sheet.w, sheet.h)}</style>
 
             <div className="kcv-tools" role="group" aria-label="CV controls">
@@ -210,10 +210,11 @@ export default function KunalCV(props: Props) {
 function css(w: string, h: string) {
     return `
 @page{size:${w} ${h};margin:${PAD}}
+@font-face{font-family:"Jost CV";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 .kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#1F2937;--soft:#5b6472;--blue:#91C2EE;--blue-dark:#466F9D;
   display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#F2F1ED);
-  font-family:Jost,Futura,"Century Gothic",sans-serif;font-feature-settings:"ss01";color:var(--ink);
+  font-family:"Jost CV",Futura,"Century Gothic",sans-serif;font-feature-settings:"ss01";color:var(--ink);
   -webkit-font-smoothing:antialiased}
 .kcv-root *{box-sizing:border-box;min-width:0}
 .kcv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(16px,3vw);background:var(--blue);color:var(--ink)}

@@ -874,7 +874,7 @@ export default function NavPill(props: Props) {
     if (!isCanvas && mounted && !owner) return <div style={{ ...style, pointerEvents: "none" }} />
     if (isCanvas || !mounted) {
         return (
-            <div style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
+            <div style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none", opacity: props.intro && !isCanvas ? 0 : undefined }}>
                 {pill}
             </div>
         )

@@ -41,7 +41,7 @@ a.tile{transition:transform .2s ease}a.tile:hover{transform:translateY(-2px)}
 </style>
 </head>
 <body>
-<div class="banner t-small"><span><strong>Mockup</strong> · built from <a href="../data/home.json">data/home.json</a> and <a href="../data/type.json">data/type.json</a></span><a href="https://kunaldutt.co">Live site</a></div>
+<div class="banner t-small"><span><strong>Mockup</strong> · built from <a href="../data/home.json">data/home.json</a> and <a href="../data/type.json">data/type.json</a></span><span><a href="../projects/">Projects</a> · <a href="https://kunaldutt.co">Live site</a></span></div>
 <main class="wrap">
   <div class="grid" id="grid" aria-label="Homepage tiles"></div>
   <section class="specimen" aria-labelledby="spec-h">
@@ -71,7 +71,8 @@ function tile(t,colors){
   const bg=colors[t.color]||t.color||"";
   const dark=["blue","sage"].includes(t.color)||t.type==="quote"||t.color==="sky";
   const style=`grid-column:span ${t.w};grid-row:span ${t.h};${bg?`--bg:${bg};`:""}${dark?"--fg:#fff;":""}`;
-  const tag=t.href?"a":"div", href=t.href?` href="${esc(t.href)}"`:"";
+  const url=t.href&&t.href.startsWith("/")?"https://kunaldutt.co"+t.href:t.href;
+  const tag=url?"a":"div", href=url?` href="${esc(url)}"`:"";
   let inner="";
   switch(t.type){
     case "photo": inner=t.images.map((src,i)=>`<img class="fill${i?"":" on"}" src="${esc(src)}" alt="" loading="${i?"lazy":"eager"}">`).join("")+`<h1 class="cap t-h2" style="margin:0">${esc(t.title)}</h1>`;break;

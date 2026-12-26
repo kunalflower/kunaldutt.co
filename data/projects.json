@@ -1,0 +1,5 @@
+{
+  "note": "Project pages read these markdown files (written in Claude Duet; the same files the Framer GitHub Collections Sync plugin can read). To add a project: drop a .md file in the folder, add its file name (without .md) here, and copy projects/translucent-horizons/index.html into a folder with the same name.",
+  "folder": "imports/claude-duet/portfolio-markdown/projects/",
+  "projects": ["translucent-horizons", "the-painting-system"]
+}

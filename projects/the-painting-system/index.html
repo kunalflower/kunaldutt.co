@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kunal Dutt</title>
+<link rel="preload" href="../../fonts/Jost-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{margin:0 0 .3em;color:var(--pc,var(--accent))}
+.hero .cover{width:100%;border-radius:var(--radius);display:block;background:#fff;aspect-ratio:4/3;object-fit:contain}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;margin:clamp(24px,4vw,48px) 0;padding:20px 0;border-top:1px solid rgba(31,41,55,.12);border-bottom:1px solid rgba(31,41,55,.12)}
+.facts dt{color:var(--soft)}.facts dd{margin:2px 0 0}
+.story{max-width:40rem}
+.story p,.story ul{font:var(--lead);margin:0 0 1em}
+.story h2,.story h3{margin:1.6em 0 .5em;color:var(--pc,var(--accent))}
+.photos{margin-top:clamp(32px,5vw,64px);display:grid;gap:16px}
+.photos figure{margin:0}
+.photos img{width:100%;display:block;border-radius:var(--radius);background:#fff}
+.photos figcaption{margin-top:8px;color:var(--soft);max-width:34rem}
+.photos.grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.photos.collage{grid-template-columns:repeat(6,minmax(0,1fr))}
+.photos.collage figure:nth-child(4n+1){grid-column:span 4}.photos.collage figure:nth-child(4n+2){grid-column:span 2}
+.photos.collage figure:nth-child(4n+3){grid-column:span 3}.photos.collage figure:nth-child(4n){grid-column:span 3}
+.drift img{animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-6px)}}
+.spin-in figure{animation:spin-in .7s ease-out both}.spin-in figure:nth-child(2){animation-delay:.1s}.spin-in figure:nth-child(3){animation-delay:.2s}.spin-in figure:nth-child(4){animation-delay:.3s}
+@keyframes spin-in{from{opacity:0;transform:rotate(-4deg) scale(.96)}}
+.next{margin-top:clamp(40px,6vw,80px);padding-top:20px;border-top:1px solid rgba(31,41,55,.12);display:flex;justify-content:space-between;gap:16px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.photos.collage{grid-template-columns:1fr}.photos.collage figure{grid-column:auto!important}}
+</style>
+</head>
+<body>
+<div class="bar t-small"><a href="../../mockup/">Kunal Dutt</a><nav><a href="../">Projects</a><a href="../../resume/">CV</a></nav></div>
+<main class="wrap" id="page"><p class="t-body muted">Loading…</p></main>
+<script type="module">
+import { esc, loadType, loadProjects, markdown } from "../../assets/site.js";
+const slug = location.pathname.split("/").filter(Boolean).pop();
+const page = document.getElementById("page");
+Promise.all([loadType(), loadProjects()]).then(([, { items }]) => {
+  const i = items.findIndex(p => p.slug === slug), p = items[i];
+  if (!p) throw new Error("missing");
+  document.title = `${p.title} · Kunal Dutt`;
+  if (p.color) document.documentElement.style.setProperty("--pc", p.color);
+  if (p.background) document.body.style.background = p.background;
+  const facts = [["Year", p.year], ["Role", p.role], ["Format", p.format], ["Tools", p.tools], ["Materials", p.materials], ["Made at", p.institution]].filter(f => f[1]);
+  const next = items[(i + 1) % items.length];
+  page.innerHTML = `
+    <header class="hero">
+      <div><h1 class="t-display">${esc(p.title)}</h1><p class="t-h3" style="margin:0;font-weight:400">${esc(p.lead)}</p></div>
+      <img class="cover" src="${esc(p.coverSrc || p.fallbackCover)}" alt="${esc(p.title)}" onerror="if(this.dataset.f!=='1'){this.dataset.f='1';this.src='${esc(p.fallbackCover)}'}">
+    </header>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt class="t-meta">${k}</dt><dd class="t-body">${esc(v)}</dd></div>`).join("")}</dl>
+    <article class="story">${markdown(p.body, { slugs: items.map(x => x.slug), base: p.base })}</article>
+    ${p.photos.length ? `<section class="photos ${esc(p.photo_style || "grid")} ${esc(p.motion || "")}" aria-label="Photos">${p.photos.map(ph => `<figure><img src="${esc(ph.src)}" alt="${esc(ph.caption || p.title)}" loading="lazy">${ph.caption ? `<figcaption class="t-small">${esc(ph.caption)}</figcaption>` : ""}</figure>`).join("")}</section>` : ""}
+    ${next && next.slug !== slug ? `<nav class="next t-body"><a href="../">All projects</a><a href="../${esc(next.slug)}/">Next: ${esc(next.title)} →</a></nav>` : ""}`;
+}).catch(() => { page.innerHTML = '<p class="t-body">This project could not be loaded.</p>'; });
+</script>
+</body>
+</html>

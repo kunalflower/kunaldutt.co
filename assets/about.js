@@ -11,9 +11,8 @@ const CSS = `
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .ab *{box-sizing:border-box}
 body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-ink:#91C2EE}
-.ab-kicker{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 18px}
-.ab-headline{font:var(--display);letter-spacing:var(--display-tracking);margin:0;max-width:16ch;text-wrap:balance}
-.ab-intro{font:var(--lead);color:var(--ab-soft);margin:28px 0 0;max-width:58ch;text-wrap:pretty}
+.ab-headline{font:var(--title);letter-spacing:var(--title-tracking);margin:0;max-width:16ch;text-wrap:balance}
+.ab-intro{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--ab-soft);margin:28px 0 0;max-width:58ch;text-wrap:pretty}
 
 /* The route: oldest to newest, left to right, joined by a line. The filled dot is now. */
 .ab-route{list-style:none;margin:clamp(56px,9vw,104px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
@@ -23,29 +22,29 @@ body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-in
 .ab-stop:last-child::before{background:var(--ab-dot)}
 .ab-stop a{text-decoration:none;color:inherit;display:block;border-radius:8px}
 .ab-stop a:focus-visible{outline:2px solid var(--ab-dot-ink);outline-offset:4px}
-.ab-place{font:var(--h2);letter-spacing:var(--h2-tracking);display:block}
-.ab-stop-meta{font:var(--small);color:var(--ab-soft);display:block;margin-top:4px}
+.ab-place{font:var(--card);letter-spacing:var(--card-tracking);display:block}
+.ab-stop-meta{font:var(--fine);color:var(--ab-soft);display:block;margin-top:4px}
 .ab-stop a:hover .ab-place{color:var(--ab-dot-ink)}
 
-.ab-tally{font:var(--small);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 clamp(20px,3vw,28px)}
+.ab-tally{font:var(--fine);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 clamp(20px,3vw,28px)}
 .ab-tally b{font-weight:500;color:var(--ab-ink)}
 
 /* One card per school, same 24px corners as the Work cards. */
 .ab-school{background:var(--ab-card);border-radius:24px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2.8fr);gap:12px clamp(24px,5vw,64px);scroll-margin-top:24px}
 .ab-school+.ab-school{margin-top:16px}
-.ab-years{font:var(--meta);letter-spacing:var(--meta-tracking);color:var(--ab-soft);margin:8px 0 0;font-variant-numeric:tabular-nums}
-.ab-name{font:var(--h1);letter-spacing:var(--h1-tracking);margin:0}
-.ab-cred{font:var(--h3);letter-spacing:var(--h3-tracking);margin:10px 0 0}
+.ab-years{font:var(--label);letter-spacing:var(--label-tracking);color:var(--ab-soft);margin:8px 0 0;font-variant-numeric:tabular-nums}
+.ab-name{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
+.ab-cred{font:var(--body);font-weight:500;margin:8px 0 0}
 .ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
 .ab-field{margin:32px 0 0}
-.ab-field-label{font:var(--meta);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-soft);margin:0 0 14px}
+.ab-field-label{font:var(--label);letter-spacing:var(--label-tracking);color:var(--ab-soft);margin:0 0 14px}
 .ab-group+.ab-group{margin-top:24px}
-.ab-at{font:var(--small);color:var(--ab-soft);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ab-line)}
+.ab-at{font:var(--fine);color:var(--ab-soft);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ab-line)}
 .ab-list{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,48px)}
 .ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
-.ab-list-at{font:var(--small);color:var(--ab-dot-ink);white-space:nowrap}
+.ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
 
-.ab-foot{font:var(--small);color:var(--ab-soft);margin:40px 0 0}
+.ab-foot{font:var(--fine);color:var(--ab-soft);margin:40px 0 0}
 
 @media (max-width:720px){
   .ab-route{grid-template-columns:1fr;row-gap:28px}
@@ -100,7 +99,6 @@ export function renderAbout(root, d) {
 
   root.innerHTML = `
   <article class="ab">
-    <p class="ab-kicker">About</p>
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
     <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>

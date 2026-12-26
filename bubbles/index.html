@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainbow Bubbles · Kunal Dutt</title>
+<meta name="description" content="Rainbow Bubbles: a bubble machine you play from an iPhone, an Apple Watch, your breath or your heartbeat.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main id="bubbles"></main>
+<noscript><p style="padding:24px">This page needs JavaScript.</p></noscript>
+<script type="module">
+import { mountBubbles } from "../assets/bubbles.js";
+mountBubbles(document.getElementById("bubbles")).catch(e => {
+  document.getElementById("bubbles").innerHTML = '<p style="padding:24px">Could not load this page.</p>';
+  console.error(e);
+});
+</script>
+</body>
+</html>

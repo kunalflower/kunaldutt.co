@@ -1,0 +1,96 @@
+// Rainbow Bubbles page renderer. Same building blocks as the About page: the site's type scale,
+// its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
+import { ROOT, esc, getJSON, loadType } from "./site.js";
+
+const CSS = `
+.bb{--bb-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--bb-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
+  --bb-soft:color-mix(in srgb,var(--bb-ink) 60%,transparent);--bb-line:color-mix(in srgb,var(--bb-ink) 12%,transparent);--bb-blue:#3870A1;
+  color:var(--bb-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
+  padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
+.bb *{box-sizing:border-box}
+body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-blue:#91C2EE}
+.bb-kicker{font:var(--label);letter-spacing:var(--label-tracking);color:var(--bb-soft);margin:0 0 12px}
+.bb-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.bb-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0}
+.bb-headline{font:var(--statement);letter-spacing:var(--statement-tracking);margin:14px 0 0;text-wrap:balance}
+.bb-intro{font:var(--body);color:var(--bb-soft);margin:22px 0 0;max-width:52ch;text-wrap:pretty}
+.bb-status{font:var(--fine);color:var(--bb-soft);margin:22px 0 0}
+.bb-img{width:100%;height:auto;display:block;border-radius:24px;aspect-ratio:1}
+.bb-h{font:var(--card);letter-spacing:var(--card-tracking);color:var(--bb-ink);margin:clamp(56px,8vw,96px) 0 16px}
+.bb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.bb-card{background:var(--bb-card);border-radius:24px;padding:clamp(22px,3vw,32px)}
+.bb-card h3{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
+.bb-card p{font:var(--body);color:var(--bb-soft);margin:8px 0 0}
+.bb-tag{font:var(--label);color:var(--bb-blue);margin:4px 0 0}
+.bb-moods{background:var(--bb-card);border-radius:24px;padding:clamp(22px,3vw,32px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bb-mood h3{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
+.bb-bars{margin:14px 0 0;display:grid;gap:8px}
+.bb-bar{font:var(--fine);color:var(--bb-soft)}
+.bb-bar i{display:block;height:6px;border-radius:3px;background:var(--bb-line);margin-top:4px;overflow:hidden}
+.bb-bar i b{display:block;height:100%;border-radius:3px;background:#91C2EE}
+.bb-note{font:var(--fine);color:var(--bb-soft);margin:12px 0 0}
+.bb-stack{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.bb-stack li{background:var(--bb-card);border-radius:24px;padding:clamp(20px,2.5vw,28px);position:relative}
+.bb-stack li h3{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
+.bb-stack li p{font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
+.bb-stack li:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font:var(--body);color:var(--bb-soft);z-index:1}
+.bb-foot{font:var(--fine);color:var(--bb-soft);margin:48px 0 0}
+@media (max-width:820px){
+  .bb-hero{grid-template-columns:1fr}
+  .bb-moods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bb-stack{grid-template-columns:1fr}
+  .bb-stack li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}
+}
+`;
+
+export function renderBubbles(root, d) {
+  if (!document.getElementById("bb-css")) {
+    const st = document.createElement("style");
+    st.id = "bb-css";
+    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + CSS;
+    document.head.appendChild(st);
+  }
+  const maxBlower = 255, maxWheel = 15;
+  const pct = (v, m) => Math.round((v / m) * 100);
+  root.innerHTML = `
+  <article class="bb">
+    <section class="bb-hero">
+      <div>
+        <p class="bb-kicker">Project</p>
+        <h1 class="bb-title">${esc(d.title)}</h1>
+        <p class="bb-headline">${esc(d.headline)}</p>
+        <p class="bb-intro">${esc(d.intro)}</p>
+        ${d.status ? `<p class="bb-status">${esc(d.status)}</p>` : ""}
+      </div>
+      ${d.image ? `<img class="bb-img" src="${ROOT}bubbles/${esc(d.image.src)}" alt="${esc(d.image.alt)}" width="1000" height="1000">` : ""}
+    </section>
+
+    <h2 class="bb-h">Machines</h2>
+    <div class="bb-cards">${(d.machines || []).map(m => `
+      <div class="bb-card"><h3>${esc(m.name)}</h3><p class="bb-tag">${esc(m.state)}${m.id ? ` · ${esc(m.id)}` : ""}</p><p>${esc(m.about)}</p></div>`).join("")}
+    </div>
+
+    <h2 class="bb-h">Moods</h2>
+    <div class="bb-moods">${(d.moods || []).map(m => `
+      <div class="bb-mood"><h3>${esc(m.name)}</h3>
+        <div class="bb-bars">
+          <div class="bb-bar">Blower ${m.blower}<i><b style="width:${pct(m.blower, maxBlower)}%"></b></i></div>
+          <div class="bb-bar">Wheel ${m.wheel} rpm<i><b style="width:${pct(m.wheel, maxWheel)}%"></b></i></div>
+        </div></div>`).join("")}
+    </div>
+    ${d.moodsNote ? `<p class="bb-note">${esc(d.moodsNote)}</p>` : ""}
+
+    <h2 class="bb-h">Ways to play</h2>
+    <div class="bb-cards">${(d.play || []).map(p => `<div class="bb-card"><h3>${esc(p.name)}</h3><p>${esc(p.about)}</p></div>`).join("")}</div>
+
+    <h2 class="bb-h">How it works</h2>
+    <ol class="bb-stack">${(d.stack || []).map(s => `<li><h3>${esc(s.name)}</h3><p>${esc(s.about)}</p></li>`).join("")}</ol>
+
+    <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
+  </article>`;
+}
+
+export async function mountBubbles(root) {
+  const [, d] = await Promise.all([loadType(), getJSON("data/bubbles.json")]);
+  renderBubbles(root, d);
+}

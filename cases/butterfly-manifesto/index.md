@@ -5,6 +5,9 @@ color: #C8641E
 color_dark: #F2A65A
 ink: #4F6B3C
 ink_dark: #BCD5A4
+cover: butterfly.mp4
+cover_poster: poster.jpg
+cover_alt: The paper butterfly on its white printed ring and pink acrylic base, its pleated milkweed wings slowly opening and closing.
 facts:
   - ["Year", "2026"]
   - ["Where", "Creative Practice Seminar and Bio-Based Materials, Parsons"]
@@ -30,6 +33,8 @@ Monarchs are native to California, where I'm from, and so is milkweed. Monarch c
 ## The paper
 
 I made the paper myself in my Bio-Based Materials class, from milkweed pods: the part usually thrown away when milkweed floss is harvested. My early bioplastic films kept cracking, so I followed the paper instead. Folding it over and over gave it depth, and the folds started to hold it up, so the pleats became the structure of the wings.
+
+![Everything from the class laid out on a white table: stacks of milkweed and recycled paper, pink and blue sheets, a bioplastic film, mushroom paper with pressed flowers, two milkweed pods, and the butterfly on its base in the corner](materials.jpg)
 
 ![Handmade milkweed pod paper, folded into pleats](pleated.jpg) ![A fibrous sheet of the paper with "hi Kunal!" written on it](fibre.jpg)
 

@@ -13,7 +13,9 @@ const CSS = `
 .cs-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0;max-width:18ch;text-wrap:balance}
 .cs-lede{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--cs-soft);margin:24px 0 0;max-width:46ch;text-wrap:pretty}
 .cs-cover{margin:clamp(32px,5vw,56px) 0 0}
-.cs img{width:100%;display:block;border-radius:24px;background:var(--cs-card)}
+.cs img,.cs video{width:100%;display:block;border-radius:24px;background:var(--cs-card)}
+.cs-vid{max-width:640px;margin-left:auto!important;margin-right:auto!important}
+.cs-vid video{aspect-ratio:1;object-fit:cover}
 .cs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px clamp(16px,3vw,40px);margin:clamp(28px,4vw,40px) 0 0;padding:0}
 .cs-facts dt{font:var(--label);letter-spacing:var(--label-tracking);color:var(--cs-soft)}
 .cs-facts dd{font:var(--body);margin:2px 0 0}
@@ -84,6 +86,7 @@ function parse(src) {
 
 function story(body, base, whole = false) {
   const url = u => esc(new URL(u, base).href);
+  const vid = (u, a) => video(new URL(u, base).href, a);
   const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
   return body.trim().split(/\n{2,}/).map(b => {
@@ -100,9 +103,17 @@ function story(body, base, whole = false) {
     if (/^- /.test(b) && b.split("\n").every(l => /^- /.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
     const imgs = [...b.matchAll(imgRe)];
     if (imgs.length && !b.replace(imgRe, "").trim())
-      return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure><img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}></figure>`).join("")}</div>`;
+      return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure>${/\.mp4$/i.test(u) ? vid(u, a) : `<img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}>`}</figure>`).join("")}</div>`;
     return `<p>${inline(b.replace(/\n/g, " "))}</p>`;
   }).join("\n");
+}
+
+// A silent looping clip. "x.mp4" may sit next to "x-h264.mp4" for browsers without HEVC.
+// Reduced motion: no autoplay, the poster shows and the person can press play.
+function video(src, alt, poster) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const h264 = src.replace(/\.mp4$/i, "-h264.mp4");
+  return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video>`;
 }
 
 // Big titles get the measured optical spacing (assets/optical.js); the plain title stays if it can't load.
@@ -128,7 +139,7 @@ export function renderCase(root, src, base) {
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}
   ${Array.isArray(d.bloom) && d.bloom.length ? `</div><div class="cs-bloom" aria-hidden="true">${d.bloom.map((c, i) => `<i style="--c:${esc(c)};--a:${(360 / d.bloom.length) * i}deg;--i:${i}"></i>`).join("")}</div></div>` : ""}
-  ${d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
+  ${d.cover && /\.mp4$/i.test(d.cover) ? `<figure class="cs-cover cs-vid">${video(new URL(d.cover, base).href, d.cover_alt || "", d.cover_poster && new URL(d.cover_poster, base).href)}</figure>` : d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}

@@ -245,7 +245,7 @@ export default function NavPill(props: Props) {
                 return { ink: adv + 3 - lsb - rsb, lsb } // +3 undoes the trailing -0.03em
             })
             const widest = Math.max(inks[0].ink, inks[1].ink)
-            const size = Math.min((box * 100) / widest, window.innerHeight * 0.2)
+            const size = Math.min((box * 100) / widest, window.innerHeight * 0.26)
             setNameSize(Math.floor(size * 10) / 10)
             setNameShift(inks.map((i) => -(i.lsb * size) / 100))
         }

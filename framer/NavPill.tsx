@@ -504,10 +504,8 @@ export default function NavPill(props: Props) {
         if (introJump.current) { introJump.current = false; return }
         if (!from || Math.abs(from - to) < 2 || still || !el.animate) return
         el.style.overflow = "hidden"
-        // The bar centres the pill at its new width, so shift it by half the difference as it grows:
-        // it widens from the middle out instead of springing in from the left.
-        const half = (to - from) / 2
-        const a = el.animate([{ width: `${from}px`, transform: `translateX(${half}px)` }, { width: `${to}px`, transform: "translateX(0)" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" })
+        // The bar keeps the pill centred while its width animates, so it widens from the middle out.
+        const a = el.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" })
         a.onfinish = a.oncancel = () => { el.style.overflow = "" }
         for (const c of Array.from(el.children) as HTMLElement[]) {
             if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: "ease-out" })

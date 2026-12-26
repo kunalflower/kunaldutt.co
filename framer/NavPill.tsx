@@ -404,7 +404,7 @@ export default function NavPill(props: Props) {
         <label style={{ position: "relative", height: B + PAD * 2, boxSizing: "border-box", padding: `${PAD}px ${PAD}px ${PAD}px 16px`, borderRadius: R_PILL, background: fieldBg, color: ink, display: "flex", alignItems: "center", gap: 10, boxShadow: wide ? "none" : "0 4px 8px rgba(20,30,50,.06), 0 16px 40px rgba(20,30,50,.12)", ...font }}>
             <span style={{ opacity: 0.6, display: "flex" }}><Icon d={P.search} size={20} /></span>
             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search the site</span>
-            <input ref={field} type="search" className="np-field" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+            <input ref={field} type="search" className="np-field" tabIndex={searching ? 0 : -1} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search projects and pages" style={{ flex: 1, minWidth: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
             {query ? (
                 <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...chip, background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)", color: ink }}>
                     <Icon d={P.x} size={18} />

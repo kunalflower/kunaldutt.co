@@ -60,6 +60,11 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme=
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.cs-ideas{background:var(--cs-card);border-radius:24px;margin:28px 0 1.4em;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
+.cs-ideas span{line-height:1.1;letter-spacing:-0.01em;white-space:nowrap}
+.cs-ideas .big{flex-basis:100%;letter-spacing:-0.03em}.cs-ideas .big b{font-weight:400;color:#6FA3D8}.cs-ideas .big i{font-style:normal;color:#D9505A}
+.cs-ideas .off{opacity:.28;text-decoration:line-through;text-decoration-thickness:1px}
+.cs-ideas .on{font-weight:500}
 .cs img.fit{object-fit:contain!important}
 `;
 
@@ -80,6 +85,14 @@ function story(body, base, whole = false) {
   const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
   return body.trim().split(/\n{2,}/).map(b => {
+    if (b.startsWith("%%ideas")) {
+      const fs = "clamp(1rem,1.9vw,1.5rem)";
+      return `<div class="cs-ideas" role="list">${b.split("\n").slice(1).map(l => {
+        const [t, c, z, on] = l.split("|").map(x => x.trim());
+        if (!c) return `<span role="listitem" class="big" style="font-size:calc(${z} * ${fs})"><b>So many</b> <i>ideas…</i></span>`;
+        return `<span role="listitem" class="${on === "on" ? "on" : "off"}" style="color:${esc(c)};font-size:calc(${z} * ${fs})">${esc(t)}</span>`;
+      }).join("")}</div>`;
+    }
     const h = b.match(/^(#{2,3})\s+(.*)$/);
     if (h) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
     if (/^- /.test(b) && b.split("\n").every(l => /^- /.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
@@ -88,6 +101,14 @@ function story(body, base, whole = false) {
       return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure><img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}></figure>`).join("")}</div>`;
     return `<p>${inline(b.replace(/\n/g, " "))}</p>`;
   }).join("\n");
+}
+
+// Big titles get the measured optical spacing (assets/optical.js); the plain title stays if it can't load.
+function opticalTitle(root, sel) {
+  const h = root.querySelector(sel); if (!h) return;
+  const cs = getComputedStyle(h);
+  const weight = parseFloat(cs.fontWeight) || 500, track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
+  import("./optical.js").then(m => m.render(h, h.textContent, { weight, track })).catch(() => {});
 }
 
 export function renderCase(root, src, base) {
@@ -111,6 +132,7 @@ export function renderCase(root, src, base) {
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
 </article>`;
+  opticalTitle(root, ".cs-title");
   root.querySelectorAll(".cs-figs.whole img").forEach(img => {
     const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);
     img.complete ? fit() : img.addEventListener("load", fit, { once: true });

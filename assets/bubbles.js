@@ -48,6 +48,10 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-week li:nth-child(6),.bb-week li:nth-child(7){grid-column:span 2}
 .bb-week li:nth-child(6) img,.bb-week li:nth-child(7) img{aspect-ratio:4/3}
 .bb-week figcaption{font:var(--fine);color:var(--bb-soft);margin:8px 2px 0}
+.bb-ideas{background:var(--bb-card);border-radius:24px;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
+.bb-ideas span{font-weight:400;line-height:1.1;letter-spacing:-0.01em;white-space:nowrap}
+.bb-ideas .big{flex-basis:100%;order:0;font-weight:400;letter-spacing:-0.03em}
+.bb-ideas .big b{font-weight:400;color:#6FA3D8}.bb-ideas .big i{font-style:normal;color:#D9505A}
 .bb-next{display:block;margin:clamp(56px,8vw,96px) 0 0;background:var(--bb-card);border-radius:24px;padding:clamp(24px,3.5vw,40px);color:inherit;text-decoration:none}
 .bb-next .bb-kicker{margin:0 0 6px}
 .bb-next h3{font:var(--title);letter-spacing:var(--title-tracking);margin:0;color:var(--bb-blue)}
@@ -62,6 +66,14 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
   .bb-stack li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}
 }
 `;
+
+// Big titles get the measured optical spacing (assets/optical.js); the plain title stays if it can't load.
+function opticalTitle(root, sel) {
+  const h = root.querySelector(sel); if (!h) return;
+  const cs = getComputedStyle(h);
+  const weight = parseFloat(cs.fontWeight) || 500, track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
+  import("./optical.js").then(m => m.render(h, h.textContent, { weight, track })).catch(() => {});
+}
 
 export function renderBubbles(root, d) {
   if (!document.getElementById("bb-css")) {
@@ -114,13 +126,23 @@ export function renderBubbles(root, d) {
     <h2 class="bb-h">How it works</h2>
     <ol class="bb-stack">${(d.stack || []).map(s => `<li><h3>${esc(s.name)}</h3><p>${esc(s.about)}</p></li>`).join("")}</ol>
 
+    ${d.ideas ? `<h2 class="bb-h">${esc(d.ideas.title)}</h2>
+    ${d.ideas.intro ? `<p class="bb-lede">${esc(d.ideas.intro)}</p>` : ""}
+    <div class="bb-ideas" role="list">${d.ideas.words.map(w => w.c
+      ? `<span role="listitem" style="color:${esc(w.c)};font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))">${esc(w.t)}</span>`
+      : `<span role="listitem" class="big" style="font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))"><b>So many</b> <i>ideas…</i></span>`).join("")}</div>` : ""}
+
     ${d.next ? `<a class="bb-next" href="${esc(d.next.href)}"><p class="bb-kicker">${esc(d.next.label)}</p><h3>${esc(d.next.title)} →</h3><p>${esc(d.next.about)}</p></a>` : ""}
 
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
+  opticalTitle(root, ".bb-title");
 }
 
 export async function mountBubbles(root) {
   const [, d] = await Promise.all([loadType(), getJSON("data/bubbles.json")]);
   renderBubbles(root, d);
 }
+
+// Lets the KunalCase Framer component mount this page too (Renderer = bubbles.js).
+export const mountCase = root => mountBubbles(root);

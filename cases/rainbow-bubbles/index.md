@@ -7,7 +7,7 @@ ink: #8A2E62
 ink_dark: #F0B6D3
 cover: cover.jpg
 cover_phone: cover-phone.jpg
-cover_alt: Rainbow Bubbles in Fusion 360: a tall translucent blue vase of arched acrylic panels on a white base.
+cover_alt: Rainbow Bubbles in Fusion 360: a translucent blue vase of arched acrylic panels with pink rings and a wand wheel inside, standing in the snow.
 facts:
   - ["Year", "2026"]
   - ["Where", "Major Studio 1, Parsons School of Design"]
@@ -16,6 +16,28 @@ facts:
 ---
 
 Rainbow Bubbles notices when someone comes near and answers with light, mist and bubbles. It's meant for spaces full of children, so I decided early that it would never use a camera. It senses presence, not faces.
+
+## Okay… so we have so many ideas
+
+[Baby Bubbles](https://kunaldutt.co/babybubbles), the 100 mm box I built in a week, ended with a slide of everything it could become. Rainbow Bubbles is what happened when I picked the ones I couldn't stop thinking about.
+
+%%ideas
+A playful app | #2C3983 | 1.1 | off
+A rainbow maker! | #E4A0C2 | 1.05 | on
+Proximity sensor | #6FA3D8 | 1.0 | on
+Curved design | #D9505A | 1.1 | on
+Testing in the park | #9AA0A8 | 0.95 | off
+So many ideas… | | 2.4 |
+Bigger? | #D9505A | 1.4 | on
+🧘 meditation | #2C3983 | 1.3 | off
+Painting 🎨 | #6FA3D8 | 1.0 | off
+Audio | #E3BA59 | 1.0 | off
+⚙️ Better motors | #6FA3D8 | 1.05 | on
+Blowing | #6FA3D8 | 1.3 | on
+Hugging camera | #E4A0C2 | 0.95 | off
+Fragrance | #F2A854 | 1.0 | off
+
+A curved shell instead of a box. Better motors. A radar that notices you coming. A rainbow maker on top. And yes, bigger. The rest are still on the list.
 
 ## Ten years of bubbles
 
@@ -29,11 +51,9 @@ Major Studio started with two questions: who am I, and who was I as a child? My 
 
 ![Me as a kid, grinning, with a drawing on my arm](kid.jpg) ![Me now, with the same grin](now.jpg)
 
-## It started as a baby
+## The midterm
 
-Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. My first answer was the opposite: [Baby Bubbles](https://kunalflower.github.io/kunaldutt.co/bubbles/), a clear acrylic box 100 mm tall that I built in a week, with a turning wand wheel you can watch through the walls.
-
-At the midterm I put it on the table next to a slide of everything it could become: better motors, a proximity sensor, a curved design, a rainbow maker, a playful app, testing in the park. *So many ideas.*
+Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. Baby Bubbles was my answer to that, and at the midterm I put it on the table and asked the studio where it should go next.
 
 ![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg)
 

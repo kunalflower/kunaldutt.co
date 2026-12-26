@@ -153,9 +153,85 @@
   }
  ],
  "next": {
-  "label": "What came next",
+  "label": "So, which ideas?",
   "title": "Rainbow Bubbles",
-  "about": "The feedback on Baby Bubbles became Rainbow Bubbles: a taller curved shell that spins on a bearing ring and senses people with radar.",
+  "about": "I picked the ones I couldn't stop thinking about and built them into a taller, curved machine that spins on a bearing ring and notices people with radar.",
   "href": "https://kunaldutt.co/rainbowbubbles"
+ },
+ "ideas": {
+  "title": "So many ideas…",
+  "intro": "At the midterm I put Baby Bubbles on the table next to everything it could become.",
+  "words": [
+   {
+    "t": "A playful app",
+    "c": "#2C3983",
+    "s": 1.1
+   },
+   {
+    "t": "A rainbow maker!",
+    "c": "#E4A0C2",
+    "s": 1.05
+   },
+   {
+    "t": "Proximity sensor",
+    "c": "#6FA3D8",
+    "s": 1.0
+   },
+   {
+    "t": "Curved design",
+    "c": "#D9505A",
+    "s": 1.1
+   },
+   {
+    "t": "Testing in the park",
+    "c": "#9AA0A8",
+    "s": 0.95
+   },
+   {
+    "t": "So many ideas…",
+    "c": "",
+    "s": 2.4
+   },
+   {
+    "t": "Bigger?",
+    "c": "#D9505A",
+    "s": 1.4
+   },
+   {
+    "t": "🧘 meditation",
+    "c": "#2C3983",
+    "s": 1.3
+   },
+   {
+    "t": "Painting 🎨",
+    "c": "#6FA3D8",
+    "s": 1.0
+   },
+   {
+    "t": "Audio",
+    "c": "#E3BA59",
+    "s": 1.0
+   },
+   {
+    "t": "⚙️ Better motors",
+    "c": "#6FA3D8",
+    "s": 1.05
+   },
+   {
+    "t": "Blowing",
+    "c": "#6FA3D8",
+    "s": 1.3
+   },
+   {
+    "t": "Hugging camera",
+    "c": "#E4A0C2",
+    "s": 0.95
+   },
+   {
+    "t": "Fragrance",
+    "c": "#F2A854",
+    "s": 1.0
+   }
+  ]
  }
 }

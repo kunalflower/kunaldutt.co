@@ -487,6 +487,40 @@ export default function NavPill(props: Props) {
     }, [open, wide])
 
 
+    // While the menu is open it behaves like a popup: the page behind can't be reached by Tab
+    // or a screen reader, and Tab cycles through the pill and the menu links only.
+    const rootEl = useRef<HTMLDivElement | null>(null)
+    useEffect(() => {
+        const root = rootEl.current
+        if (!open || !root) return
+        const others = Array.from(document.body.children).filter((el) => el !== root && !(el as HTMLElement).inert) as HTMLElement[]
+        others.forEach((el) => { el.inert = true; el.setAttribute("aria-hidden", "true") })
+        const onTab = (e: KeyboardEvent) => {
+            if (e.key !== "Tab") return
+            const items = Array.from(root.querySelectorAll<HTMLElement>("a[href], button, input")).filter((el) => el.tabIndex >= 0 && el.offsetParent !== null)
+            if (!items.length) return
+            const first = items[0]
+            const last = items[items.length - 1]
+            const at = document.activeElement as HTMLElement | null
+            if (!at || !root.contains(at)) { e.preventDefault(); first.focus() }
+            else if (e.shiftKey && at === first) { e.preventDefault(); last.focus() }
+            else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
+        }
+        document.addEventListener("keydown", onTab)
+        // Opening from the page-name chip removes that chip; keep focus on the menu button instead of losing it.
+        const menuBtn = () => root.querySelector<HTMLElement>("button[aria-expanded]")
+        if (!root.contains(document.activeElement)) menuBtn()?.focus({ preventScroll: true })
+        return () => {
+            document.removeEventListener("keydown", onTab)
+            others.forEach((el) => { el.inert = false; el.removeAttribute("aria-hidden") })
+            // Closing removes the menu links; hand focus back to the menu button if it was inside.
+            requestAnimationFrame(() => {
+                const at = document.activeElement
+                if (!at || at === document.body) menuBtn()?.focus({ preventScroll: true })
+            })
+        }
+    }, [open])
+
     // Safari keeps the page frozen in memory; Back would show the menu exactly as it was left.
     useEffect(() => {
         const onShow = (e: PageTransitionEvent) => {
@@ -542,6 +576,7 @@ export default function NavPill(props: Props) {
         }
     }, [open, wide, sheetBg])
 
+    const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }
     const q = query.trim().toLowerCase()
     const all: Item[] = [...nav.sections, ...nav.projects]
     const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
@@ -670,7 +705,8 @@ export default function NavPill(props: Props) {
     const name = wide ? (
         <p style={{ margin: 0, lineHeight: 1, color: NAME_BLUE, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
     ) : (
-        <p aria-label="Kunal Dutt" style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+        <p style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+            <span style={srOnly}>Kunal Dutt</span>
             <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>Kunal</span>
             <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>Dutt</span>
         </p>
@@ -698,7 +734,8 @@ export default function NavPill(props: Props) {
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
-                <p aria-label="Kunal Dutt" style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+                <p style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, letterSpacing: "-0.03em" }}>
+                    <span style={srOnly}>Kunal Dutt</span>
                     <span aria-hidden="true" style={{ display: "block" }}>Kunal</span>
                     <span aria-hidden="true" style={{ display: "block" }}>Dutt</span>
                 </p>
@@ -759,10 +796,11 @@ export default function NavPill(props: Props) {
     return (
         <div style={{ ...style, pointerEvents: "none" }}>
             {createPortal(
-                <>
-                    {overlay}
+                <div ref={rootEl} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
                     {pillBar}
-                </>,
+                    {overlay}
+                    <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>
+                </div>,
                 document.body
             )}
         </div>

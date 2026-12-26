@@ -59,6 +59,7 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme=
 .cs-figs.whole{display:flex;align-items:flex-start}.cs-figs.whole figure{flex:1 1 0;min-width:0}
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
+.cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
 .cs img.fit{object-fit:contain!important}
 `;
 
@@ -76,7 +77,7 @@ function parse(src) {
 
 function story(body, base, whole = false) {
   const url = u => esc(new URL(u, base).href);
-  const inline = s => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
   return body.trim().split(/\n{2,}/).map(b => {
     const h = b.match(/^(#{2,3})\s+(.*)$/);
@@ -104,7 +105,7 @@ export function renderCase(root, src, base) {
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}
   ${Array.isArray(d.bloom) && d.bloom.length ? `</div><div class="cs-bloom" aria-hidden="true">${d.bloom.map((c, i) => `<i style="--c:${esc(c)};--a:${(360 / d.bloom.length) * i}deg;--i:${i}"></i>`).join("")}</div></div>` : ""}
-  ${d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></figure>` : ""}
+  ${d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}

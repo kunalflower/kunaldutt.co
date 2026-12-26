@@ -1,0 +1,101 @@
+---
+title: Rainbow Bubbles
+lede: The bubble machine I made, that made me.
+color: #2A62B8
+color_dark: #9CC3F5
+ink: #8A2E62
+ink_dark: #F0B6D3
+cover: cover.jpg
+cover_phone: cover-phone.jpg
+cover_alt: Rainbow Bubbles in Fusion 360: a tall translucent blue vase of arched acrylic panels on a white base.
+facts:
+  - ["Year", "2026"]
+  - ["Where", "Major Studio 1, Parsons School of Design"]
+  - ["Made with", "Fusion 360, laser-cut acrylic, 3D printing, Arduino, mmWave radar"]
+  - ["Made for", "Kids, and the kid I was"]
+---
+
+Rainbow Bubbles notices when someone comes near and answers with light, mist and bubbles. It's meant for spaces full of children, so I decided early that it would never use a camera. It senses presence, not faces.
+
+## Ten years of bubbles
+
+I've been chasing bubbles for about ten years. In 9th grade I made my first bubble machine. It barely worked. Since then I've blown them in parks, in my living room, and in front of the Sagrada Família.
+
+![My first bubble machine, from 9th grade: a clear acrylic box with a fan on top](first-machine.jpg) ![A giant bubble, wobbling in front of the Sagrada Família](sagrada.jpg) ![Blowing a giant bubble indoors](giant-bubble.jpg)
+
+## Who was I as a child?
+
+Major Studio started with two questions: who am I, and who was I as a child? My answers kept landing in the same place. I've always been a playful person. Before Parsons I studied psychology and worked with kids at a museum, and I keep asking what makes a moment feel playful, safe and a little bit magical.
+
+![Me as a kid, grinning, with a drawing on my arm](kid.jpg) ![Me now, with the same grin](now.jpg)
+
+## It started as a baby
+
+Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. My first answer was the opposite: [Baby Bubbles](https://kunalflower.github.io/kunaldutt.co/bubbles/), a clear acrylic box 100 mm tall that I built in a week, with a turning wand wheel you can watch through the walls.
+
+At the midterm I put it on the table next to a slide of everything it could become: better motors, a proximity sensor, a curved design, a rainbow maker, a playful app, testing in the park. *So many ideas.*
+
+![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg)
+
+## What I heard, and what changed
+
+- *Hide the mechanism and let it move.* The box became a curved shell with a rotating top on a bearing ring, driven by a stepper motor.
+- *Would you design your own boards?* The electronics moved to a small Arduino Nano ESP32, with a custom board planned next.
+- *Get off the screen.* The machine senses people with radar, not a camera or a screen.
+- *What message would you give a curious child?* One idea from my one-on-one: breathing with the bubble machine, for mindfulness.
+
+## The form
+
+The vase is a ring of arched acrylic panels around an 8 inch bearing, held together by rings and ribs. The base stays still while the shell spins. I kept it transparent on purpose, so you can see every gear, wire and moving part. Nothing is hidden.
+
+![The final model from the front: arched blue panels around the wand wheel](render-front.jpg) ![From above: the ring top and the rainbow maker, opening like a flower](render-top.jpg)
+
+From top to bottom:
+
+- *The rainbow maker:* NeoPixel LEDs and a mister that turn the bubbles into little rainbows.
+- *Wand wheel and blower:* a wheel dips the wands and a 5015 blower pushes air through them.
+- *The spinning shell:* turned by a gear on the bearing, with a slip ring in the centre so power and data can cross into the part that spins.
+- *The base:* power, the slip ring, a Nano ESP32 and three mmWave radars that together see all the way around.
+
+![Inside, with the panels hidden: motors, wand wheel and blower on the turning deck](render-inside.jpg) ![The base and the pink deck, panels hidden](render-base.jpg)
+
+## How it turns
+
+The drive motor rides on the turning top with its shaft pointing down. Its 12-tooth pinion walks around a fixed 64-tooth ring gear and pulls the whole top around with it. That's 5.33 turns of the motor for one turn of the vase: slow, smooth, and strong. Before printing I checked a full turn in CAD: the tightest gap between the gears is 0.14 mm, and nothing that turns ever touches anything that stays still.
+
+![The shell going up on the studio table, next to the big bearing](shell-1.jpg) ![The curved panels standing on their own](shell-2.jpg) ![The CAD model on screen, lit up](cad.jpg)
+
+## The electronics
+
+I came into this semester without a physical computing background. By the end, the machine ran on hand-soldered protoboards with roughly 140 solder joints. Ayo and Jesse taught me how to use the tools well and what makes a good connection, and you can see my soldering get better from the first board to the last. Everything talks to Arduino Cloud, so one dashboard runs the base, the wand wheel, the blower, the lights and the mist.
+
+![The wiring diagram in Fritzing: the still base on the left, the turning top on the right](wiring.jpg)
+
+![The lights glowing through the acrylic during the build](lights.jpg)
+
+![Bench work: radar, drivers and the blower wired up on the table](bench-1.jpg)
+
+## Burned some boards
+
+Most of what I learned came from the parts that didn't work the first time.
+
+- *The wand motor.* I first tried a gimbal motor with a field-oriented control driver. It never turned, even with the simplest open-loop code, so I switched to a stepper.
+- *The gears.* Version 2 of the base gears didn't clear the base, so the shell wouldn't spin. I reprinted on a better printer and kept tuning the tolerances.
+- *The base circuit.* A capacitor in backwards and what looked like a short on the protoboard meant two motor drivers failed the same way. I went back to the simplest setup that worked and rebuilt from there.
+- *Taking the motor out of the base.* In the end the base holds only power, the slip ring, the Nano and the three radars, and both steppers live up top. Fewer moving parts below means less to go wrong.
+
+Somewhere around the third all-nighter I realised I'm not really making the bubble machine. *The bubble machine is making me.*
+
+## What's next
+
+The machine works, but it isn't finished.
+
+- Radar calibration, so it reacts to people at the right distance.
+- The rainbow maker, finished as its own top unit with a reservoir.
+- A custom circuit board next semester with Ayo, to replace the protoboards.
+
+![Me as a kid on a red tricycle, riding through bubbles](tricycle.jpg)
+
+My instructor called this project a love letter to me as a child. I wanted toys to work a certain way, through making and play, and they didn't. *So I'm making them.*
+
+This page started as a process blog, after a classmate suggested one, inspired by Thomas Thwaites' The Toaster Project.

@@ -263,6 +263,7 @@ export default function NavPill(props: Props) {
     const nameEl2 = useRef<HTMLSpanElement | null>(null)
     const sheetEl = useRef<HTMLElement | null>(null)
     const listEl = useRef<HTMLDivElement | null>(null)
+    const scrollEl = useRef<HTMLDivElement | null>(null)
 
     // ---- where are we? ----
     const workHref = nav.workHref || "/work"
@@ -309,11 +310,30 @@ export default function NavPill(props: Props) {
             if (e.key === "Escape") close()
         }
         document.addEventListener("keydown", onKey)
-        const prev = document.body.style.overflow
-        if (!wide) document.body.style.overflow = "hidden"
+        if (wide) return () => document.removeEventListener("keydown", onKey)
+        // iOS ignores overflow:hidden on body, so the page kept scrolling under the menu
+        // (worst with the keyboard up). Pin the page in place, and only let the list take drags.
+        const b = document.body.style
+        const y = window.scrollY
+        const prev = [b.overflow, b.position, b.top, b.left, b.right, b.width]
+        b.overflow = "hidden"
+        b.position = "fixed"
+        b.top = `-${y}px`
+        b.left = "0"
+        b.right = "0"
+        b.width = "100%"
+        const onMove = (e: TouchEvent) => {
+            const box = scrollEl.current
+            const t = e.target as Node | null
+            if (box && t && box.contains(t) && box.scrollHeight > box.clientHeight + 1) return
+            if (e.cancelable) e.preventDefault()
+        }
+        document.addEventListener("touchmove", onMove, { passive: false })
         return () => {
             document.removeEventListener("keydown", onKey)
-            document.body.style.overflow = prev
+            document.removeEventListener("touchmove", onMove)
+            ;[b.overflow, b.position, b.top, b.left, b.right, b.width] = prev
+            window.scrollTo(0, y)
         }
     }, [open, wide])
 
@@ -694,7 +714,7 @@ export default function NavPill(props: Props) {
             <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : kb ? kb + 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
-                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
+                <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
         </>
     )

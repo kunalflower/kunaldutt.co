@@ -245,6 +245,28 @@ export default function NavPill(props: Props) {
     useFont()
 
     const [mounted, setMounted] = useState(false)
+    // Some pages place the shared nav more than once (one per layout). Only one pill may show:
+    // the first instance claims the page; if it goes away, the next one takes over.
+    const [owner, setOwner] = useState(false)
+    useEffect(() => {
+        const w = window as any
+        const me = {}
+        const claim = () => {
+            if (!w.__navPillOwner) {
+                w.__navPillOwner = me
+                setOwner(true)
+            }
+        }
+        claim()
+        window.addEventListener("navpill-free", claim)
+        return () => {
+            window.removeEventListener("navpill-free", claim)
+            if (w.__navPillOwner === me) {
+                w.__navPillOwner = null
+                setTimeout(() => window.dispatchEvent(new Event("navpill-free")), 0)
+            }
+        }
+    }, [])
     const [nav, setNav] = useState<Nav>(FALLBACK)
     const [path, setPath] = useState("/")
     const [open, setOpen] = useState(false)
@@ -786,6 +808,7 @@ export default function NavPill(props: Props) {
     )
 
     // In the Framer canvas, draw the pill in place so it can be positioned.
+    if (!isCanvas && mounted && !owner) return <div style={{ ...style, pointerEvents: "none" }} />
     if (isCanvas || !mounted) {
         return (
             <div style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>

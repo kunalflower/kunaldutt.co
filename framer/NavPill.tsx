@@ -261,6 +261,8 @@ export default function NavPill(props: Props) {
     const field = useRef<HTMLInputElement | null>(null)
     const nameEl = useRef<HTMLSpanElement | null>(null)
     const nameEl2 = useRef<HTMLSpanElement | null>(null)
+    const sheetEl = useRef<HTMLElement | null>(null)
+    const listEl = useRef<HTMLDivElement | null>(null)
 
     // ---- where are we? ----
     const workHref = nav.workHref || "/work"
@@ -346,14 +348,33 @@ export default function NavPill(props: Props) {
                 return { ink: adv + 3 - lsb - rsb, lsb } // +3 undoes the trailing -0.03em
             })
             const widest = Math.max(inks[0].ink, inks[1].ink)
-            const size = Math.min((box * 100) / widest, window.innerHeight * 0.26)
+            // The links always win: the name gets only the height they leave (two lines at 0.86).
+            let room = Infinity
+            const sheet = sheetEl.current
+            const listH = listEl.current ? listEl.current.scrollHeight : 0
+            if (sheet && listH) {
+                const cs = getComputedStyle(sheet)
+                room = (sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 20 - listH) / 1.72
+            }
+            let size = Math.min((box * 100) / widest, window.innerHeight * 0.26, room)
+            if (size < 44) size = 0 // too little room (phone on its side): drop the name, keep the links
             setNameSize(Math.floor(size * 10) / 10)
             setNameShift(inks.map((i) => -(i.lsb * size) / 100))
         }
         // Measure only once Jost is really loaded, or the trim uses the fallback font's letters.
         const fonts = (document as any).fonts
-        if (fonts && fonts.load) fonts.load(`${nameWeight} 100px "Jost KD"`).then(fit, fit)
-        else fit()
+        const run = () => (fonts && fonts.load ? fonts.load(`${nameWeight} 100px "Jost KD"`).then(fit, fit) : fit())
+        run()
+        // Turning the phone changes both width and height: fit again once it settles.
+        let t = 0
+        const onTurn = () => { clearTimeout(t); t = window.setTimeout(fit, 150) }
+        window.addEventListener("resize", onTurn)
+        window.addEventListener("orientationchange", onTurn)
+        return () => {
+            clearTimeout(t)
+            window.removeEventListener("resize", onTurn)
+            window.removeEventListener("orientationchange", onTurn)
+        }
     }, [open, wide, nameWeight])
 
     // A touch of motion: when the pill changes shape (menu opens, search stretches it),
@@ -416,6 +437,17 @@ export default function NavPill(props: Props) {
         }
     }, [open, wide])
 
+
+    // Safari keeps the page frozen in memory; Back would show the menu exactly as it was left.
+    useEffect(() => {
+        const onShow = (e: PageTransitionEvent) => {
+            if (!e.persisted) return
+            field.current && field.current.blur()
+            close()
+        }
+        window.addEventListener("pageshow", onShow)
+        return () => window.removeEventListener("pageshow", onShow)
+    }, [])
 
     const close = () => {
         setOpen(false)
@@ -495,6 +527,18 @@ export default function NavPill(props: Props) {
         </button>
     )
 
+    const go = (href: string) => {
+        if (isInternal(href) || href.startsWith("mailto:")) window.location.href = href
+        else window.open(href, "_blank", "noopener")
+    }
+    const onFieldKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Escape") { e.stopPropagation(); endSearch() }
+        if (e.key === "Enter") {
+            e.preventDefault()
+            const top = list.flatMap((i) => (i.href ? [i] : i.children || [])).find((i) => i.href)
+            if (q && top && top.href) go(top.href)
+        }
+    }
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const pill = (
@@ -508,7 +552,7 @@ export default function NavPill(props: Props) {
                             {!searching ? <button type="button" className="np-btn" aria-label="Search" onClick={() => { field.current && field.current.focus({ preventScroll: true }); setSearching(true); setQuery("") }} style={{ ...btnBase, position: "absolute", inset: 0, borderRadius: R_BTN, zIndex: 1 }} /> : null}
                             <span style={{ display: "flex", opacity: searching ? 0.6 : 1 }}><Icon d={P.search} size={searching ? 20 : 26} /></span>
                             {!searching ? <span aria-hidden="true">search</span> : null}
-                            <input ref={field} type="search" className="np-field" aria-label="Search the site" tabIndex={searching ? 0 : -1} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endSearch() } }} placeholder="Search projects and pages" style={{ flex: searching ? 1 : "none", width: searching ? "auto" : 0, minWidth: 0, opacity: searching ? 1 : 0, padding: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+                            <input ref={field} type="search" className="np-field" aria-label="Search the site" tabIndex={searching ? 0 : -1} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onFieldKey} enterKeyHint="go" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Search projects and pages" style={{ flex: searching ? 1 : "none", width: searching ? "auto" : 0, minWidth: 0, opacity: searching ? 1 : 0, padding: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
                             {searching && query ? (
                                 <button type="button" className="np-chip np-btn" onClick={() => { setQuery(""); field.current && field.current.focus() }} aria-label="Clear search" style={{ ...btnBase, width: B - PAD * 2, height: B - PAD * 2, borderRadius: (B - PAD * 2) / 2, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", background: dark ? "rgba(255,255,255,.1)" : "rgba(31,41,55,.07)" }}>
                                     <Icon d={P.x} size={16} />
@@ -647,10 +691,10 @@ export default function NavPill(props: Props) {
         <>
             {/* Backdrop larger than the screen so a panned page never peeks out above the keyboard */}
             <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, top: "-100vh", bottom: "-100vh", background: sheetBg, zIndex: 2147482999 }} />
-            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : kb ? kb + 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : kb ? kb + 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
-                <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb ? 0 : nameSize * 2, opacity: kb ? 0 : 1, marginBottom: kb ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
-                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
+                <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
+                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
         </>
     )

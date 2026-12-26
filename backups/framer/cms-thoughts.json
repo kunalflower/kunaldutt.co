@@ -1,0 +1,13 @@
+{
+  "exportedAt": "2026-12-25",
+  "source": "Framer CMS collection 'thoughts' (Gf5InkjBY) on kunaldutt.co",
+  "note": "Metadata only. The body text of most entries is placeholder copy from the Framer template (articles on inclusive design, AI onboarding, landing pages); the strive2thrive entry holds a code-block test and 'Please, Look inside' holds a YouTube embed (https://youtu.be/smPos0mJvh8) and the line 'hello Kunal'.",
+  "items": [
+    {"Title":"strive2thrive","Slug":"strive2thrive","link":"/strive2thrive","Date":"2026-06-04"},
+    {"Title":"Please, Look inside","Slug":"please-look-inside","Date":"2024-07-22","Image":"data:framer/asset-reference,51BQ1eZYO7iAuo8NabYZmqA2waU.png?originalFilename=sonoma+smaller....png&width=1775&height=1607"},
+    {"Title":"The Bay School Yearbook","Slug":"bayschoos","link":"/pleaselookinside","Date":"2023-01-01","Image":"data:framer/asset-reference,9T5JIPr4b4ZH3UbhWJYlgmuzc.png?originalFilename=Bay_Yearbook_Cover_Final.png&width=10694&height=6259"},
+    {"Slug":"question","Date":"2024-12-02"},
+    {"Title":"calmunication","Slug":"ai-onboarding","Date":"2022-04-08","Image":"data:framer/asset-reference,y95kVYrxaM9OBpOfMiilSHECxw4.jpg?originalFilename=yellow+and+white+balloons+on+orange+surface.jpg&width=4000&height=3000"},
+    {"Title":"Sonoma","Slug":"landing-page-performance","Date":"2022-03-15","Image":"data:framer/asset-reference,HP8UvBzhsKmoxr7oeopZL7iUz6Q.jpg?originalFilename=purple+and+white+heart+illustration.jpg&width=8000&height=6000"}
+  ]
+}

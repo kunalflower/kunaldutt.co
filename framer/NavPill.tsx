@@ -617,9 +617,10 @@ export default function NavPill(props: Props) {
         </>
     ) : (
         <>
-            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, padding: `60px 24px ${(kb ? kb + 10 : BOTTOM) + (searching ? (B + PAD * 2) * 2 + 34 : B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
-                {name}
-                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>{links(38, 1)}</div>
+            <nav aria-label="Site menu" className="np-sheet" style={{ position: "fixed", inset: 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(kb ? kb + 10 : BOTTOM) + (searching ? (B + PAD * 2) * 2 + 34 : B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+                {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
+                <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb ? 0 : nameSize * 2, opacity: kb ? 0 : 1, marginBottom: kb ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
+                <div className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
             </nav>
             <div aria-hidden={!searching} style={{ position: "fixed", left: 24, right: 24, bottom: (kb ? kb + 10 : BOTTOM) + B + PAD * 2 + 10, zIndex: 2147483001, opacity: searching ? 1 : 0, transform: searching ? "none" : "translateY(12px) scale(.97)", pointerEvents: searching ? "auto" : "none", transition: "opacity .22s ease, transform .3s cubic-bezier(.2,.9,.3,1.15), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{searchField}</div>
         </>

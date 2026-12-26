@@ -6,13 +6,69 @@
   "features": "\"ss01\"",
   "note": "Each role: min and max in rem, fluid in between. Sizes follow 1rem x 1.2^step. Edit a value here and every page that loads this file follows.",
   "roles": {
-    "meta":    { "step": -2, "min": 0.75,  "max": 0.75,  "weight": 400, "leading": 1.35, "tracking": "0.01em" },
-    "small":   { "step": -1, "min": 0.833, "max": 0.833, "weight": 400, "leading": 1.4,  "tracking": "0" },
-    "body":    { "step": 0,  "min": 1,     "max": 1,     "weight": 400, "leading": 1.5,  "tracking": "0" },
-    "lead":    { "step": 1,  "min": 1.1,   "max": 1.2,   "weight": 400, "leading": 1.4,  "tracking": "0" },
-    "h3":      { "step": 2,  "min": 1.25,  "max": 1.44,  "weight": 500, "leading": 1.25, "tracking": "-0.005em" },
-    "h2":      { "step": 3,  "min": 1.4,   "max": 1.728, "weight": 400, "leading": 1.2,  "tracking": "-0.01em" },
-    "h1":      { "step": 4,  "min": 1.6,   "max": 2.074, "weight": 400, "leading": 1.15, "tracking": "-0.015em" },
-    "display": { "step": 6,  "min": 2.2,   "max": 2.986, "weight": 500, "leading": 1.05, "tracking": "-0.02em" }
+    "meta": {
+      "step": -2,
+      "min": 0.8125,
+      "max": 0.8125,
+      "weight": 400,
+      "leading": 1.35,
+      "tracking": "0.01em"
+    },
+    "small": {
+      "step": -1,
+      "min": 0.833,
+      "max": 0.833,
+      "weight": 400,
+      "leading": 1.4,
+      "tracking": "0"
+    },
+    "body": {
+      "step": 0,
+      "min": 1,
+      "max": 1,
+      "weight": 400,
+      "leading": 1.5,
+      "tracking": "0"
+    },
+    "lead": {
+      "step": 1,
+      "min": 1.1,
+      "max": 1.2,
+      "weight": 400,
+      "leading": 1.4,
+      "tracking": "0"
+    },
+    "h3": {
+      "step": 2,
+      "min": 1.25,
+      "max": 1.44,
+      "weight": 500,
+      "leading": 1.25,
+      "tracking": "-0.005em"
+    },
+    "h2": {
+      "step": 3,
+      "min": 1.4,
+      "max": 1.728,
+      "weight": 400,
+      "leading": 1.2,
+      "tracking": "-0.01em"
+    },
+    "h1": {
+      "step": 4,
+      "min": 1.6,
+      "max": 2.074,
+      "weight": 400,
+      "leading": 1.15,
+      "tracking": "-0.015em"
+    },
+    "display": {
+      "step": 6,
+      "min": 2.2,
+      "max": 3.6,
+      "weight": 500,
+      "leading": 1.05,
+      "tracking": "-0.02em"
+    }
   }
 }

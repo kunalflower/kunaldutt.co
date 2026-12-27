@@ -438,7 +438,7 @@ export default function NavPill(props: Props) {
             Promise.all([import(/* @vite-ignore */ PALETTE_URL), fetch(WORK_URL).then((r) => r.json())])
                 .then(([m, w]) => {
                     if (gone) return
-                    const p = (w.projects || []).find((x: { link?: string }) => x.link === path)
+                    const p = (w.projects || []).find((x: { link?: string; aliases?: string[] }) => x.link === path || (x.aliases || []).includes(path))
                     if (p) handle = m.applyPill(null, { color: p.color, colorDark: p.colorDark, surface: pageSurface(), weak: true })
                 })
                 .catch(() => {})

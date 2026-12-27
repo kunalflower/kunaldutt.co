@@ -15,7 +15,8 @@ export default function KunalAbout({ src = SRC, style }: Props) {
     const el = useRef<HTMLDivElement>(null)
     useEffect(() => {
         let gone = false
-        import(/* @vite-ignore */ src)
+        // A fresh copy each minute: GitHub Pages lets browsers keep files 10 minutes, so edits showed up late.
+        import(/* @vite-ignore */ src + (src.includes("?") ? "&" : "?") + "v=" + Math.floor(Date.now() / 60000))
             .then((m) => !gone && el.current && m.mountAbout(el.current))
             .catch((e) => { if (el.current) el.current.innerHTML = '<p style="padding:24px;font-family:Jost,sans-serif">Could not load the About page. <a href="/resume">Read the CV</a>.</p>'; console.error(e) })
         return () => { gone = true }

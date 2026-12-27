@@ -148,5 +148,17 @@ export function renderAbout(root, d) {
 export async function mountAbout(root) {
   const [, d, w] = await Promise.all([loadType(), getJSON("data/about.json"), getJSON("data/work.json").catch(() => null)]);
   PROJECTS = (w && w.projects) || [];
+  // Draw hidden, show once Jost is in. Otherwise the text appears in a stand-in font and jumps sideways when Jost swaps in.
+  root.style.visibility = "hidden";
   renderAbout(root, d);
+  const fonts = document.fonts;
+  if (fonts && fonts.load) await Promise.race([Promise.all([fonts.load('500 1em "Jost KD"'), fonts.load('400 1em "Jost KD"')]).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+  // Optical spacing (assets/optical.js) for the headline and the school names, like the Thoughts title. Applied before showing, so nothing moves.
+  const root_ = getComputedStyle(document.documentElement);
+  const jobs = [[root.querySelector(".ab-headline"), "--title-tracking", -0.03], ...[...root.querySelectorAll(".ab-name")].map(el => [el, "--card-tracking", -0.03])].filter(([el]) => el);
+  try {
+    const m = await Promise.race([import("./optical.js"), new Promise((_, no) => setTimeout(no, 1500))]);
+    await Promise.all(jobs.map(([el, v, dflt]) => m.render(el, el.textContent, { weight: parseFloat(getComputedStyle(el).fontWeight) || 500, track: parseFloat(root_.getPropertyValue(v)) || dflt })));
+  } catch (e) {}
+  root.style.visibility = "";
 }

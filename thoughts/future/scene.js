@@ -12,7 +12,7 @@ const CSS = `
 .fa-note a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:.18em}
 .fa-note a:hover{color:#fff}
 html.fa-black,body.fa-black,[data-fa-bg]{background:#050505 !important}
-.cs.fa-page{--cs-ink:#F2F1ED;--cs-c:var(--cs-cd,#91C2EE);--cs-card:#151515}
+html body .cs.fa-page{--cs-ink:#fff;--cs-c:var(--cs-cd,#91C2EE);--cs-card:#151515}
 .cs.fa-page .cs-title,.cs.fa-page .cs-story h2{color:var(--cs-cd,#91C2EE) !important}
 .fa-black .th-back a{color:var(--cs-cd,#91C2EE)}
 `;

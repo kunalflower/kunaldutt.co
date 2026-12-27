@@ -56,6 +56,9 @@ export const hexToOklch = hex => {
   const h = hex.replace("#", ""), v = [0, 2, 4].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255));
   return linSrgbToOklch(v);
 };
+// "#a6cee3" or "rgb(166, 206, 227)" (what getComputedStyle gives).
+const toOklch = c => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return hexToOklch(c);
+  return linSrgbToOklch(m[1].split(/[ ,/]+/).slice(0, 3).map(n => lin(parseFloat(n) / 255))); };
 const p3ToOklch = p3 => linSrgbToOklch(mul(P3_TO_SRGB, p3.map(lin)));
 const inP3 = lch => mul(SRGB_TO_P3, oklchToLinSrgb(lch)).every(c => c >= -1e-4 && c <= 1 + 1e-4);
 // Keep lightness and hue, lower chroma until the colour fits Display P3.
@@ -75,34 +78,47 @@ function readable(lch, chipRgb, target, towardLight) {
 }
 
 // The pill for one project. `color` is the case page's colour, `colorDark` its dark-mode one.
-export function pillFor({ color, colorDark, mode = TUNING.mode, iconContrast = TUNING.iconContrast, loudness = TUNING.loudness } = {}) {
+// `surface` is the page's own background, for older pages painted in their project colour. When the pill would
+// sit at almost the page's lightness it blends in, so it goes deeper (DEEP_GAP darker than the page).
+// mode "project" (Baby Bubbles) uses the colours exactly as written, dark mode included, at full strength.
+const DEEP_GAP = 0.23;
+export function pillFor({ color, colorDark, surface, mode = TUNING.mode, iconContrast = TUNING.iconContrast, loudness = TUNING.loudness } = {}) {
   const ultra = p3ToOklch(ULTRA_P3);
   if (!color) return null;
-  const base = hexToOklch(color), baseDark = colorDark ? hexToOklch(colorDark) : base;
+  const base = toOklch(color), baseDark = colorDark ? toOklch(colorDark) : base;
   // An almost grey project colour has no hue to borrow: stay on Ultra Blue.
   if (base[1] < 0.03) return null;
-  const fillLight = mode === "project" ? fitP3(base) : fitP3([ultra[0], ultra[1] * loudness, base[2]]);
+  let fillLight = mode === "project" ? fitP3(base) : fitP3([ultra[0], ultra[1] * loudness, base[2]]);
+  const page = surface ? toOklch(surface) : null;
+  if (mode !== "project" && page && page[1] >= 0.03 && Math.abs(page[0] - fillLight[0]) < 0.12)
+    fillLight = fitP3([Math.max(0.42, page[0] - DEEP_GAP), ultra[1] * loudness, base[2]]);
   const fillDark = mode === "project" ? fitP3(baseDark) : fillLight;
+  const a = mode === "project" ? 1 : TUNING.darkAlpha;
   return {
     light: { fill: css(fillLight), icon: iconContrast ? css(readable(fillLight, CHIP_LIGHT, iconContrast, false)) : css(fillLight) },
-    dark: { fill: css(fillDark, TUNING.darkAlpha), icon: iconContrast ? css(readable(fillDark, CHIP_DARK, iconContrast, true)) : css(fillDark, TUNING.darkAlpha) },
+    dark: { fill: css(fillDark, a), icon: iconContrast ? css(readable(fillDark, CHIP_DARK, iconContrast, true)) : css(fillDark, a) },
     report: { ultra: css(ultra), base: css(base) },
   };
 }
 
 // Put a page's pill on the page while `root` is showing, and take it off when the page goes
 // (Framer swaps pages in place). The pill reads --kd-pill-fill and --kd-pill-icon.
-export function applyPill(root, opts) {
+// `weak: true` is for the Framer pill's own guess on older pages (from data/work.json): it uses :where(), so a
+// page that names its colours (case.js, bubbles.js) always wins, whichever loads first.
+export function applyPill(root, opts = {}) {
   const p = pillFor(opts);
-  const id = "kd-palette";
+  const id = opts.weak ? "kd-palette-weak" : "kd-palette";
   document.getElementById(id)?.remove();
   if (!p) return null;
   const st = document.createElement("style"); st.id = id;
   const v = s => `--kd-pill-fill:${s.fill};--kd-pill-icon:${s.icon}`;
-  st.textContent = `body{${v(p.light)}}
-body[framestack-theme="dark"],body[data-framer-theme="dark"]{${v(p.dark)}}
-@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]):not([data-framer-theme="light"]){${v(p.dark)}}}`;
+  const w = sel => (opts.weak ? `:where(${sel})` : sel);
+  st.textContent = `${w("body")}{${v(p.light)}}
+${w('body[framestack-theme="dark"],body[data-framer-theme="dark"]')}{${v(p.dark)}}
+@media (prefers-color-scheme:dark){${w('body:not([framestack-theme="light"]):not([data-framer-theme="light"])')}{${v(p.dark)}}}`;
   document.head.appendChild(st);
-  const watch = setInterval(() => { if (root.isConnected) return; clearInterval(watch); if (st.isConnected) st.remove(); }, 500);
-  return p;
+  const remove = () => { clearInterval(watch); if (st.isConnected) st.remove(); };
+  const watch = setInterval(() => { if (!root || root.isConnected) return; remove(); }, 500);
+  if (!root) clearInterval(watch);
+  return { ...p, remove };
 }

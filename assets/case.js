@@ -2,7 +2,7 @@
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
 import { ROOT, esc, getText, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
-import { applyPill } from "./palette.js?v=20261227a";
+import { applyPill } from "./palette.js?v=20261227b";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */

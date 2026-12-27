@@ -12,6 +12,8 @@ import { addPropertyControls, ControlType, RenderTarget, Link as FramerLink } fr
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 // Optical spacing for the big "Kunal Dutt": measured from Jost's letter shapes (see assets/optical.js).
 const OPTICAL_URL = "https://kunalflower.github.io/kunaldutt.co/assets/optical.js"
+const PALETTE_URL = "https://kunalflower.github.io/kunaldutt.co/assets/palette.js?v=20261227b"
+const WORK_URL = "https://kunalflower.github.io/kunaldutt.co/data/work.json"
 const NAME_TRACK = -0.07 // tracking on top of the optical spacing, in em
 type Spaced = { c: string; em: number }[]
 const THEME_ATTR = "framestack-theme"
@@ -166,6 +168,16 @@ function Icon({ d, size = 22, color = "currentColor" }: { d: string; size?: numb
 }
 
 const clean = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p) || "/"
+// The page's own background behind its middle: the first full-width layer with a solid colour (photos skipped).
+const pageSurface = (): string | undefined => {
+    for (const el of document.elementsFromPoint(window.innerWidth / 2, window.innerHeight / 2) as HTMLElement[]) {
+        if (el.tagName === "IMG" || el.tagName === "VIDEO" || el.offsetWidth < window.innerWidth * 0.98) continue
+        const bg = getComputedStyle(el).backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bg)
+        if (!m) continue
+        const a = m[1].split(/[ ,/]+/)[3]
+        if (a === undefined || parseFloat(a) >= 0.9) return bg
+    }
+}
 const isAt = (i: Item, path: string) => (!!i.href && clean(i.href) === path) || (i.aliases || []).some((a) => clean(a) === path)
 const isInternal = (href?: string) => !!href && href.startsWith("/")
 // Internal links go through Framer's Link, so pages change in place (with the site's page fade) instead of reloading.
@@ -415,6 +427,24 @@ export default function NavPill(props: Props) {
             window.removeEventListener("resize", onResize)
         }
     }, [desktopFrom, previewPath])
+
+    // Older project pages, built in Framer without case.js, get the colour engine too: the project colour from
+    // data/work.json, and the page's background, so a page painted in its project colour gets a deeper pill.
+    // Weak, so a page that names its own colours (case.js, bubbles.js) wins. DESIGN.md rule 13.
+    useEffect(() => {
+        if (!path || RenderTarget.current() === RenderTarget.canvas) return
+        let gone = false, handle: { remove: () => void } | null = null
+        const t = setTimeout(() => {
+            Promise.all([import(/* @vite-ignore */ PALETTE_URL), fetch(WORK_URL).then((r) => r.json())])
+                .then(([m, w]) => {
+                    if (gone) return
+                    const p = (w.projects || []).find((x: { link?: string }) => x.link === path)
+                    if (p) handle = m.applyPill(null, { color: p.color, colorDark: p.colorDark, surface: pageSurface(), weak: true })
+                })
+                .catch(() => {})
+        }, 700)
+        return () => { gone = true; clearTimeout(t); handle?.remove() }
+    }, [path])
 
     useEffect(() => {
         if (!navUrl) return

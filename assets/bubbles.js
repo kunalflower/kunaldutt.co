@@ -2,6 +2,7 @@
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
+import { applyPill } from "./palette.js?v=20261227b";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
@@ -138,6 +139,8 @@ export function renderBubbles(root, d) {
 export async function mountBubbles(root) {
   const [, d] = await Promise.all([loadType(), getJSON("data/bubbles.json")]);
   renderBubbles(root, d);
+  // The pill wears Baby Bubbles' own colours exactly (sampled from the acrylic edges), light and dark.
+  applyPill(root, { color: d.color, colorDark: d.colorDark, mode: "project" });
 }
 
 // Lets the KunalCase Framer component mount this page too (Renderer = bubbles.js).

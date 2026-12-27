@@ -4,26 +4,30 @@ lede: The parts behind kunaldutt.co, and why they’re there.
 color: #466F9D
 color_dark: #91C2EE
 facts:
-  - ["Built with", "Framer, GitHub and Claude"]
+  - ["Built with", "Framer, GitHub, Claude Code and OpenAI"]
   - ["Type", "Jost, the open-source Futura, with optical spacing"]
   - ["Code", "Open, on GitHub"]
 ---
 
 I find meaning by making things in the middle of unfinished ideas, and this site is one of them. It keeps changing, so this page is a snapshot of how it works right now.
 
-## Made together
+## Made with AI
 
-I designed this site with Claude, an AI model made by Anthropic, as a collaborator. I decided what it should feel like, and I tested it the way people actually use it: on my phone, on my wrist, and on my dad, who told me the bubble machine belonged on the homepage. Claude wrote most of the code and did the fiddly parts. Very little worked the first time. Most of it came together in loops: make it, try it, notice what feels wrong, go around again.
+I designed this site by myself. But to code it and create its next evolution using modern frameworks, so I could have further ownership of its future, I used Claude Code, OpenAI’s models and Framer’s built-in coding agent. I chose this approach because my website had a problem. Its architecture had reached the limits of what I could do alone as one person. Right now I’m using GitHub to house data, which will eventually be a better way of hosting my spatial work.
+
+“Vibe coding,” as it’s called, has its pros and cons. Obviously you can do so much with it, but being able to do so much means you have to ask what’s actually worth making. For me, quickly figuring out an optical engine that kerns my letters properly, while keeping accessibility in check and building a fluid experience on top of what I had already made, was a worthwhile trade-off. There is value in coding things by hand as an art form, and in actually understanding how things work. But as it stands, I want to invest most of my energy in becoming more proficient at things like 3D modeling and designing for new and interesting forms of computing.
+
+Very little worked the first time. Most of it came together in loops. Make it, try it, notice what feels wrong, go around again.
 
 ## What powers it
 
 [Framer](https://www.framer.com) holds the pages and the layout. [GitHub](https://github.com/kunalflower/kunaldutt.co) holds the code and most of the words. Each project page is a Markdown file there, and a small component in Framer loads it, so adding a project means adding a file. The menu, my About page and my CV are data files in the same place.
 
-I wanted it this way so the site wouldn’t be locked inside one tool, and so anyone curious can see how it works. Transparency is one of the things I care about most in design: open, repairable things can still be beautiful.
+I wanted it this way so the site wouldn’t be locked inside one tool, and so anyone curious can see how it works. Transparency is one of the things I care about most in design. Open, repairable things can still be beautiful.
 
 ## The optical engine
 
-Browsers only know two things about spacing: the kerning built into a font, and one even letter-spacing for everything. Big, tightly set type looks uneven that way. Some pairs collide (the r and t in “Art”) while others float apart.
+Browsers only know two things about spacing. The kerning built into a font, and one even letter-spacing for everything. Big, tightly set type looks uneven that way. Some pairs collide (the r and t in “Art”) while others float apart.
 
 So the big type here is spaced by a small engine I built. It measures the real shapes of Jost’s letters, sliced into 64 strips each at every weight, and for every pair of letters it averages the white space between them. Then it moves each pair until that white matches “nn” for lowercase or “HH” for capitals, the pairs the font already spaces well. A last check makes sure no two letters ever touch. Screen readers, search and copy and paste still get the plain words. The spacing is only drawn on top.
 
@@ -31,11 +35,11 @@ It’s the same idea as optical kerning in design apps, done in the browser. [Th
 
 ## Why Jost
 
-Honestly? Jost is the open-source Futura. I used to be a Futura purist, until I read its history: since Paul Renner drew it in 1927, it’s been redrawn and modified by foundry after foundry. There isn’t one true Futura. I like Futura now, but I didn’t feel like buying it.
+Honestly? Jost is the open-source Futura. I used to be a Futura purist, until I read its history. Since Paul Renner drew it in 1927, it’s been redrawn and modified by foundry after foundry. There isn’t one true Futura. I like Futura now, but I didn’t feel like buying it.
 
-Then I learned to love Jost for what it is. It’s made by Owen Earl and free to use and change. It’s a variable typeface: one file holds every weight from 100 to 900, so the type can sit anywhere in between, not just on a few fixed weights. I didn’t draw it, but because it’s open I can take it apart and do fun things with it, like measuring every letter for the optical spacing above. Variable typefaces rock.
+Then I learned to love Jost for what it is. It’s made by Owen Earl and free to use and change. It’s a variable typeface. One file holds every weight from 100 to 900, so the type can sit anywhere in between, not just on a few fixed weights. I didn’t draw it, but because it’s open I can take it apart and do fun things with it, like measuring every letter for the optical spacing above. Variable typefaces rock.
 
-It still fits the rest of me: its letters are built from circles, and I don’t like right angles. I use its alternate single-storey a everywhere, the round one.
+It still fits the rest of me. Its letters are built from circles, and I don’t like right angles. I use its alternate single-storey a everywhere, the round one.
 
 ## Writing, deliberately
 

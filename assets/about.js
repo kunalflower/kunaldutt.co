@@ -52,8 +52,9 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
 /* A course that produced a project links to it: course → work. */
 .ab-work{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:baseline}
-.ab-work a{font:var(--fine);color:var(--ab-dot-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--ab-dot) 70%,transparent);border-radius:999px;padding:1px 9px 2px;white-space:nowrap;transition:background .15s}
-.ab-work a::after{content:" →"}
+.ab-work a{font:var(--fine);line-height:1.25em;color:var(--ab-dot-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--ab-dot) 70%,transparent);border-radius:999px;display:inline-flex;align-items:center;gap:6px;padding:2px 2px 2px 10px;white-space:nowrap;transition:background .15s}
+/* Like the Work cards: a filled circle, chevron cut out, concentric with the capsule end. */
+.ab-work a::after{content:"";flex:none;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M8.6 5.8 12.8 10l-4.2 4.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M8.6 5.8 12.8 10l-4.2 4.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center/contain no-repeat}
 .ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--ab-dot) 25%,transparent)}
 
 .ab-foot{font:var(--fine);color:var(--ab-soft);margin:40px 0 0}

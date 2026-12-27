@@ -107,20 +107,23 @@ function contents(root) {
   story.prepend(d);
 }
 
-// Back to top: appears after about 1.5 screens of reading, jumps straight up, then focuses the title.
+// Back to top: one button for the page. It appears after about 1.5 screens of reading, jumps straight up,
+// then focuses the title. Framer can mount an essay more than once (one per layout), so it follows whichever is showing.
 function upArrow(root) {
-  document.querySelectorAll(".th-top").forEach(b => b.remove());
+  root.classList.add("th-essay");
+  if (document.querySelector(".th-top")) return;
   const b = document.createElement("button"); b.className = "th-top"; b.hidden = true;
   b.setAttribute("aria-label", "Back to top");
   b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
   document.body.appendChild(b);
+  const shown = () => [...document.querySelectorAll(".th-essay")].find(r => r.offsetParent);
   const on = () => {
-    if (!root.isConnected) { b.remove(); removeEventListener("scroll", on); return; } // page changed in place
-    b.hidden = scrollY < innerHeight * 1.5;
+    if (!document.querySelector(".th-essay")) { b.remove(); removeEventListener("scroll", on); return; } // left the essay
+    b.hidden = !shown() || scrollY < innerHeight * 1.5;
   };
   b.addEventListener("click", () => {
     scrollTo(0, 0);
-    const t = root.querySelector("h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    const t = shown()?.querySelector("h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
   });
   addEventListener("scroll", on, { passive: true }); on();
 }

@@ -808,6 +808,7 @@ export default function NavPill(props: Props) {
     )
     const results = list.filter((i) => i.href)
     // Search-only pages that belong under a page (essays under Thoughts) are listed by where they close back to.
+    const peekItem = peek ? nav.sections.find((sct) => sct.label === peek) : undefined
     const kids = (i: Item) => (i.href ? nav.projects.filter((p) => p.hidden && p.back && clean(p.back) === clean(i.href!)) : [])
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
@@ -838,19 +839,21 @@ export default function NavPill(props: Props) {
                                     </li>
                                 ) : kids(i).length ? (
                                     // A page with its own pieces (Thoughts): hovering or tabbing in shows them underneath.
-                                    <li key={i.label} onMouseEnter={() => setPeek(i.label)} onMouseLeave={() => setPeek(null)} onFocus={() => setPeek(i.label)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setPeek(null)}>
+                                    // Hovering or tabbing to it swaps the right column from Work to its pieces; nothing else moves.
+                                    <li key={i.label} onMouseEnter={() => setPeek(i.label)} onFocus={() => setPeek(i.label)}>
                                         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
-                                        {peek === i.label || kids(i).some((c) => isAt(c, path)) ? <ul style={{ listStyle: "none", margin: "0 0 8px", padding: 0 }}>{kids(i).map((c) => row(c, 17, 400, 34))}</ul> : null}
                                     </li>
                                 ) : (
-                                    row(i, 34, 500, 48, true)
+                                    <li key={i.label} onMouseEnter={() => setPeek(null)} onFocus={() => setPeek(null)}>
+                                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
+                                    </li>
                                 )
                             )}
                         </ul>
                     </div>
                     <div>
-                        <p style={muted}>Work</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{nav.projects.filter((i) => !i.hidden).map((i) => row(i, 17, 400, 36))}</ul>
+                        <p style={muted}>{peekItem ? peekItem.label : "Work"}</p>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{(peekItem ? kids(peekItem) : nav.projects.filter((i) => !i.hidden)).map((i) => row(i, 17, 400, 36))}</ul>
                     </div>
                 </>
             )}

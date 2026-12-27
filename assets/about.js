@@ -60,7 +60,7 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 
 @media (max-width:720px){
   .ab-route{grid-template-columns:1fr;row-gap:28px}
-  .ab-route::before{left:7px;right:auto;top:8px;bottom:calc((100% - (var(--n) - 1) * 28px) / var(--n) - 8px);width:2px;height:auto}
+  .ab-route::before{background:var(--route-v,var(--ab-dot));left:7px;right:auto;top:8px;bottom:calc((100% - (var(--n) - 1) * 28px) / var(--n) - 8px);width:2px;height:auto}
   .ab-stop{padding:0 0 0 36px}
   .ab-school{grid-template-columns:1fr}
   .ab-list{columns:1}
@@ -119,7 +119,7 @@ export function renderAbout(root, d) {
   <article class="ab">
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
-    <ol class="ab-route" style="--n:${schools.length};--route:linear-gradient(90deg,${[...schools].reverse().map(s => hex(s.soft) || "#91C2EE").join(",")})" aria-label="Schools, oldest to newest">${route}</ol>
+    <ol class="ab-route" style="--n:${schools.length};--route:linear-gradient(90deg,${[...schools].reverse().map(s => hex(s.soft) || "#91C2EE").join(",")});--route-v:linear-gradient(180deg,${[...schools].reverse().map(s => hex(s.soft) || "#91C2EE").join(",")})" aria-label="Schools, oldest to newest">${route}</ol>
     <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first. ${made ? "Where a course became a project, it links there." : ""}</p>
     ${blocks}
     <p class="ab-foot">Want the formal version? <a href="${esc(site("/resume"))}">Read the CV</a>. Writing I’ve kept lives in <a href="${esc(site("/thoughts"))}">Thoughts</a>, and here’s <a href="${esc(site("/colophon"))}">how this site was made</a>.</p>

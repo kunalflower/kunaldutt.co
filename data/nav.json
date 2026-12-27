@@ -1,5 +1,5 @@
 {
- "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work. hidden: true keeps a page out of the menu lists (search still finds it); hidden pages that close back to a page show under it on hover. searchable: false keeps a page out of search too (the essays: people find them through Thoughts).",
+ "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work. hidden: true keeps a page out of the menu lists (search still finds it); hidden pages that close back to a page show under it on hover. searchable: false keeps a page out of search too (the essays: people find them through Thoughts). pieces: true on a page (Thoughts) makes hovering it in the desktop menu show the hidden pages that close back to it.",
  "workHref": "/work",
  "sections": [
   {
@@ -18,7 +18,8 @@
   {
    "label": "Thoughts",
    "href": "/thoughts",
-   "keywords": "writing essays papers blog"
+   "keywords": "writing essays papers blog",
+   "pieces": true
   },
   {
    "label": "Contact",

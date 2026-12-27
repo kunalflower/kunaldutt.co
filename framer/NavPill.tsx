@@ -38,7 +38,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 // FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
@@ -822,7 +822,7 @@ export default function NavPill(props: Props) {
     const results = list.filter((i) => i.href)
     // Search-only pages that belong under a page (essays under Thoughts) are listed by where they close back to.
     const peekItem = peek ? nav.sections.find((sct) => sct.label === peek) : undefined
-    const kids = (i: Item) => (i.href ? nav.projects.filter((p) => p.hidden && p.back && clean(p.back) === clean(i.href!)) : [])
+    const kids = (i: Item) => (i.href && i.pieces ? nav.projects.filter((p) => p.hidden && p.back && clean(p.back) === clean(i.href!)) : [])
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>

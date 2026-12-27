@@ -16,6 +16,8 @@ interface Props {
 
 const DATA_URL = "https://kunalflower.github.io/kunaldutt.co/data/cv.json"
 // Original Jost with ss01 (single-story a); Google Fonts' copy drops it.
+// A real PDF, made from the same data by scripts/cv-pdf.sh (not a browser printout).
+const PDF_URL = "https://kunalflower.github.io/kunaldutt.co/cv/Kunal-Dutt-CV.pdf"
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 
 const SIZES = [
@@ -44,7 +46,8 @@ export default function KunalCV(props: Props) {
         setFailed(false)
         fetch(dataUrl, { cache: "no-cache" })
             .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
-            .then(d => { if (alive) setCv(d) })
+            // "web": false marks lines that only go in the PDF.
+            .then((d: CV) => { if (alive) setCv({ ...d, sections: (d.sections || []).filter((s: any) => s.web !== false).map((s: any) => ({ ...s, items: (s.items || []).filter((i: any) => i.web !== false) })) }) })
             .catch(() => { if (alive) setFailed(true) })
         return () => { alive = false }
     }, [dataUrl])
@@ -190,7 +193,7 @@ export default function KunalCV(props: Props) {
                     </select>
                     <button type="button" aria-label="Zoom in" disabled={pct >= ZOOMS[ZOOMS.length - 1]} onClick={() => step(1)}>+</button>
                 </div>
-                <button type="button" className="kcv-print" onClick={() => window.print()}>Print CV</button>
+                <a className="kcv-print" href={PDF_URL} download="Kunal Dutt CV.pdf" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Download PDF</a>
             </div>
 
             <div className="kcv-view" ref={viewRef} tabIndex={0} role="region" aria-label="Curriculum vitae">
@@ -211,7 +214,7 @@ function css(w: string, h: string) {
     return `
 @page{size:${w} ${h};margin:${PAD}}
 @font-face{font-family:"Jost CV";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-.kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#1F2937;--soft:#5b6472;--blue:#91C2EE;--blue-dark:#466F9D;
+.kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#284A8A;--ink:color(display-p3 .155 .288 .537);--soft:#5b6a86;--blue:#91C2EE;--blue-dark:#466F9D;
   display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#F2F1ED);
   font-family:"Jost CV",Futura,"Century Gothic",sans-serif;font-feature-settings:"ss01";color:var(--ink);
@@ -251,7 +254,7 @@ function css(w: string, h: string) {
 .kcv-entry + .kcv-entry{margin-top:9px}
 .kcv-date{color:var(--soft);font-size:13px;padding-top:1px}
 .kcv-title{font-weight:500}
-.kcv-desc{margin:2px 0 0;color:#374151}
+.kcv-desc{margin:2px 0 0;color:color-mix(in srgb,var(--ink) 82%,#000)}
 @media (max-width:600px){.kcv-view{padding:12px}.kcv-name{flex-basis:100%}}
 @media print{
   html,body{background:#fff !important}

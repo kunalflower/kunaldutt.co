@@ -44,7 +44,7 @@ Because I wanted to be mindful of who I was designing for, I began my design res
 
 I then met with college officials to learn Pitzer's branding guidelines, and consulted affinity groups and intercollegiate organizations to understand how Strive2Thrive needed to communicate across different partnerships.
 
-![Pages from Pitzer's archive: early publications, Provida Futuri and Pitzer Vision](archive.jpg)
+![Pages from Pitzer's archive: early publications, Provida Futuri and Pitzer Vision](archive.webp)
 
 ## The letter mark
 

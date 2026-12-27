@@ -3,8 +3,9 @@
   "role": "Student & Designer",
   "website": "kunaldutt.co",
   "email": "hello@kunaldutt.co",
-  "location": "New York, NY & SF, Bay Area",
-  "summary": "I love finding creative ways to design with emerging technology and physical computing, making playful objects that turn care into something you can touch, especially for children. I like designing with the people who'll use something, not just for them, and I believe the inside of an object deserves as much care as the interface on the outside.",
+  "location": "New York, NY & SF Bay Area",
+  "note": "One CV for the site and the PDF. Items or sections with \"web\": false only appear in the PDF (cv.pdf, made by scripts/cv-pdf.sh). Order and wording follow Dad's notes, Dec 2026.",
+  "summary": "MFA Design & Technology student at Parsons designing playful, accessible objects for children. Skilled in physical computing, prototyping and human-centered design. Seeking a summer 2027 design internship.",
   "sections": [
     {
       "title": "Education",
@@ -19,120 +20,7 @@
           "date": "2022 – 2026",
           "title": "B.A. Psychology",
           "org": "Pitzer College, Claremont, CA",
-          "description": "Focus in developmental psychology and design."
-        },
-        {
-          "date": "2018 – 2022",
-          "title": "High school diploma",
-          "org": "The Bay School of San Francisco"
-        }
-      ]
-    },
-    {
-      "title": "Experience",
-      "items": [
-        {
-          "date": "2025 – 2026",
-          "title": "Design Consultant",
-          "org": "Pitzer College, Office of Mental Health & Wellbeing",
-          "description": "Promoted to lead visual communication across Strive2Thrive and Active Minds. Led the design system and visual rollout for Access in Adversity, Pitzer's World Mental Health Day conference."
-        },
-        {
-          "date": "Summer 2025",
-          "title": "User Interface Design Intern",
-          "org": "Saldo Energy Labs",
-          "description": "Built UI prototypes supporting the Liquid Glass rollout. Researched clearer ways to explain EV charging networks and connector types, producing concepts and findings for future iterations."
-        },
-        {
-          "date": "2023 – 2026",
-          "title": "Mental Health & Wellness Ambassador",
-          "org": "Pitzer College",
-          "description": "Saw that students struggled to find wellness resources. Led a modular design system for Strive2Thrive, Pitzer's wellness campaign, which made clinicians' workflow more efficient and grew community engagement."
-        },
-        {
-          "date": "Summer 2023",
-          "title": "Summer Camp Counselor",
-          "org": "Steve & Kate's Camp",
-          "description": "Ran mindfulness workshops and supervised the maker space and computer lab."
-        },
-        {
-          "date": "2021 – 2022",
-          "title": "Host, Runner & Busser",
-          "org": "Pizza Antica",
-          "description": "Front-of-house service in a high-volume restaurant, across several roles in a fast-paced team."
-        }
-      ]
-    },
-    {
-      "title": "Community",
-      "items": [
-        {
-          "date": "2026 – Present",
-          "title": "Co-organizer, Dorkshops",
-          "org": "Parsons School of Design",
-          "description": "Helping restart Dorkshops, a student-run skill-share where Parsons students teach each other tools and techniques."
-        }
-      ]
-    },
-    {
-      "title": "Volunteer & Design Work",
-      "items": [
-        {
-          "date": "2025 – 2026",
-          "title": "Adaptive Design at Mudd",
-          "org": "Harvey Mudd College × AbilityFirst Claremont",
-          "description": "Prototyped gardening tools and toys for children with limited fine motor control, through a human-centered design process, for a disability services organization where I also volunteer."
-        },
-        {
-          "date": "2025 – 2026",
-          "title": "Volunteer & Designer",
-          "org": "Harvey Mudd College",
-          "description": "With program director Julie Martin, redesigned a sensory courtyard garden for children with disabilities: a gate intervention, planting scheme, bench and memorial rock, using a biomimicry-informed approach."
-        },
-        {
-          "date": "2022 – 2026",
-          "title": "Garden Volunteer",
-          "org": "Pitzer Student Garden",
-          "description": "Designed the garden's new brand identity and consulted on its design system as needed. Also plant and tend the garden."
-        },
-        {
-          "date": "2022",
-          "title": "Tutor",
-          "org": "Claremont After School Program",
-          "description": "Tutored a child with learning differences using a strengths-based approach and taught self-advocacy, improving his overall academic performance."
-        },
-        {
-          "date": "Summer 2021",
-          "title": "Volunteer",
-          "org": "Select Physical Therapy",
-          "description": "Built rapport with geriatric, pediatric and adult patients through motivational coaching and assistance."
-        },
-        {
-          "date": "2020",
-          "title": "Volunteer",
-          "org": "Terra Linda Pediatrics",
-          "description": "Redesigned health information posters and consent forms for pediatric patients during the pandemic, my first work at the intersection of health and design."
-        }
-      ]
-    },
-    {
-      "title": "Coursework",
-      "items": [
-        {
-          "date": "Parsons",
-          "description": "Major Studio · xFab · Critical Computation · Creative Practice Seminar · Bio-Based Materials"
-        },
-        {
-          "date": "Harvey Mudd",
-          "description": "Intro and Advanced Human-Centered Design · Game Design for Climate Change Literacy · Design & Equity Seminar"
-        },
-        {
-          "date": "Pomona",
-          "description": "Design for Environmental Behavior Change · 2D Design · Lighting Design · Theatrical Design · Biomimicry Design Innovation"
-        },
-        {
-          "date": "Pitzer",
-          "description": "Child Development · Children & Families in South Asia · Psychology of Fatherhood · Adult & Child Clinical LGBTQ Psychology · Social Norms Theory · Independent study in child wellbeing & creativity"
+          "description": "Developmental psychology and design."
         }
       ]
     },
@@ -140,12 +28,87 @@
       "title": "Skills & Tools",
       "items": [
         {
-          "date": "Skills",
-          "description": "Physical computing, parametric design, 3D printing, laser cutting, soldering, human-centered design, life-centered design, UX/UI, design systems, prototyping, user research, accessibility, visual communication"
+          "date": "Design & making",
+          "description": "Physical computing, human-centered design, UX/UI, design systems, user research, accessibility, 3D printing, laser cutting, soldering"
         },
         {
           "date": "Tools",
-          "description": "Xcode, Figma, Framer, Adobe Illustrator & Photoshop, Shapr3D, Autodesk Fusion (basic), Vectorworks, Sketch, Procreate, Python (basic)"
+          "description": "Figma, Framer, Illustrator, Photoshop, Xcode, Shapr3D, Fusion (basic), Vectorworks, Python (basic)"
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "items": [
+        {
+          "date": "2025 – 2026",
+          "title": "Adaptive tools and toys",
+          "org": "Harvey Mudd College × AbilityFirst",
+          "description": "Prototyped gardening tools and toys for children with limited fine motor control."
+        },
+        {
+          "date": "2025 – 2026",
+          "title": "Sensory courtyard garden",
+          "org": "Harvey Mudd College × AbilityFirst",
+          "description": "Redesigned a garden for children with disabilities, including a gate, planting, bench and memorial rock."
+        },
+        {
+          "date": "2023 – 2026",
+          "title": "Strive2Thrive",
+          "org": "Pitzer College wellness campaign",
+          "description": "Led a modular design system that made clinicians’ workflow more efficient and grew engagement."
+        }
+      ]
+    },
+    {
+      "title": "Experience",
+      "items": [
+        {
+          "date": "Summer 2025",
+          "title": "UI Design Intern",
+          "org": "Saldo Energy Labs",
+          "description": "Built UI prototypes for the Liquid Glass rollout. Researched and proposed clearer ways to explain EV charging networks and connector types."
+        },
+        {
+          "date": "2023 – 2026",
+          "title": "Design Consultant and Wellness Ambassador",
+          "org": "Pitzer College",
+          "description": "Led visual communication for Strive2Thrive and Active Minds, and the design system for Access in Adversity, a World Mental Health Day conference."
+        },
+        {
+          "date": "Summer 2023",
+          "title": "Summer Camp Counselor",
+          "org": "Steve & Kate's Camp",
+          "description": "Ran mindfulness workshops and supervised the maker space and computer lab.",
+          "web": false
+        }
+      ]
+    },
+    {
+      "title": "Community & Volunteering",
+      "web": false,
+      "items": [
+        {
+          "date": "2026 – Present",
+          "title": "Co-organizer, Dorkshops",
+          "org": "Parsons School of Design",
+          "description": "Helping restart a student-run skill-share where Parsons students teach each other tools and techniques."
+        },
+        {
+          "date": "2022 – 2026",
+          "title": "Garden Volunteer and Designer",
+          "org": "Pitzer Student Garden",
+          "description": "Designed the garden’s brand identity. Also plant and tend the garden."
+        }
+      ]
+    },
+    {
+      "title": "Selected Coursework",
+      "web": false,
+      "items": [
+        {
+          "date": "Design",
+          "description": "Major Studio · xFab · Critical Computation (Parsons) · Advanced Human-Centered Design (Harvey Mudd) · Biomimicry Design Innovation (Pomona) · Child Development (Pitzer)"
         }
       ]
     }

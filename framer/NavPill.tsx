@@ -431,8 +431,19 @@ export default function NavPill(props: Props) {
     // Older project pages, built in Framer without case.js, get the colour engine too: the project colour from
     // data/work.json, and the page's background, so a page painted in its project colour gets a deeper pill.
     // Weak, so a page that names its own colours (case.js, bubbles.js) wins. DESIGN.md rule 13.
+    // The pill stays mounted when Framer swaps pages, so watch the address itself.
+    const [livePath, setLivePath] = useState("")
     useEffect(() => {
-        if (!path || RenderTarget.current() === RenderTarget.canvas) return
+        if (RenderTarget.current() === RenderTarget.canvas) return
+        const tick = () => setLivePath(clean(window.location.pathname))
+        tick()
+        const iv = setInterval(tick, 300)
+        window.addEventListener("popstate", tick)
+        return () => { clearInterval(iv); window.removeEventListener("popstate", tick) }
+    }, [])
+    useEffect(() => {
+        const path = livePath
+        if (!path) return
         let gone = false, handle: { remove: () => void } | null = null
         const t = setTimeout(() => {
             Promise.all([import(/* @vite-ignore */ PALETTE_URL), fetch(WORK_URL).then((r) => r.json())])
@@ -444,7 +455,7 @@ export default function NavPill(props: Props) {
                 .catch(() => {})
         }, 700)
         return () => { gone = true; clearTimeout(t); handle?.remove() }
-    }, [path])
+    }, [livePath])
 
     useEffect(() => {
         if (!navUrl) return

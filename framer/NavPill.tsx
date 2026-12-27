@@ -708,7 +708,8 @@ export default function NavPill(props: Props) {
             const named = getComputedStyle(document.documentElement).getPropertyValue("--kd-page").trim()
             if (named) return named
             for (let n: Element | null = hit || document.body; n; n = n.parentElement) {
-                const pageWide = n === document.body || n === document.documentElement || n.getBoundingClientRect().width >= vw * 0.9
+                if (/^(IMG|VIDEO|PICTURE|FIGURE|CANVAS|SVG)$/i.test(n.tagName)) continue // photos are never the page
+                const pageWide = n === document.body || n === document.documentElement || n.getBoundingClientRect().width >= vw * 0.98
                 const c = getComputedStyle(n).backgroundColor
                 if (pageWide && !clear(c)) return c
             }

@@ -686,6 +686,44 @@ export default function NavPill(props: Props) {
         applyTheme(next)
     }
 
+    // Closed, the pill wears the colour of the page it sits on; pressed open, it turns blue.
+    // A page can name its colour with --kd-page on <html> (see docs/site-rules.md). Otherwise the pill
+    // looks just above itself, skips cards and photos, and takes the first page-wide background it finds.
+    // It shares that colour as --kd-pill so look-alikes (the essays' back-to-top button) can match.
+    const [pageFill, setPageFill] = useState<string | null>(null)
+    useEffect(() => {
+        if (open) return
+        let raf = 0
+        const clear = (c: string) => !c || c === "transparent" || /,\s*0\)$/.test(c)
+        const pick = () => {
+            const named = getComputedStyle(document.documentElement).getPropertyValue("--kd-page").trim()
+            if (named) return named
+            const p = pillEl.current
+            if (!p) return null
+            const r = p.getBoundingClientRect()
+            const vw = document.documentElement.clientWidth
+            const hit = document.elementsFromPoint(r.left + r.width / 2, Math.max(0, r.top - 8)).find((el) => !(rootEl.current && rootEl.current.contains(el)))
+            for (let n: Element | null = hit || document.body; n; n = n.parentElement) {
+                const pageWide = n === document.body || n === document.documentElement || n.getBoundingClientRect().width >= vw * 0.9
+                const c = getComputedStyle(n).backgroundColor
+                if (pageWide && !clear(c)) return c
+            }
+            return null
+        }
+        const read = () => {
+            raf = 0
+            const c = pick()
+            setPageFill(c)
+            document.documentElement.style.setProperty("--kd-pill", c || "")
+        }
+        const kick = () => { if (!raf) raf = requestAnimationFrame(read) }
+        kick()
+        addEventListener("scroll", kick, { passive: true })
+        addEventListener("resize", kick)
+        const t = setInterval(kick, 1000)
+        return () => { removeEventListener("scroll", kick); removeEventListener("resize", kick); clearInterval(t); if (raf) cancelAnimationFrame(raf) }
+    }, [open, theme, path])
+
     const dark = theme === "dark"
     const ink = dark ? "#F2F1ED" : "color(display-p3 .27451 .435294 .615686)" // Dark Blue #466F9D in P3 ("dark blue v3", the "I'm a Designer" tile), not black
     // The site's own page background tokens (Framer: 3f01bec1), not a separate cream.
@@ -765,7 +803,7 @@ export default function NavPill(props: Props) {
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const pill = (
-        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...font }}>
+        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: open ? PILL_FILL : pageFill || BG, transition: "background-color .25s", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...font }}>
             {open ? (
                 <>
                     {!searching ? themeSwitch : null}

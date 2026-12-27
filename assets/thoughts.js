@@ -39,10 +39,10 @@ body[data-framer-theme="dark"] .th,body[framestack-theme="dark"] .th{--th-ink:va
 .th-toc a{display:inline-block;padding:6px 0;color:inherit;text-decoration:none}
 .th-toc a:hover{text-decoration:underline}
 .cs-story h2{scroll-margin-top:24px}
-/* Back to top: a one-button copy of the nav pill (NavPill.tsx), same plane and parts. Blue capsule 53px with 4px padding,
+/* Back to top: a one-button copy of the nav pill (NavPill.tsx), same plane and parts. Capsule 53px in the page colour the pill shares (--kd-pill) with 4px padding,
    white 45px circle with the same faint ring, Phosphor icon at 26px in the pill colour, 32px from the bottom like the pill. */
 .th-top{position:fixed;right:max(16px,3vw);bottom:32px;z-index:9;width:53px;height:53px;border-radius:26.5px;border:0;padding:4px;cursor:pointer;
-  background:var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE);box-shadow:var(--shadow,2px 4px 12px rgba(0,0,0,.08))}
+  background:var(--kd-pill,var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE));box-shadow:var(--shadow,2px 4px 12px rgba(0,0,0,.08));transition:background-color .25s}
 .th-top span{display:flex;align-items:center;justify-content:center;width:45px;height:45px;border-radius:22.5px;
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);color:var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}

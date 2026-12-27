@@ -83,7 +83,7 @@ Here it is from top to bottom.
 
 ## How it turns
 
-The drive motor rides on the turning top with its shaft pointing down. Its 12-tooth pinion walks around a fixed 64-tooth ring gear and pulls the whole top around with it. That's 5.33 turns of the motor for one turn of the vase, so it's slow, smooth, and strong. Before printing I checked a full turn in CAD. The tightest gap between the gears is 0.14 mm, and nothing that turns ever touches anything that stays still. Adidi pointed me to Ruthex heat-set M3 inserts, so the printed parts take real brass threads and can come apart and go back together without stripping.
+The drive motor rides on the turning top with its shaft pointing down. Its 12-tooth pinion walks around a fixed 64-tooth ring gear and pulls the whole top around with it. That's 5.33 turns of the motor for one turn of the vase, so it's slow, smooth, and strong. Before printing I checked a full turn in CAD. The tightest gap between the gears is 0.14 mm, and nothing that turns ever touches anything that stays still. Aditi pointed me to Ruthex heat-set M3 inserts, so the printed parts take real brass threads and can come apart and go back together without stripping.
 
 ![The shell going up on the studio table, next to the big bearing](shell-1.jpg) ![The curved panels standing on their own](shell-2.jpg) ![The CAD model on screen, lit up](cad.jpg)
 

@@ -6,19 +6,24 @@ const CSS = `
 /* Colours come from the site's own Framer tokens (page, card, text), with the same values as fallbacks off Framer. */
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .ab,.ab *{font-feature-settings:"ss01" !important}
-.ab{--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
+.ab{--ab-ink:#284A8A;--ab-ink:color(display-p3 .155 .288 .537);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
   --ab-soft:color-mix(in srgb,var(--ab-ink) 60%,transparent);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
   --ab-dot:#91C2EE;--ab-dot-ink:#3870A1;
   color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .ab *{box-sizing:border-box}
-body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-ink:#91C2EE}
+body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-ink:#91C2EE;--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#fff)}
+/* Each school in its own colour (from about.json): the name, its dot on the route, its course tags. */
+.ab-school,.ab-stop{--ab-dot:var(--sc-soft,#91C2EE);--ab-dot-ink:color-mix(in srgb,var(--sc,#3870A1) 78%,var(--ab-ink))}
+.ab-name,.ab-stop .ab-place{color:var(--sc,inherit)}
+body[framestack-theme="dark"] .ab-school,body[data-framer-theme="dark"] .ab-school,body[framestack-theme="dark"] .ab-stop,body[data-framer-theme="dark"] .ab-stop{--ab-dot-ink:var(--sc-d,#91C2EE)}
+body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,body[framestack-theme="dark"] .ab-stop .ab-place,body[data-framer-theme="dark"] .ab-stop .ab-place{color:var(--sc-d,inherit)}
 .ab-headline{font:var(--title);letter-spacing:var(--title-tracking);margin:0;max-width:16ch;text-wrap:balance}
 .ab-intro{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--ab-soft);margin:28px 0 0;max-width:58ch;text-wrap:pretty}
 
 /* The route: oldest to newest, left to right, joined by a line. The filled dot is now. */
 .ab-route{list-style:none;margin:clamp(56px,9vw,104px) 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
-.ab-route::before{content:"";position:absolute;left:7px;right:calc(100% / var(--n) - 7px);top:7px;height:2px;background:var(--ab-dot);opacity:.6}
+.ab-route::before{content:"";position:absolute;left:7px;right:calc(100% / var(--n) - 7px);top:7px;height:2px;background:var(--route,var(--ab-dot));opacity:.7}
 .ab-stop{position:relative;padding:34px 16px 0 0}
 .ab-stop::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:8px;background:var(--ab-card);box-shadow:inset 0 0 0 2px var(--ab-dot)}
 .ab-stop:last-child::before{background:var(--ab-dot)}
@@ -62,6 +67,9 @@ body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-in
 }
 `;
 
+// A school's colours as CSS variables (only hex values from about.json get through).
+const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";
+const vars = s => [["--sc", s.color], ["--sc-d", s.color_dark], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function renderAbout(root, d) {
@@ -83,7 +91,7 @@ export function renderAbout(root, d) {
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 
   const route = [...schools].reverse().map(s => `
-    <li class="ab-stop"><a href="#${slug(s.short)}">
+    <li class="ab-stop" style="${vars(s)}"><a href="#${slug(s.short)}">
       <span class="ab-place">${esc(s.place)}</span>
       <span class="ab-stop-meta">${esc(s.short)} · ${esc(s.years)}</span>
     </a></li>`).join("");
@@ -96,7 +104,7 @@ export function renderAbout(root, d) {
           return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}${x.work.length ? `<span class="ab-work">${x.work.map(w => `<a href="${esc(site(w.href))}" aria-label="${esc(w.title)}, made in ${esc(x.name)}">${esc(w.title === x.name ? "See the work" : w.title)}</a>`).join("")}</span>` : ""}</li>`; }).join("")}</ul>
       </div>`).join("");
     return `
-    <section class="ab-school" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
+    <section class="ab-school" style="${vars(s)}" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
       <p class="ab-years">${esc(s.years)}<br>${esc(s.place)}</p>
       <div>
         <h2 class="ab-name" id="${slug(s.short)}-name">${esc(s.name)}</h2>
@@ -111,7 +119,7 @@ export function renderAbout(root, d) {
   <article class="ab">
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
-    <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>
+    <ol class="ab-route" style="--n:${schools.length};--route:linear-gradient(90deg,${[...schools].reverse().map(s => hex(s.soft) || "#91C2EE").join(",")})" aria-label="Schools, oldest to newest">${route}</ol>
     <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first. ${made ? "Where a course became a project, it links there." : ""}</p>
     ${blocks}
     <p class="ab-foot">Want the formal version? <a href="${esc(site("/resume"))}">Read the CV</a>. Writing I’ve kept lives in <a href="${esc(site("/thoughts"))}">Thoughts</a>, and here’s <a href="${esc(site("/colophon"))}">how this site was made</a>.</p>

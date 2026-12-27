@@ -11,9 +11,15 @@ facts:
 
 I find meaning by making things in the middle of unfinished ideas, and this site is one of them. It keeps changing, so this page is a snapshot of how it works right now.
 
-## Made with AI
+## Circles
 
-I designed this site by myself. But to code it and create its next evolution using modern frameworks, so I could have further ownership of its future, I used Claude Code, OpenAI’s models and Framer’s built-in coding agent. I chose this approach because my website had a problem. Its architecture had reached the limits of what I could do alone as one person. Right now I’m using GitHub to house data, which will eventually be a better way of hosting my spatial work.
+I don’t like right angles. We’re humans, squishy and soft, and I think the things around us can be too. I’d rather make something that sits gently in a room than something that dominates it. Circles also don’t really end. We grow in spirals, coming back to the same ideas a little further along each time, and the things I care about most get richer over time instead of getting finished.
+
+This site follows the same rules. Every corner is softly rounded or fully round, and when one round thing sits inside another, they share a centre. Nothing is meant to shout. Even the type is built from circles, down to the round single-storey a I use everywhere.
+
+## Tools
+
+The design language is mine, and it came first. To code the site and create its next evolution using modern frameworks, so I could have further ownership of its future, I used Claude Code, OpenAI’s models and Framer’s built-in coding agent. I chose this approach because my website had a problem. Its architecture had reached the limits of what I could do alone as one person. Right now I’m using GitHub to house data, which will eventually be a better way of hosting my spatial work.
 
 “Vibe coding,” as it’s called, has its pros and cons. Obviously you can do so much with it, but being able to do so much means you have to ask what’s actually worth making. For me, quickly figuring out an optical engine that kerns my letters properly, while keeping accessibility in check and building a fluid experience on top of what I had already made, was a worthwhile trade-off. There is value in coding things by hand as an art form, and in actually understanding how things work. But as it stands, I want to invest most of my energy in becoming more proficient at things like 3D modeling and designing for new and interesting forms of computing.
 
@@ -39,8 +45,8 @@ Honestly? Jost is the open-source Futura. I used to be a Futura purist, until I 
 
 Then I learned to love Jost for what it is. It’s made by Owen Earl and free to use and change. It’s a variable typeface. One file holds every weight from 100 to 900, so the type can sit anywhere in between, not just on a few fixed weights. I didn’t draw it, but because it’s open I can take it apart and do fun things with it, like measuring every letter for the optical spacing above. Variable typefaces rock.
 
-It still fits the rest of me. Its letters are built from circles, and I don’t like right angles. I use its alternate single-storey a everywhere, the round one.
-
 ## Writing, deliberately
 
-Most of this site is open, this page included. My writing in Thoughts is different. It’s there for people to read. Its words aren’t in the public code, and those pages ask search engines and AI crawlers not to index them or train on them. That can’t stop everything, but it says what I want.
+Most of this site is open, this page included. My writing in Thoughts is different. Not because I think how I think should be proprietary, but because I want it to be read on purpose, by people, rather than taken in by a robot. I’d rather my thoughts not be used to train anything. So their words aren’t in the public code, and those pages ask search engines and AI crawlers not to index them or train on them. That can’t stop everything, but it says what I want.
+
+Everything else is fair game. If you read how this site was made and want to hand it to your own coding agent to learn from, that’s awesome. Go for it.

@@ -38,7 +38,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 // FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
@@ -722,7 +722,7 @@ export default function NavPill(props: Props) {
                         </div>
                 </>
             ) : project ? (
-                <A href={workHref} className="np-chip np-btn" aria-label="Close project, back to Work" style={chip}>
+                <A href={project.back || workHref} className="np-chip np-btn" aria-label={`Close, back to ${project.backLabel || "Work"}`} style={chip}>
                     <Icon d={P.x} size={26} />
                 </A>
             ) : (

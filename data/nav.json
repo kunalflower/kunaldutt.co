@@ -1,5 +1,5 @@
 {
- "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project).",
+ "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work.",
  "workHref": "/work",
  "sections": [
   {
@@ -116,12 +116,37 @@
   {
    "label": "How this site was made",
    "href": "/colophon",
-   "keywords": "colophon jost futura optical spacing framer github claude"
+   "keywords": "colophon jost futura optical spacing framer github claude",
+   "back": "/about",
+   "backLabel": "About"
   },
   {
    "label": "Thoughts",
    "href": "/thoughts",
-   "keywords": "writing essays papers blog"
+   "keywords": "writing essays papers blog",
+   "back": "/",
+   "backLabel": "Home"
+  },
+  {
+   "label": "The future of art in the United States",
+   "href": "/thoughts/future",
+   "keywords": "thoughts essay mapplethorpe queer art",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
+  },
+  {
+   "label": "Minimalism is a force for good",
+   "href": "/thoughts/minimalism",
+   "keywords": "thoughts essay asawa hesse chave minimalism",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
+  },
+  {
+   "label": "Columbia’s mask of elegance",
+   "href": "/thoughts/american-progress",
+   "keywords": "thoughts essay american progress gast manifest destiny",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
   }
  ]
 }

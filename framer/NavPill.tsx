@@ -864,9 +864,19 @@ export default function NavPill(props: Props) {
                             )}
                         </ul>
                     </div>
-                    <div onMouseEnter={holdPeek}>
-                        <p style={muted}>{peekItem ? peekItem.label : "Work"}</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: peekItem ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{(peekItem ? kids(peekItem) : nav.projects.filter((i) => !i.hidden)).map((i) => row(i, 17, 400, 36))}</ul>
+                    {/* Work and each page's pieces share one spot, so swapping never changes the panel's height
+                        (it grows from the bottom; a height change would slide every word under the pointer). */}
+                    <div onMouseEnter={holdPeek} style={{ display: "grid" }}>
+                        {[undefined, ...nav.sections.filter((sct) => kids(sct).length)].map((sec) => {
+                            const on = (sec ? sec.label : null) === (peekItem ? peekItem.label : null)
+                            const items = sec ? kids(sec) : nav.projects.filter((i) => !i.hidden)
+                            return (
+                                <div key={sec ? sec.label : "work"} aria-hidden={!on} inert={!on ? ("" as any) : undefined} style={{ gridArea: "1 / 1", visibility: on ? "visible" : "hidden", opacity: on ? 1 : 0, transition: "opacity .18s ease" }}>
+                                    <p style={muted}>{sec ? sec.label : "Work"}</p>
+                                    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: sec ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{items.map((i) => row(i, 17, 400, 36))}</ul>
+                                </div>
+                            )
+                        })}
                     </div>
                 </>
             )}

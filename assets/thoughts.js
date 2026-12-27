@@ -29,6 +29,20 @@ const CSS = `
 .th-back{max-width:42rem;margin:-48px auto 0;padding:0 max(16px,4vw) 140px;font-family:"Jost KD",Jost,Futura,sans-serif}
 .th-back a{font:var(--body);color:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);text-decoration:none}
 .th-back a:hover{text-decoration:underline}
+.th-toc{margin:0 0 clamp(32px,4vw,48px);font:var(--body)}
+.th-toc summary{cursor:pointer;color:var(--cs-c,#466F9D);font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.th-toc summary::-webkit-details-marker{display:none}
+.th-toc summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.th-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.th-toc ol{margin:4px 0 0;padding:0 0 0 1.4em}
+.th-toc li{margin:0;padding:0}
+.th-toc a{display:inline-block;padding:6px 0;color:inherit;text-decoration:none}
+.th-toc a:hover{text-decoration:underline}
+.cs-story h2{scroll-margin-top:24px}
+.th-top{position:fixed;right:max(16px,3vw);bottom:calc(28px + env(safe-area-inset-bottom));z-index:9;width:48px;height:48px;border-radius:24px;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;color:#466F9D;box-shadow:0 0 0 4px #85b7f2,0 6px 20px rgba(0,0,0,.12)}
+.th-top[hidden]{display:none}
+.th-top:focus-visible{outline:2px solid #466F9D;outline-offset:4px}
+body[data-framer-theme="dark"] .th-top,body[framestack-theme="dark"] .th-top{background:#1c1c1e;color:#91C2EE}
 `;
 
 function style() {
@@ -69,4 +83,44 @@ export async function mountEssay(root, src) {
   const back = document.createElement("p"); back.className = "th-back";
   back.innerHTML = `<a href="${esc(href("/thoughts"))}">← All thoughts</a>`;
   root.appendChild(back);
+  contents(root);
+  upArrow(root);
+}
+
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Chapters: a plain <details> list of the essay's section headings, only when there are a few.
+// Jumps are instant (no smooth scroll) and move focus to the heading, for keyboards and screen readers.
+function contents(root) {
+  const story = root.querySelector(".cs-story"); if (!story) return;
+  const hs = [...story.querySelectorAll("h2")].filter(h => !/^(thanks|acknowledg)/i.test(h.textContent));
+  if (hs.filter(h => !/^references$/i.test(h.textContent)).length < 3) return;
+  hs.forEach(h => { h.id = h.id || "ch-" + slug(h.textContent); h.tabIndex = -1; });
+  const d = document.createElement("details"); d.className = "th-toc";
+  d.innerHTML = `<summary>Contents</summary><ol>${hs.map(h => `<li><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
+  d.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault();
+    const h = document.getElementById(a.hash.slice(1));
+    h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true });
+  });
+  story.prepend(d);
+}
+
+// Back to top: appears after about 1.5 screens of reading, jumps straight up, then focuses the title.
+function upArrow(root) {
+  document.querySelectorAll(".th-top").forEach(b => b.remove());
+  const b = document.createElement("button"); b.className = "th-top"; b.hidden = true;
+  b.setAttribute("aria-label", "Back to top");
+  b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+  document.body.appendChild(b);
+  const on = () => {
+    if (!root.isConnected) { b.remove(); removeEventListener("scroll", on); return; } // page changed in place
+    b.hidden = scrollY < innerHeight * 1.5;
+  };
+  b.addEventListener("click", () => {
+    scrollTo(0, 0);
+    const t = root.querySelector("h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+  });
+  addEventListener("scroll", on, { passive: true }); on();
 }

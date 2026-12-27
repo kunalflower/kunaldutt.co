@@ -38,7 +38,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 // FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
@@ -651,12 +651,12 @@ export default function NavPill(props: Props) {
 
     const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }
     const q = query.trim().toLowerCase()
-    const all: Item[] = [...nav.sections, ...nav.projects]
+    const all: Item[] = [...nav.sections, ...nav.projects].filter((i) => i.searchable !== false)
     // Page names are always lowercase (home, work, play, about, contact); project names keep their capitals.
     const isPage = (i: Item) => nav.sections.some((sct) => sct.label === i.label && sct.href === i.href)
     const matches = (i: Item) => (i.label + " " + (i.keywords || "")).toLowerCase().includes(q)
     const list: Item[] = q
-        ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter(matches)))
+        ? all.flatMap((i) => (matches(i) ? [i] : (i.children || []).filter((c) => c.searchable !== false && matches(c))))
         : nav.sections
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }

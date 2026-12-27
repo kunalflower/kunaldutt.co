@@ -1,5 +1,5 @@
 {
- "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work. hidden: true keeps a page out of the menu lists (search still finds it); hidden pages that close back to a page show under it on hover.",
+ "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work. hidden: true keeps a page out of the menu lists (search still finds it); hidden pages that close back to a page show under it on hover. searchable: false keeps a page out of search too (the essays: people find them through Thoughts).",
  "workHref": "/work",
  "sections": [
   {
@@ -132,7 +132,8 @@
    "keywords": "thoughts essay gay fathers fatherhood surrogacy adoption",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   },
   {
    "label": "School design in India",
@@ -140,7 +141,8 @@
    "keywords": "thoughts essay india schools architecture children",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   },
   {
    "label": "Designing for Children",
@@ -148,7 +150,8 @@
    "keywords": "thoughts essay children child development human centered design",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   },
   {
    "label": "The future of art in the United States",
@@ -156,7 +159,8 @@
    "keywords": "thoughts essay mapplethorpe queer art",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   },
   {
    "label": "Minimalism is a force for good",
@@ -164,7 +168,8 @@
    "keywords": "thoughts essay asawa hesse chave minimalism",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   },
   {
    "label": "Columbia’s mask of elegance",
@@ -172,7 +177,8 @@
    "keywords": "thoughts essay american progress gast manifest destiny",
    "back": "/thoughts",
    "backLabel": "Thoughts",
-   "hidden": true
+   "hidden": true,
+   "searchable": false
   }
  ]
 }

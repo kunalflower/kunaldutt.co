@@ -48,8 +48,9 @@ body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years
 .ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
 .ab-field{margin:32px 0 0}
 .ab-field-label{font:var(--label);letter-spacing:var(--label-tracking);color:var(--ab-soft);margin:0 0 14px}
-.ab-group+.ab-group{margin-top:24px}
-.ab-at{font:var(--fine);color:var(--ab-soft);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ab-line)}
+.ab-group+.ab-group{margin-top:32px}
+/* Like the menu: no rules and no section label, the words and spacing do the grouping. */
+.ab-at{font:var(--fine);color:var(--ab-soft);margin:0 0 4px}
 .ab-list{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,48px)}
 .ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
 .ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
@@ -127,7 +128,7 @@ export function renderAbout(root, d) {
         <div class="ab-head"><h2 class="ab-name" id="${slug(s.short)}-name">${esc(s.name)}</h2><p class="ab-years">${esc(s.place)} · ${esc(s.years)}</p></div>
         ${s.credential ? `<p class="ab-cred">${esc(s.credential)}</p>` : ""}
         ${s.focus ? `<p class="ab-focus">${esc(s.focus)}</p>` : ""}
-        ${groups ? `<div class="ab-field"><p class="ab-field-label">Courses</p>${groups}</div>` : ""}
+        ${groups ? `<div class="ab-field" aria-label="Courses">${groups}</div>` : ""}
       </div>
     </section>`;
   }).join("");

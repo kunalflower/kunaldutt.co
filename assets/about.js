@@ -63,7 +63,7 @@ body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years
 /* Like the Work cards: a filled circle, chevron cut out, sitting 3px inside the capsule end so the curves are concentric.
    Inline SVG, not a mask, so it stays sharp at any zoom. */
 .ab-work svg{flex:none;width:1.25em;height:1.25em;display:block}
-.ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--p) 10%,transparent)}
+.ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--p) var(--hover,1%),transparent)}
 body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work a{--p:var(--pc-d,var(--pc,var(--ab-ink)))}
 
 .ab-foot{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-soft);margin:40px 0 0}

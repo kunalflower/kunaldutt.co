@@ -222,8 +222,8 @@ function useFont() {
         s.id = "navpill-font"
         s.textContent = `@font-face{font-family:"Jost KD";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-display:swap}
 .np-chip{transition:transform .15s cubic-bezier(.3,1.4,.6,1),filter .15s,background-color .2s}
-.np-chip:hover{filter:brightness(.96)}.np-chip:active{transform:scale(.93)}
-.np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:.7}.np-link:active{transform:translateX(4px);opacity:.55}
+/* One hover strength for the whole site (About, Thoughts, sensing read it too): --hover */ :root{--hover:1%} .np-chip:hover{filter:brightness(calc(100% - var(--hover,1%)))}.np-chip:active{transform:scale(.93)}
+.np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:calc(100% - var(--hover,1%))}.np-link:active{transform:translateX(4px);opacity:.55}
 .np-scroll::-webkit-scrollbar{display:none}.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .np-sheet{animation:npFade .3s cubic-bezier(.2,.8,.2,1)}.np-pop{animation:npUp .26s cubic-bezier(.2,.9,.3,1.15)}

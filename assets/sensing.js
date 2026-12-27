@@ -43,7 +43,7 @@ body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-c:${C.
 .rs-good{color:var(--rs-ok);font-weight:500}.rs-bad{color:var(--rs-red);font-weight:500}
 .rs-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .rs-row button{font:var(--fine);font-weight:500;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--rs-faint);color:var(--rs-ink);cursor:pointer}
-.rs-row button:hover{background:color-mix(in srgb,var(--rs-c) 14%,transparent)}
+.rs-row button:hover{background:color-mix(in srgb,var(--rs-c) var(--hover,1%),transparent)}
 .rs-row button:focus-visible{outline:2px solid var(--rs-c);outline-offset:2px}
 .rs-check{display:flex;gap:8px;align-items:center;font:var(--fine);min-height:36px;margin:8px 0 0;cursor:pointer}
 .rs-check input{accent-color:var(--rs-c);width:16px;height:16px}

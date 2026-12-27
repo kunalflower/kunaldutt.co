@@ -2,6 +2,7 @@
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
 import { ROOT, esc, getText, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
+import { applyPill } from "./palette.js?v=20261227a";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
@@ -142,6 +143,9 @@ export function renderCase(root, src, base) {
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
 </article>`;
+  // The colour engine gives this page's pill the project's hue at Ultra Blue's lightness and loudness
+  // (assets/palette.js). No colour, or a grey one, keeps Ultra Blue. The pill drops it when the page goes.
+  applyPill(root, { color: d.color, colorDark: d.color_dark });
   opticalHeadings(root); // every display heading, not just the title
   root.querySelectorAll(".cs-figs.whole img").forEach(img => {
     const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);

@@ -147,6 +147,27 @@
    "keywords": "thoughts essay american progress gast manifest destiny",
    "back": "/thoughts",
    "backLabel": "Thoughts"
+  },
+  {
+   "label": "Intentional fatherhood",
+   "href": "/thoughts/intentional-fatherhood",
+   "keywords": "thoughts essay gay fathers fatherhood surrogacy adoption",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
+  },
+  {
+   "label": "School design in India",
+   "href": "/thoughts/school-design-india",
+   "keywords": "thoughts essay india schools architecture children",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
+  },
+  {
+   "label": "Designing for Children",
+   "href": "/thoughts/designing-for-children",
+   "keywords": "thoughts essay children child development human centered design",
+   "back": "/thoughts",
+   "backLabel": "Thoughts"
   }
  ]
 }

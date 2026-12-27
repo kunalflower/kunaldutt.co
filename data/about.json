@@ -69,7 +69,15 @@
               ]
             },
             "Independent study in child wellbeing & creativity",
-            "Psychology of Fatherhood"
+            {
+              "name": "Psychology of Fatherhood",
+              "work": [
+                {
+                  "title": "Intentional fatherhood",
+                  "href": "/thoughts/intentional-fatherhood"
+                }
+              ]
+            }
           ]
         },
         {
@@ -96,7 +104,15 @@
             },
             "Painting",
             "Research Methods",
-            "Children & Families in South Asia",
+            {
+              "name": "Children & Families in South Asia",
+              "work": [
+                {
+                  "title": "School design in India",
+                  "href": "/thoughts/school-design-india"
+                }
+              ]
+            },
             "Entrepreneurship",
             {
               "name": "Game Design for Climate Change Literacy",
@@ -134,11 +150,35 @@
         {
           "label": "First year · 2022–23",
           "items": [
-            "Art of the United States",
+            {
+              "name": "Art of the United States",
+              "work": [
+                {
+                  "title": "The future of art in the United States",
+                  "href": "/thoughts/future"
+                },
+                {
+                  "title": "Minimalism is a force for good",
+                  "href": "/thoughts/minimalism"
+                },
+                {
+                  "title": "Columbia’s mask of elegance",
+                  "href": "/thoughts/american-progress"
+                }
+              ]
+            },
             "Environmental Data Visualization",
             "Graphic Narratives",
             "Intro to Psychology",
-            "Child Development",
+            {
+              "name": "Child Development",
+              "work": [
+                {
+                  "title": "Designing for Children",
+                  "href": "/thoughts/designing-for-children"
+                }
+              ]
+            },
             "Adult & Child Clinical LGBTQ Psychology",
             {
               "name": "Intro to Human-Centered Design",

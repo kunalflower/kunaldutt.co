@@ -23,10 +23,10 @@ This minimalist yearbook cover, featuring an illustration of The Bay School on a
 
 Inspired by the beauty of the Presidio, the cover mindfully guides community members to embrace the future while staying connected to the past. The front showcases a minimalist illustration of the school's original campus at 35 Keys, a symbol of its foundational roots. A continuous illustration, the back transitions to the newly expanded 36 Lincoln, reflecting the school's growth and vision for the future, creating a seamless narrative of continuity and evolution.
 
-![The whole cover laid flat, 36 Lincoln on the back joined by one unbroken line through a tree to 35 Keys and BAY on the front](wrap.jpg)
-
 ![36 Lincoln, a two-story building with a pediment, red roof and long porches, on a green lawn](lincoln.jpg) ![35 Keys, the school's original white building beside a palm tree](keys.jpg)
 
 ## Thank you
 
 I want to thank Cole Stevens, Bay Class of 2012 alumnus and former staffulty member, for supervising and guiding me in creating The Bay School's 2022 yearbook cover. Your support was invaluable in telling the story of Bay.
+
+![The whole cover laid flat, 36 Lincoln on the back joined by one unbroken line through a tree to 35 Keys and BAY on the front](wrap.jpg)

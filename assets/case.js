@@ -1,11 +1,11 @@
 // Case study renderer. Reads cases/<slug>/index.md (frontmatter + markdown) and its photos.
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
-import { ROOT, esc, getText, loadType } from "./site.js";
+import { ROOT, esc, getText, loadType, chevron } from "./site.js";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .cs,.cs *{font-feature-settings:"ss01" !important}
-.cs{--cs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--cs-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
+.cs{--cs-ink:#466F9D;--cs-ink:color(display-p3 .27451 .435294 .615686);--cs-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
   --cs-soft:color-mix(in srgb,var(--cs-ink) 62%,transparent);--cs-line:color-mix(in srgb,var(--cs-ink) 12%,transparent);
   color:var(--cs-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
@@ -45,7 +45,7 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="da
 .cs-track img.fit{object-fit:contain}
 .cs-track figcaption{font:var(--fine);color:var(--cs-soft);margin:10px 2px 0}
 .cs-nav{display:flex;align-items:center;gap:8px;margin:12px 0 0}
-.cs-nav button{width:40px;height:40px;border-radius:999px;border:0;background:var(--cs-card);color:var(--cs-ink);font:500 18px/1 "Jost KD",Jost,sans-serif;cursor:pointer}
+.cs-nav button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:0;background:var(--cs-card);color:var(--cs-ink);font:500 18px/1 "Jost KD",Jost,sans-serif;cursor:pointer}
 .cs-nav button:disabled{opacity:.35;cursor:default}
 .cs-count{font:var(--fine);color:var(--cs-soft);margin-left:4px;font-variant-numeric:tabular-nums}
 .cs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(24px,5vw,64px)}
@@ -58,6 +58,7 @@ body[framestack-theme="dark"] .cs-bloom i,body[data-framer-theme="dark"] .cs-blo
 @media (max-width:640px){.cs-bloom{width:76px}.cs-head{gap:16px}
   .cs-facts{grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:24px}.cs-facts dd{font-size:0.9375rem;line-height:1.35}
   .cs-lede{margin-top:14px}.cs-story{margin-top:40px}}
+body[framestack-theme="dark"] .cs,body[data-framer-theme="dark"] .cs{--cs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#F2F1ED)}
 .cs[data-body]{--cs-ink:var(--cs-i)}
 body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[data-body]{--cs-ink:var(--cs-id)}
 .cs[data-ink] .cs-story h2{color:var(--cs-c)}
@@ -143,7 +144,7 @@ export function renderCase(root, src, base) {
   ${Array.isArray(d.bloom) && d.bloom.length ? `</div><div class="cs-bloom" aria-hidden="true">${d.bloom.map((c, i) => `<i style="--c:${esc(c)};--a:${(360 / d.bloom.length) * i}deg;--i:${i}"></i>`).join("")}</div></div>` : ""}
   ${d.cover && /\.mp4$/i.test(d.cover) ? `<figure class="cs-cover cs-vid">${video(new URL(d.cover, base).href, d.cover_alt || "", d.cover_poster && new URL(d.cover_poster, base).href)}</figure>` : d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
-    <div class="cs-nav"><button type="button" aria-label="Previous">←</button><button type="button" aria-label="Next">→</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
+    <div class="cs-nav"><button type="button" aria-label="Previous">${chevron("left", "16")}</button><button type="button" aria-label="Next">${chevron("right", "16")}</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
 </article>`;

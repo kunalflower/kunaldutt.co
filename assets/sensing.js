@@ -2,7 +2,7 @@
 // Drawn 1:1 in millimetres from the Base v16 CAD section (z −10). Drag the three parts, rotate them,
 // and it tells you if anything hits the wall, the slip-ring zone or another part.
 // Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
-import { ROOT, esc, loadType } from "./site.js";
+import { ROOT, esc, loadType, chevron } from "./site.js";
 
 const C = { color: "#2A62B8", colorDark: "#9CC3F5", ink: "#8A2E62", inkDark: "#F0B6D3" };
 
@@ -188,7 +188,7 @@ export async function mountCase(root) {
 
     <div class="rs-facts">
       <div class="rs-fact"><b>3</b><span>radars, 120° apart</span></div>
-      <div class="rs-fact"><b>20 → 5 V</b><span>USB-C in, stepped down</span></div>
+      <div class="rs-fact"><b>20 V to 5 V</b><span>USB-C in, stepped down</span></div>
       <div class="rs-fact"><b>⌀ 210</b><span>mm across the base</span></div>
       <div class="rs-fact"><b>20 mm</b><span>of height for everything</span></div>
     </div>
@@ -215,7 +215,7 @@ export async function mountCase(root) {
       <div class="rs-card"><h3><i style="background:#2A62B8"></i>Nano ESP32</h3><p>Soldered to a quarter-size Perma-Proto board and pushed out against the wall, opposite the power, so every radar can reach it.</p></div>
     </div>
 
-    <a class="rs-next" href="https://kunaldutt.co/rainbowbubbles"><p>The machine it sits under</p><h3>Rainbow Bubbles →</h3><p>The bubble machine itself: the curved acrylic shell, the wand wheel and the rainbow maker.</p></a>
+    <a class="rs-next" href="https://kunaldutt.co/rainbowbubbles"><p>The machine it sits under</p><h3>Rainbow Bubbles ${chevron("right")}</h3><p>The bubble machine itself: the curved acrylic shell, the wand wheel and the rainbow maker.</p></a>
     <p class="rs-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
   opticalTitle(root, ".rs-title");

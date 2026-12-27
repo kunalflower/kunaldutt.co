@@ -1,0 +1,31 @@
+# Design rules
+
+The rules kunaldutt.co follows. Each one came from something that looked wrong on the live site. Check a change against this list before it ships, whoever makes it, person or AI.
+
+## Shared values
+
+These live in one place each. Change them there, never per element.
+
+| What | Value | Where |
+| --- | --- | --- |
+| Hover | `--hover: 1%`, a 1% wash or 1% scale and nothing stronger | `framer/NavPill.tsx`, `:root` |
+| Shadow | `--shadow: 2px 4px 12px rgba(0,0,0,.08)`, one layer and never stacked | `framer/NavPill.tsx`, `:root` |
+| Text colour | Dark Blue `#466F9D` (P3 `.27451 .435294 .615686`), never black. Dark mode uses the light token. | `about.js`, `case.js`, `thoughts.js`, `NavPill.tsx`, `KunalCV.tsx` |
+| Type | Roles in `data/type.json` (meta, small, body, lead, h3, h2, h1, display, title, card, statement, label, fine) | `assets/site.js` `loadType()` sets `--role` and `--role-tracking` |
+| Project colours | `color` and `colorDark` per project | `data/work.json` |
+| School colours | `color`, `color_dark`, `soft` per school | `data/about.json` |
+
+## Rules
+
+1. **Chevrons, not arrows.** Use `chevron()` from `assets/site.js` (Phosphor "caret", the same set as the nav icons). Don't use the arrow characters → ← ↑ ↓ ↗, as text or in CSS `content`. Write values in words, "20 V to 5 V", not with arrows.
+2. **Icons are inline SVG.** CSS masks with data URIs render blurry in Safari.
+3. **Align to the column.** Anything after a block of text (back links, pills, notes) starts at that text's left edge. Never give it its own padding or centring.
+4. **Concentric radii.** Something round inside something round shares its centre. Inner radius = outer radius − the gap, like the nav pill: 45px buttons, 4px padding, 53px pill.
+5. **Type comes only from the roles.** Write `font:var(--role);letter-spacing:var(--role-tracking)`, never a raw size. A heading is always bigger than the items under it. For example, a year heading uses `lead` over `body` courses, not `fine`.
+6. **Space does the grouping.** No horizontal rules, divider lines or section labels where spacing already groups the content. The menu is the model.
+7. **Colour comes from the data.** A link to a project uses that project's colour from `work.json`. Fall back to the text colour, never to a hard-coded colour.
+8. **The optical engine is for display text** (`assets/optical.js`): titles, card titles, the nav name. Never body text. Wait for Jost before showing text it spaces, or the letters jump.
+9. **Nothing moves on load or on hover.** Load fonts before revealing text, keep lists that swap in one place, and keep hover at `--hover`.
+10. **Pills sparingly.** Use a pill only for a link to a piece of work. It ends in the chevron circle, and the text never has an underline.
+11. **Writing.** No colons in the user's copy. Short sentences are fine.
+12. **Things on the nav's line move with the nav.** The back-to-top button copies the pill's size, its parts and its 32px from the bottom, and hides when the pill hides (`data-np-hidden`).

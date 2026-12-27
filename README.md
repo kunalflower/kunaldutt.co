@@ -26,3 +26,5 @@ Rules for new versions of the ring (on the site or on a plate):
 - Space each phrase with the optical spacing engine (`assets/optical.js`, `assets/optical/jost.json`)
   before bending it onto the circle, not with even tracking.
 - Keep a version per change; never overwrite an earlier set.
+
+Design rules (chevrons not arrows, one hover, one shadow, navy text, type roles, alignment): see [DESIGN.md](DESIGN.md).

@@ -1,6 +1,6 @@
 // Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
-import { ROOT, esc, getJSON, loadType } from "./site.js";
+import { ROOT, esc, getJSON, loadType, chevron } from "./site.js";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
@@ -37,7 +37,7 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-stack li{background:var(--bb-card);border-radius:24px;padding:clamp(20px,2.5vw,28px);position:relative}
 .bb-stack li h3{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
 .bb-stack li p{font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
-.bb-stack li:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font:var(--body);color:var(--bb-soft);z-index:1}
+.bb-sep{position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--bb-soft);z-index:1;display:flex}
 .bb-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:clamp(40px,6vw,72px) 0 0}
 .bb-fact{background:var(--bb-card);border-radius:24px;padding:clamp(20px,2.5vw,28px)}
 .bb-fact b{display:block;font:var(--h1);letter-spacing:var(--h1-tracking);color:var(--bb-blue);white-space:nowrap}
@@ -65,7 +65,7 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
   .bb-facts,.bb-week{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bb-moods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bb-stack{grid-template-columns:1fr}
-  .bb-stack li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}
+  .bb-sep{right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%) rotate(90deg)}
 }
 `;
 
@@ -126,7 +126,7 @@ export function renderBubbles(root, d) {
     <div class="bb-cards">${(d.play || []).map(p => `<div class="bb-card"><h3>${esc(p.name)}</h3><p>${esc(p.about)}</p></div>`).join("")}</div>
 
     <h2 class="bb-h">How it works</h2>
-    <ol class="bb-stack">${(d.stack || []).map(s => `<li><h3>${esc(s.name)}</h3><p>${esc(s.about)}</p></li>`).join("")}</ol>
+    <ol class="bb-stack">${(d.stack || []).map((s, i) => `<li><h3>${esc(s.name)}</h3><p>${esc(s.about)}</p>${i < d.stack.length - 1 ? `<span class="bb-sep">${chevron("right", "14")}</span>` : ""}</li>`).join("")}</ol>
 
     ${d.ideas ? `<h2 class="bb-h">${esc(d.ideas.title)}</h2>
     ${d.ideas.intro ? `<p class="bb-lede">${esc(d.ideas.intro)}</p>` : ""}
@@ -134,7 +134,7 @@ export function renderBubbles(root, d) {
       ? `<span role="listitem" style="color:${esc(w.c)};font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))">${esc(w.t)}</span>`
       : `<span role="listitem" class="big" style="font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))"><b>So many</b> <i>ideas…</i></span>`).join("")}</div>` : ""}
 
-    ${d.next ? `<a class="bb-next" href="${esc(d.next.href)}"><p class="bb-kicker">${esc(d.next.label)}</p><h3>${esc(d.next.title)} →</h3><p>${esc(d.next.about)}</p></a>` : ""}
+    ${d.next ? `<a class="bb-next" href="${esc(d.next.href)}"><p class="bb-kicker">${esc(d.next.label)}</p><h3>${esc(d.next.title)} ${chevron("right")}</h3><p>${esc(d.next.about)}</p></a>` : ""}
 
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;

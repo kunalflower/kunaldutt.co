@@ -2,7 +2,7 @@
 // Only the code lives here. The essays' words live in the Framer project and reach this
 // renderer as a property, so they aren't in this public repo for anything to crawl.
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
-import { ROOT, esc, loadType } from "./site.js";
+import { ROOT, esc, loadType, chevron } from "./site.js";
 import { renderCase } from "./case.js";
 
 const CSS = `
@@ -24,9 +24,10 @@ body[data-framer-theme="dark"] .th,body[framestack-theme="dark"] .th{--th-ink:va
 .th-sec{font:var(--label);letter-spacing:var(--label-tracking);color:var(--th-soft);margin:clamp(56px,8vw,96px) 0 0}
 .th-sec+.th-list{margin-top:16px}
 .th-note{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--th-soft);margin:clamp(48px,6vw,72px) 0 0;max-width:44ch;text-wrap:pretty}
-.th-back{max-width:42rem;margin:-48px auto 0;padding:0 max(16px,4vw) 140px;font-family:"Jost KD",Jost,Futura,sans-serif}
-.th-back a{font:var(--body);letter-spacing:var(--body-tracking);color:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);text-decoration:none}
-.th-back a:hover{text-decoration:underline}
+.th-back{margin:clamp(48px,6vw,72px) 0 0}
+.th-back a{font:var(--body);letter-spacing:var(--body-tracking);color:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);text-decoration:none;display:inline-flex;align-items:center;gap:.35em}
+.th-back a:hover span{text-decoration:underline;text-underline-offset:.2em}
+.th-ref{font:var(--small);letter-spacing:var(--small-tracking);overflow-wrap:anywhere}
 .th-toc{margin:0 0 clamp(32px,4vw,48px);font:var(--body)}
 .th-toc summary{cursor:pointer;color:var(--cs-c,#466F9D);font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .th-toc summary::-webkit-details-marker{display:none}
@@ -85,9 +86,13 @@ export async function mountHub(root, src) {
 export async function mountEssay(root, src) {
   await loadType(); style();
   renderCase(root, src, ROOT);
+  // The way back sits in the text column, flush with the essay's left edge.
   const back = document.createElement("p"); back.className = "th-back";
-  back.innerHTML = `<a href="${esc(href("/thoughts"))}">← All thoughts</a>`;
-  root.appendChild(back);
+  back.innerHTML = `<a href="${esc(href("/thoughts"))}">${chevron("left")}<span>All thoughts</span></a>`;
+  (root.querySelector(".cs-story") || root).appendChild(back);
+  // References read as notes, a step down from the essay, and long links wrap instead of running wide.
+  const refs = [...root.querySelectorAll(".cs-story h2")].find(h => /^references$/i.test(h.textContent.trim()));
+  for (let n = refs && refs.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) n.classList.add("th-ref");
   contents(root);
   upArrow(root);
 }
@@ -119,7 +124,7 @@ function upArrow(root) {
   if (document.querySelector(".th-top")) return;
   const b = document.createElement("button"); b.className = "th-top"; b.hidden = true;
   b.setAttribute("aria-label", "Back to top");
-  b.innerHTML = `<span><svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg></span>`;
+  b.innerHTML = `<span>${chevron("up", "26")}</span>`;
   document.body.appendChild(b);
   const shown = () => [...document.querySelectorAll(".th-essay")].find(r => r.offsetParent);
   const on = () => {

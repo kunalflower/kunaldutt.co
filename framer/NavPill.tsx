@@ -26,7 +26,7 @@ const BLUE = "var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb, #466F9D)"
 // Selected: the chip drops away to the pill colour, leaving only a faint ring, with content in the Background token.
 const NAME_BLUE = "var(--token-a9f67911-d787-41bc-bd06-fad6892ad2b6, #91C2EE)" // Kunal Blue
 const BG = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #FFFFFF)"
-const RING = "inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04)"
+const RING = "inset 0 0 0 1px rgba(0,0,0,.06)" // a hairline edge only; the pill carries the one shadow
 const on = { background: "transparent", color: BG }
 const offRound = { background: BG, color: PILL_FILL }
 const offWord = { background: CHIP, color: PILL_FILL }
@@ -222,7 +222,7 @@ function useFont() {
         s.id = "navpill-font"
         s.textContent = `@font-face{font-family:"Jost KD";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-display:swap}
 .np-chip{transition:transform .15s cubic-bezier(.3,1.4,.6,1),filter .15s,background-color .2s}
-/* One hover strength for the whole site (About, Thoughts, sensing read it too): --hover */ :root{--hover:1%} .np-chip:hover{filter:brightness(calc(100% - var(--hover,1%)))}.np-chip:active{transform:scale(.93)}
+/* One hover strength for the whole site (About, Thoughts, sensing read it too): --hover */ :root{--hover:1%;--shadow:2px 4px 12px rgba(0,0,0,.08)} /* one shadow for the whole site: 2 right, 4 down, 12 blur, 8% black */ .np-chip:hover{filter:brightness(calc(100% - var(--hover,1%)))}.np-chip:active{transform:scale(.93)}
 .np-link{transition:opacity .15s,transform .15s}.np-link:hover{opacity:calc(100% - var(--hover,1%))}.np-link:active{transform:translateX(4px);opacity:.55}
 .np-scroll::-webkit-scrollbar{display:none}.np-field::-webkit-search-cancel-button{-webkit-appearance:none;display:none}\n.np-btn:focus-visible,.np-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @keyframes npFade{from{opacity:0}}@keyframes npUp{from{opacity:0;transform:translateY(10px) scale(.97)}}
@@ -698,7 +698,7 @@ export default function NavPill(props: Props) {
     const TRACK = 81
     const themeSwitch = (
         <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: TRACK, height: B, borderRadius: R_BTN, background: CHIP, boxShadow: "0 2px 8px rgba(0,0,0,.1)", flex: "none" }}>
-            <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.1)", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
+            <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
                 {dark ? <Icon d={P.moon} size={22} color="#466F9D" /> : <Icon d={P.sun} size={25} color="#E3BA59" />}
             </span>
         </button>
@@ -722,7 +722,7 @@ export default function NavPill(props: Props) {
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const pill = (
-        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.12)", ...font }}>
+        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...font }}>
             {open ? (
                 <>
                     {!searching ? themeSwitch : null}
@@ -891,7 +891,7 @@ export default function NavPill(props: Props) {
     const overlay = !open ? null : wide ? (
         <>
             <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
-            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "0 4px 8px rgba(20,30,50,.06), 0 24px 60px rgba(20,30,50,.16)", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
                 {deskPanel}
             </nav>
         </>

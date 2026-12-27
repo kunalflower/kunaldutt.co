@@ -237,7 +237,7 @@ function css(w: string, h: string) {
   color:var(--ink);font-size:14px;line-height:1.45;
   background-image:linear-gradient(to bottom,#fff 0 var(--page-px,1056px),transparent var(--page-px,1056px) 100%);
   background-size:100% calc(var(--page-px,1056px) + ${GAP}px);background-repeat:repeat-y;
-  filter:drop-shadow(0 1px 2px rgba(31,41,55,.18)) drop-shadow(0 6px 16px rgba(31,41,55,.08))}
+  filter:drop-shadow(2px 4px 12px rgba(0,0,0,.08))}
 .kcv-probe{position:absolute;visibility:hidden;pointer-events:none;height:var(--sheet-h);width:${PAD}}
 .kcv-paper header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 24px;padding-bottom:14px;border-bottom:2px solid var(--blue);margin-bottom:22px}
 .kcv-paper h1{margin:0;font-size:46px;line-height:1.05;font-weight:500;letter-spacing:-.02em}

@@ -356,6 +356,19 @@ export default function NavPill(props: Props) {
     const sheetEl = useRef<HTMLElement | null>(null)
     const listEl = useRef<HTMLDivElement | null>(null)
     const scrollEl = useRef<HTMLDivElement | null>(null)
+    // Opening a row (contact) adds its links under it. On phones the list sits at the bottom of the
+    // sheet, so those links landed below the fold (behind the pill on iPhone). Bring them into view.
+    useEffect(() => {
+        const box = scrollEl.current
+        if (!expanded || !box) return
+        const id = requestAnimationFrame(() => {
+            const li = box.querySelector("[data-np-open]")
+            if (!li) return
+            const over = li.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
+            if (over > 0) box.scrollBy({ top: over + 12, behavior: "smooth" })
+        })
+        return () => cancelAnimationFrame(id)
+    }, [expanded])
 
     // ---- where are we? ----
     const workHref = nav.workHref || "/work"
@@ -797,7 +810,7 @@ export default function NavPill(props: Props) {
                 const current = isAt(i, path)
                 const isOpen = expanded === i.label
                 return (
-                    <li key={i.label} style={{ gridColumn: isOpen ? "1 / -1" : undefined }}>
+                    <li key={i.label} data-np-open={isOpen || undefined} style={{ gridColumn: isOpen ? "1 / -1" : undefined }}>
                         <Link
                             href={i.children ? undefined : i.href}
                             className="np-link"

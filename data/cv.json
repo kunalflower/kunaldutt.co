@@ -29,11 +29,15 @@
       "items": [
         {
           "date": "Design & making",
-          "description": "Physical computing, human-centered design, UX/UI, design systems, user research, accessibility, 3D printing, laser cutting, soldering"
+          "description": "Physical computing, human-centered design, UX/UI, design systems, user research, accessibility, 3D printing, laser cutting"
         },
         {
           "date": "Tools",
-          "description": "Figma, Framer, Illustrator, Photoshop, Xcode, Shapr3D, Fusion (basic), Vectorworks, Python (basic)"
+          "description": "Figma, Framer, Illustrator, Photoshop, Xcode, Shapr3D, Fusion, Fritzing, Vectorworks, KiCad (basic), Python (basic)"
+        },
+        {
+          "date": "Electronics",
+          "description": "Arduino and ESP32, mmWave radar and other sensors, servos, NeoPixel LEDs, soldering, perfboard circuits"
         }
       ]
     },

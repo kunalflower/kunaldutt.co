@@ -214,7 +214,7 @@ function css(w: string, h: string) {
     return `
 @page{size:${w} ${h};margin:${PAD}}
 @font-face{font-family:"Jost CV";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-.kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#466F9D;--ink:color(display-p3 .27451 .435294 .615686);--soft:#5b6a86;--blue:#91C2EE;--blue-dark:#466F9D;
+.kcv-root{-webkit-text-size-adjust:100%;text-size-adjust:100%;--sheet-w:${w};--sheet-h:${h};--ink:#1B2B45;--ink:color(display-p3 .11 .169 .267);--soft:#4E5D78;--blue:#91C2EE;--blue-dark:#466F9D;
   display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#F2F1ED);
   font-family:"Jost CV",Futura,"Century Gothic",sans-serif;font-feature-settings:"ss01";color:var(--ink);
@@ -246,7 +246,7 @@ function css(w: string, h: string) {
 .kcv-contact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);margin-top:6px}
 .kcv-paper a{color:inherit;text-decoration-color:var(--blue);text-underline-offset:2px}
 .kcv-contact a:first-child{color:var(--ink)}
-.kcv-summary{margin:0 0 20px;font-size:15px;line-height:1.5;max-width:6.2in}
+.kcv-summary{text-wrap:balance;margin:0 0 20px;font-size:15px;line-height:1.5}
 .kcv-paper section{margin-top:20px}
 .kcv-paper h2{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--blue-dark)}
 .kcv-note{font-weight:400;color:var(--soft);font-size:13px}
@@ -254,7 +254,7 @@ function css(w: string, h: string) {
 .kcv-entry + .kcv-entry{margin-top:9px}
 .kcv-date{color:var(--soft);font-size:13px;padding-top:1px}
 .kcv-title{font-weight:500}
-.kcv-desc{margin:2px 0 0;color:color-mix(in srgb,var(--ink) 82%,#000)}
+.kcv-desc{text-wrap:pretty;margin:2px 0 0;color:color-mix(in srgb,var(--ink) 82%,#000)}
 @media (max-width:600px){.kcv-view{padding:12px}.kcv-name{flex-basis:100%}}
 @media print{
   html,body{background:#fff !important}

@@ -854,7 +854,7 @@ export default function NavPill(props: Props) {
                     </div>
                     <div>
                         <p style={muted}>{peekItem ? peekItem.label : "Work"}</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{(peekItem ? kids(peekItem) : nav.projects.filter((i) => !i.hidden)).map((i) => row(i, 17, 400, 36))}</ul>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: peekItem ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{(peekItem ? kids(peekItem) : nav.projects.filter((i) => !i.hidden)).map((i) => row(i, 17, 400, 36))}</ul>
                     </div>
                 </>
             )}

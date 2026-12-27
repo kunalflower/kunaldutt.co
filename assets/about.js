@@ -45,6 +45,11 @@ body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-in
 .ab-list{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,48px)}
 .ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
 .ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
+/* A course that produced a project links to it: course → work. */
+.ab-work{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:baseline}
+.ab-work a{font:var(--fine);color:var(--ab-dot-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--ab-dot) 70%,transparent);border-radius:999px;padding:1px 9px 2px;white-space:nowrap;transition:background .15s}
+.ab-work a::after{content:" →"}
+.ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--ab-dot) 25%,transparent)}
 
 .ab-foot{font:var(--fine);color:var(--ab-soft);margin:40px 0 0}
 
@@ -67,11 +72,14 @@ export function renderAbout(root, d) {
     document.head.appendChild(st);
   }
   const schools = d.schools || [];
-  const item = (c, g, s) => typeof c === "string" ? { name: c, at: g.at || null, home: s.short } : { name: c.name, at: c.at || g.at || null, home: s.short };
+  const item = (c, g, s) => typeof c === "string" ? { name: c, at: g.at || null, home: s.short, work: [] } : { name: c.name, at: c.at || g.at || null, home: s.short, work: c.work || [] };
+  // On kunaldutt.co stay on the site (in-page navigation); anywhere else point at it.
+  const site = h => /(^|\.)kunaldutt\.co$/.test(location.hostname) ? h : "https://kunaldutt.co" + h;
   const courses = schools.flatMap(s => (s.courses || []).flatMap(g => g.items.map(c => item(c, g, s))));
   courses.forEach(x => x.where = x.at || x.home);
   const homes = schools.filter(s => s.courses).map(s => s.short);
   const away = [...new Set(courses.filter(x => x.at).map(x => x.at))];
+  const made = courses.some(x => x.work.length);
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 
   const route = [...schools].reverse().map(s => `
@@ -85,7 +93,7 @@ export function renderAbout(root, d) {
       <div class="ab-group">
         ${g.label ? `<p class="ab-at">${esc(g.label)}</p>` : ""}
         <ul class="ab-list">${g.items.map(c => { const x = item(c, g, s);
-          return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}</li>`; }).join("")}</ul>
+          return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}${x.work.length ? `<span class="ab-work">${x.work.map(w => `<a href="${esc(site(w.href))}" aria-label="${esc(w.title)}, made in ${esc(x.name)}">${esc(w.title === x.name ? "See the work" : w.title)}</a>`).join("")}</span>` : ""}</li>`; }).join("")}</ul>
       </div>`).join("");
     return `
     <section class="ab-school" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
@@ -104,7 +112,7 @@ export function renderAbout(root, d) {
     <h1 class="ab-headline">${esc(d.headline)}</h1>
     <p class="ab-intro">${esc(d.intro)}</p>
     <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>
-    <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first.</p>
+    <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first. ${made ? "Where a course became a project, it links there." : ""}</p>
     ${blocks}
     <p class="ab-foot">Want the formal version? <a href="https://kunaldutt.co/resume">Read the CV</a>.</p>
   </article>`;

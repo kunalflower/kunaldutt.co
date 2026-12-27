@@ -1,5 +1,5 @@
 {
-  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Newest first everywhere: schools, then course years within a school (the route draws itself oldest to newest). 'courses' is a list of groups (a 'label' like a year, then 'items'). An item is a course name, or {name, at} when it was taken at another college (Claremont cross-registration or study abroad). Leave courses out of a school to hide that field. Pitzer's list comes from the course folders in iCloud (Kunal's Education/4 Pitzer/Courses by Semester). 'place' is the short city shown on the route (SF, LA, NYC); 'area' is the neighbourhood, stored for later design and not shown yet.",
+  "note": "Content for the About page (about/ on GitHub Pages and kunaldutt.co/about). Newest first everywhere: schools, then course years within a school (the route draws itself oldest to newest). 'courses' is a list of groups (a 'label' like a year, then 'items'). An item is a course name, or {name, at} when it was taken at another college (Claremont cross-registration or study abroad). Leave courses out of a school to hide that field. Pitzer's list comes from the course folders in iCloud (Kunal's Education/4 Pitzer/Courses by Semester). 'place' is the short city shown on the route (SF, LA, NYC); 'area' is the neighbourhood, stored for later design and not shown yet. An item can also carry 'work': a list of {title, href} for projects on the site that came out of that course (href is a kunaldutt.co path like /ceramics); the About page shows them as links next to the course.",
   "headline": "I design things that turn care into something you can touch.",
   "intro": "I love finding creative ways to design with emerging technology and physical computing, making playful objects for children especially. I like designing with the people who'll use something, not just for them, and I believe the inside of an object deserves as much care as the interface on the outside.",
   "schools": [
@@ -15,7 +15,19 @@
         {
           "label": "First year · 2026–27",
           "items": [
-            "Major Studio",
+            {
+              "name": "Major Studio",
+              "work": [
+                {
+                  "title": "Rainbow Bubbles",
+                  "href": "/rainbowbubbles"
+                },
+                {
+                  "title": "Baby Bubbles",
+                  "href": "/babybubbles"
+                }
+              ]
+            },
             "xFab",
             "Critical Computation",
             "Creative Practice Seminar",
@@ -48,10 +60,31 @@
             "Oppression & Liberation",
             {
               "name": "Biomimicry Design Innovation",
-              "at": "Pomona"
+              "at": "Pomona",
+              "work": [
+                {
+                  "title": "Sensory Garden",
+                  "href": "/sensorygarden"
+                }
+              ]
             },
             "Independent study in child wellbeing & creativity",
             "Psychology of Fatherhood"
+          ]
+        },
+        {
+          "label": "Summer · 2025",
+          "items": [
+            {
+              "name": "Ceramics",
+              "at": "College of Marin",
+              "work": [
+                {
+                  "title": "Ceramics",
+                  "href": "/ceramics"
+                }
+              ]
+            }
           ]
         },
         {

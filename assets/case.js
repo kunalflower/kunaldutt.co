@@ -147,6 +147,8 @@ export function renderCase(root, src, base) {
     const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);
     img.complete ? fit() : img.addEventListener("load", fit, { once: true });
   });
+  // A case can bring its own motion: "script: scene.js" loads that module from the case folder.
+  if (d.script) import(new URL(d.script, base).href).then(m => m.default && m.default(root, base)).catch(e => console.error(e));
   const track = root.querySelector(".cs-track");
   if (track) {
     const [prev, next] = root.querySelectorAll(".cs-nav button"), count = root.querySelector(".cs-count");

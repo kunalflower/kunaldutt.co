@@ -4,6 +4,7 @@ lede: A reconnection to the mindful roots of Bay.
 color: #4E7BAA
 color_dark: #ADC9DD
 figures: whole
+script: scene.js
 facts:
   - ["Date", "2022"]
   - ["Where", "The Bay School of San Francisco"]

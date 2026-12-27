@@ -37,9 +37,12 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-tally b{font-weight:500;color:var(--ab-ink)}
 
 /* One card per school, same 24px corners as the Work cards. */
-.ab-school{background:var(--ab-card);border-radius:24px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2.8fr);gap:12px clamp(24px,5vw,64px);scroll-margin-top:24px}
+.ab-school{background:var(--ab-card);border-radius:24px;padding:clamp(24px,4vw,48px);scroll-margin-top:24px}
 .ab-school+.ab-school{margin-top:16px}
-.ab-years{font:var(--label);letter-spacing:var(--label-tracking);color:var(--ab-soft);margin:8px 0 0;font-variant-numeric:tabular-nums}
+/* Years and city share the title line, same size as the name in a light weight, so they belong to it instead of floating in a column. */
+.ab-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px}
+.ab-years{font:var(--card);letter-spacing:var(--card-tracking);font-weight:300;color:var(--sc,var(--ab-soft));opacity:.75;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years{color:var(--sc-d,var(--ab-soft))}
 .ab-name{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
 .ab-cred{font:var(--body);font-weight:500;margin:8px 0 0}
 .ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
@@ -68,7 +71,6 @@ body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work
   .ab-route{grid-template-columns:1fr;row-gap:28px}
   .ab-route::before{background:var(--route-v,var(--ab-dot));left:7px;right:auto;top:8px;bottom:calc((100% - (var(--n) - 1) * 28px) / var(--n) - 8px);width:2px;height:auto}
   .ab-stop{padding:0 0 0 36px}
-  .ab-school{grid-template-columns:1fr}
   .ab-list{columns:1}
 }
 `;
@@ -121,9 +123,8 @@ export function renderAbout(root, d) {
       </div>`).join("");
     return `
     <section class="ab-school" style="${vars(s)}" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
-      <p class="ab-years">${esc(s.years)}<br>${esc(s.place)}</p>
       <div>
-        <h2 class="ab-name" id="${slug(s.short)}-name">${esc(s.name)}</h2>
+        <div class="ab-head"><h2 class="ab-name" id="${slug(s.short)}-name">${esc(s.name)}</h2><p class="ab-years">${esc(s.place)} · ${esc(s.years)}</p></div>
         ${s.credential ? `<p class="ab-cred">${esc(s.credential)}</p>` : ""}
         ${s.focus ? `<p class="ab-focus">${esc(s.focus)}</p>` : ""}
         ${groups ? `<div class="ab-field"><p class="ab-field-label">Courses</p>${groups}</div>` : ""}

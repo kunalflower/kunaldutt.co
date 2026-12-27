@@ -10,9 +10,11 @@ These live in one place each. Change them there, never per element.
 | --- | --- | --- |
 | Hover | `--hover: 1%`, a 1% wash or 1% scale and nothing stronger | `framer/NavPill.tsx`, `:root` |
 | Shadow | `--shadow: 2px 4px 12px rgba(0,0,0,.08)`, one layer and never stacked | `framer/NavPill.tsx`, `:root` |
-| Text colour | Dark Blue `#466F9D` (P3 `.27451 .435294 .615686`), never black. Dark mode uses the light token. | `about.js`, `case.js`, `thoughts.js`, `NavPill.tsx`, `KunalCV.tsx` |
+| Text colour | Dark Blue `#466F9D` (P3 `.27451 .435294 .615686`), never black. Dark mode uses the light token. A page with its own dark background (Future of Art) is white throughout, in both modes. | `about.js`, `case.js`, `thoughts.js`, `NavPill.tsx`, `KunalCV.tsx` |
 | Type | Roles in `data/type.json` (meta, small, body, lead, h3, h2, h1, display, title, card, statement, label, fine) | `assets/site.js` `loadType()` sets `--role` and `--role-tracking` |
 | Project colours | `color` and `colorDark` per project | `data/work.json` |
+| Page colour | `--kd-page` on `<html>`, set by the page while it shows. The pill shares what it wears as `--kd-pill`. | the page's own script, `framer/NavPill.tsx` |
+| Pressed / here | Kunal Blue, the pill token `#91C2EE` | `framer/NavPill.tsx` `PILL_FILL` |
 | School colours | `color`, `color_dark`, `soft` per school | `data/about.json` |
 
 ## Rules
@@ -27,5 +29,11 @@ These live in one place each. Change them there, never per element.
 8. **The optical engine is for display text** (`assets/optical.js`): titles, card titles, the nav name. Never body text. Wait for Jost before showing text it spaces, or the letters jump.
 9. **Nothing moves on load or on hover.** Load fonts before revealing text, keep lists that swap in one place, and keep hover at `--hover`.
 10. **Pills sparingly.** Use a pill only for a link to a piece of work. It ends in the chevron circle, and the text never has an underline.
-11. **Writing.** No colons in the user's copy. Short sentences are fine.
+11. **Writing.** No colons in the user's copy. Short sentences are fine. Keep the user's own words, change as little as possible, never invent facts, and skip the "not X, it's Y" turn of phrase.
 12. **Things on the nav's line move with the nav.** The back-to-top button copies the pill's size, its parts and its 32px from the bottom, and hides when the pill hides (`data-np-hidden`).
+13. **The pill wears the page.** Closed, the nav pill is the colour of the page it sits on. Pressed open, it turns blue, and the button for the page you're on is filled blue too. Blue means pressed or here. Anything built to look like the pill (the back-to-top button) uses `--kd-pill`, so it always matches.
+14. **A page that has its own colour names it.** It sets `--kd-page` on `<html>` while it shows and removes it when it goes, because Framer swaps pages in place. A page that names nothing gets its colour read from the page-wide background behind the pill (cards and photos don't count). The colour engine will fill this in for every page, see [docs/color-engine.md](docs/color-engine.md).
+15. **Faithful to the original.** A page that rebuilds an older piece (a paper, the 2023 Readymag page) follows how the original looked, and that look overrides dark mode. The Future of Art essay is black from top to bottom with white text, like the paper. Set it in Jost even where the original used Futura.
+16. **Other people's art.** Caption it with the title, year and artist, credit the copyright holder, and link to where the original lives. About 1600px on the long edge, sharp on a phone or a Mac and no bigger. Put it with the writing that discusses it. Strip location and camera data from every photo.
+17. **Thanks go at the end.** A "Thanks" heading after the sources, the person's name linked to their own page, and their role said plainly ("my advisor").
+18. **Draft before live.** Show a change before it ships. Before a Framer publish, check that the pending changes list only the pages you meant to change.

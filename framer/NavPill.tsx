@@ -27,7 +27,8 @@ const BLUE = "var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb, #466F9D)"
 const NAME_BLUE = "var(--token-a9f67911-d787-41bc-bd06-fad6892ad2b6, #91C2EE)" // Kunal Blue
 const BG = "var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f, #FFFFFF)"
 const RING = "inset 0 0 0 1px rgba(0,0,0,.06)" // a hairline edge only; the pill carries the one shadow
-const on = { background: "transparent", color: BG }
+// The pill itself now wears the page colour, so "selected" fills in blue (blue means pressed or here).
+const on = { background: PILL_FILL, color: BG }
 const offRound = { background: BG, color: PILL_FILL }
 const offWord = { background: CHIP, color: PILL_FILL }
 
@@ -687,7 +688,7 @@ export default function NavPill(props: Props) {
     }
 
     // Closed, the pill wears the colour of the page it sits on; pressed open, it turns blue.
-    // A page can name its colour with --kd-page on <html> (see docs/site-rules.md). Otherwise the pill
+    // A page can name its colour with --kd-page on <html> (DESIGN.md rules 13 and 14). Otherwise the pill
     // looks just above itself, skips cards and photos, and takes the first page-wide background it finds.
     // It shares that colour as --kd-pill so look-alikes (the essays' back-to-top button) can match.
     const [pageFill, setPageFill] = useState<string | null>(null)

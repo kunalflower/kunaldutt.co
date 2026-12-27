@@ -251,6 +251,19 @@ interface Props {
  * @framerSupportedLayoutWidth any-prefer-fixed
  * @framerSupportedLayoutHeight fixed
  */
+
+// Defined once, outside the menu, so redraws (like the hover swap) never rebuild every link.
+const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
+    p.href ? (
+        <A href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
+            {p.children}
+        </A>
+    ) : (
+        <button type="button" aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick}>
+            {p.children}
+        </button>
+    )
+
 export default function NavPill(props: Props) {
     const { navUrl, nameWeight = 200, desktopFrom = 900, previewPath = "", style } = props
     // Per-letter spacing for "Kunal" / "Dutt". Until it loads (or if it fails) the name uses plain tracking.
@@ -309,8 +322,8 @@ export default function NavPill(props: Props) {
     const holdPeek = () => { if (peekTimer.current) clearTimeout(peekTimer.current); peekTimer.current = null }
     const peekTo = (label: string | null) => {
         holdPeek()
-        if (label) setPeek(label)
-        else peekTimer.current = setTimeout(() => setPeek(null), 350)
+        // A short pause before swapping either way, so passing over a word on the way somewhere doesn't flip the panel.
+        peekTimer.current = setTimeout(() => setPeek(label), label ? 140 : 350)
     }
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
@@ -674,16 +687,6 @@ export default function NavPill(props: Props) {
     const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, boxShadow: RING, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", ...offRound }
     const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 35, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord }
 
-    const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
-        p.href ? (
-            <A href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
-                {p.children}
-            </A>
-        ) : (
-            <button type="button" aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick}>
-                {p.children}
-            </button>
-        )
 
     // Matches the live switch: Card/Background track, white knob, filled sun or moon.
     const KNOB = B - PAD * 2
@@ -850,7 +853,7 @@ export default function NavPill(props: Props) {
                                 ) : kids(i).length ? (
                                     // A page with its own pieces (Thoughts): hovering or tabbing in shows them underneath.
                                     // Hovering or tabbing to it swaps the right column from Work to its pieces; nothing else moves.
-                                    <li key={i.label} style={{ width: "fit-content" }} onMouseEnter={() => peekTo(i.label)} onFocus={() => peekTo(i.label)}>
+                                    <li key={i.label} style={{ width: "fit-content" }} onMouseEnter={() => peekTo(i.label)} onMouseLeave={() => peek !== i.label && holdPeek()} onFocus={() => { holdPeek(); setPeek(i.label) }}>
                                         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
                                     </li>
                                 ) : (

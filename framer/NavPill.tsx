@@ -905,7 +905,7 @@ export default function NavPill(props: Props) {
                             return (
                                 <div key={sec ? sec.label : "work"} aria-hidden={!on} inert={!on ? ("" as any) : undefined} style={{ gridArea: "1 / 1", visibility: on ? "visible" : "hidden", opacity: on ? 1 : 0, transition: "opacity .18s ease" }}>
                                     <p style={muted}>{sec ? sec.label : "Work"}</p>
-                                    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: sec ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{items.map((i) => row(i, 17, 400, 36))}</ul>
+                                    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: sec ? "minmax(0, 1fr)" : "repeat(2, max-content)", columnGap: 40 }}>{items.map((i) => row(i, 17, 400, 36))}</ul>
                                 </div>
                             )
                         })}

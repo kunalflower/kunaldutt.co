@@ -640,7 +640,7 @@ export default function NavPill(props: Props) {
     }
 
     const dark = theme === "dark"
-    const ink = dark ? "#F2F1ED" : "color(display-p3 .155 .288 .537)" // navy ("dark blue v2"), not black
+    const ink = dark ? "#F2F1ED" : "color(display-p3 .27451 .435294 .615686)" // Dark Blue #466F9D in P3 ("dark blue v3", the "I'm a Designer" tile), not black
     // The site's own page background tokens (Framer: 3f01bec1), not a separate cream.
     const sheetBg = dark ? "#121212" : "#F5F5F5"
     const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"

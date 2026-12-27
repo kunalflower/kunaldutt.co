@@ -214,7 +214,7 @@ function css(w: string, h: string) {
     return `
 @page{size:${w} ${h};margin:${PAD}}
 @font-face{font-family:"Jost CV";src:url("${FONT_URL}") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-.kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#284A8A;--ink:color(display-p3 .155 .288 .537);--soft:#5b6a86;--blue:#91C2EE;--blue-dark:#466F9D;
+.kcv-root{--sheet-w:${w};--sheet-h:${h};--ink:#466F9D;--ink:color(display-p3 .27451 .435294 .615686);--soft:#5b6a86;--blue:#91C2EE;--blue-dark:#466F9D;
   display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#F2F1ED);
   font-family:"Jost CV",Futura,"Century Gothic",sans-serif;font-feature-settings:"ss01";color:var(--ink);

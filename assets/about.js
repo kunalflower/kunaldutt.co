@@ -6,7 +6,7 @@ const CSS = `
 /* Colours come from the site's own Framer tokens (page, card, text), with the same values as fallbacks off Framer. */
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .ab,.ab *{font-feature-settings:"ss01" !important}
-.ab{--ab-ink:#284A8A;--ab-ink:color(display-p3 .155 .288 .537);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
+.ab{--ab-ink:#466F9D;--ab-ink:color(display-p3 .27451 .435294 .615686);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
   --ab-soft:color-mix(in srgb,var(--ab-ink) 60%,transparent);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
   --ab-dot:#91C2EE;--ab-dot-ink:#3870A1;
   color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;

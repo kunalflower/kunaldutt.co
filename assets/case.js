@@ -38,6 +38,8 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="da
 .cs-slides{margin:clamp(32px,5vw,56px) 0 0;position:relative}
 .cs-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
 .cs-track::-webkit-scrollbar{display:none}
+/* Quick taps on the arrows should move the slides, not trigger Safari's double-tap zoom. */
+.cs button,.cs a,.cs-track{touch-action:manipulation}
 .cs-track figure{flex:0 0 100%;margin:0;scroll-snap-align:start}
 .cs-track img{aspect-ratio:4/3;object-fit:cover}
 .cs-track img.fit{object-fit:contain}

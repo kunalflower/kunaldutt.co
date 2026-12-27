@@ -114,7 +114,7 @@ export function renderAbout(root, d) {
     <ol class="ab-route" style="--n:${schools.length}" aria-label="Schools, oldest to newest">${route}</ol>
     <p class="ab-tally"><b>${courses.length} courses</b> at ${esc(list(homes))}${away.length ? `, plus classes at ${esc(list(away))}` : ""}. Newest first. ${made ? "Where a course became a project, it links there." : ""}</p>
     ${blocks}
-    <p class="ab-foot">Want the formal version? <a href="https://kunaldutt.co/resume">Read the CV</a>.</p>
+    <p class="ab-foot">Want the formal version? <a href="${esc(site("/resume"))}">Read the CV</a>. Writing I’ve kept lives in <a href="${esc(site("/thoughts"))}">Thoughts</a>, and here’s <a href="${esc(site("/colophon"))}">how this site was made</a>.</p>
   </article>`;
 }
 

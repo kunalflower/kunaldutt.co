@@ -112,6 +112,16 @@
    "label": "Butterfly Manifesto",
    "href": "/butterfly-manifesto",
    "keywords": "paper milkweed servo manifesto"
+  },
+  {
+   "label": "How this site was made",
+   "href": "/colophon",
+   "keywords": "colophon jost futura optical spacing framer github claude"
+  },
+  {
+   "label": "Thoughts",
+   "href": "/thoughts",
+   "keywords": "writing essays papers blog"
   }
  ]
 }

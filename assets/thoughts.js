@@ -47,6 +47,9 @@ const CSS = `
   background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);color:var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04)}
 .th-top svg{display:block}
+/* Slides away with the nav pill (NavPill sets data-np-hidden), same distance and easing. */
+.th-top{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body[data-np-hidden] .th-top{transform:translateY(117px)}
 .th-top[hidden]{display:none}
 .th-top:focus-visible{outline:2px solid #466F9D;outline-offset:4px}
 `;

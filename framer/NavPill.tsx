@@ -326,6 +326,11 @@ export default function NavPill(props: Props) {
         peekTimer.current = setTimeout(() => setPeek(label), label ? 140 : 350)
     }
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
+    // Tell the page, so things on the pill's line (Thoughts' back-to-top) can slide away with it.
+    useEffect(() => {
+        document.body.toggleAttribute("data-np-hidden", hidden)
+        return () => document.body.removeAttribute("data-np-hidden")
+    }, [hidden])
     // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
     // button, then the page label fades into the middle. 0 = home only, 1 = + menu, 2 = all there.
     const [stage, setStage] = useState(props.intro ? 0 : 2)

@@ -303,6 +303,15 @@ export default function NavPill(props: Props) {
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
     const [peek, setPeek] = useState<string | null>(null)
     useEffect(() => { if (!open) setPeek(null) }, [open]) // the menu always reopens on Work
+    // Leaving Thoughts for another page swaps back to Work only after a beat, so moving the mouse
+    // diagonally across work/about on the way to the essays doesn't snatch them away.
+    const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const holdPeek = () => { if (peekTimer.current) clearTimeout(peekTimer.current); peekTimer.current = null }
+    const peekTo = (label: string | null) => {
+        holdPeek()
+        if (label) setPeek(label)
+        else peekTimer.current = setTimeout(() => setPeek(null), 350)
+    }
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
     // button, then the page label fades into the middle. 0 = home only, 1 = + menu, 2 = all there.
@@ -841,18 +850,18 @@ export default function NavPill(props: Props) {
                                 ) : kids(i).length ? (
                                     // A page with its own pieces (Thoughts): hovering or tabbing in shows them underneath.
                                     // Hovering or tabbing to it swaps the right column from Work to its pieces; nothing else moves.
-                                    <li key={i.label} onMouseEnter={() => setPeek(i.label)} onFocus={() => setPeek(i.label)}>
+                                    <li key={i.label} style={{ width: "fit-content" }} onMouseEnter={() => peekTo(i.label)} onFocus={() => peekTo(i.label)}>
                                         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
                                     </li>
                                 ) : (
-                                    <li key={i.label} onMouseEnter={() => setPeek(null)} onFocus={() => setPeek(null)}>
+                                    <li key={i.label} style={{ width: "fit-content" }} onMouseEnter={() => peekTo(null)} onFocus={() => { holdPeek(); setPeek(null) }}>
                                         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
                                     </li>
                                 )
                             )}
                         </ul>
                     </div>
-                    <div>
+                    <div onMouseEnter={holdPeek}>
                         <p style={muted}>{peekItem ? peekItem.label : "Work"}</p>
                         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: peekItem ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{(peekItem ? kids(peekItem) : nav.projects.filter((i) => !i.hidden)).map((i) => row(i, 17, 400, 36))}</ul>
                     </div>

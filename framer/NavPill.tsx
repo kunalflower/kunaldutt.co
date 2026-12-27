@@ -841,7 +841,7 @@ export default function NavPill(props: Props) {
                             {/* Same as the phone menu: contact is a page row that opens its links in place. */}
                             {nav.sections.map((i) =>
                                 i.children && i.children.length ? (
-                                    <li key={i.label}>
+                                    <li key={i.label} onMouseEnter={() => peekTo(null)} onFocus={() => { holdPeek(); setPeek(null) }}>
                                         <button type="button" className="np-link" aria-expanded={expanded === i.label} onClick={() => setExpanded(expanded === i.label ? null : i.label)} style={{ ...btnBase, display: "flex", alignItems: "center", minHeight: 48, fontSize: 34, fontWeight: 500, lineHeight: 1.15, letterSpacing: "-0.02em", color: ink, textTransform: "lowercase" }}>
                                             {i.label}
                                         </button>

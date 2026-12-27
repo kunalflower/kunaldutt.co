@@ -648,7 +648,8 @@ export default function NavPill(props: Props) {
     const ink = dark ? "#F2F1ED" : "color(display-p3 .27451 .435294 .615686)" // Dark Blue #466F9D in P3 ("dark blue v3", the "I'm a Designer" tile), not black
     // The site's own page background tokens (Framer: 3f01bec1), not a separate cream.
     const sheetBg = dark ? "#121212" : "#F5F5F5"
-    const panelBg = dark ? "rgba(30,35,42,.94)" : "rgba(255,255,255,.9)"
+    // 5% see-through with a light blur, so the page shows faintly behind the menu instead of being smeared flat.
+    const panelBg = dark ? "rgba(30,35,42,.95)" : "rgba(255,255,255,.95)"
     const fieldBg = dark ? "#262B33" : "#FFFFFF"
 
     // While the phone menu is open, paint the page and Safari's bars the sheet colour,
@@ -891,7 +892,7 @@ export default function NavPill(props: Props) {
     const overlay = !open ? null : wide ? (
         <>
             <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
-            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(24px)", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
                 {deskPanel}
             </nav>
         </>

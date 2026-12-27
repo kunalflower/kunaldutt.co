@@ -5,7 +5,7 @@ color: #466F9D
 color_dark: #91C2EE
 facts:
   - ["Built with", "Framer, GitHub and Claude"]
-  - ["Type", "Jost, with its single-storey a and measured optical spacing"]
+  - ["Type", "Jost, the open-source Futura, with optical spacing"]
   - ["Code", "Open, on GitHub"]
 ---
 
@@ -31,7 +31,11 @@ It’s the same idea as optical kerning in design apps, done in the browser. [Th
 
 ## Why Jost
 
-Jost is a geometric typeface by Owen Earl, drawn after the German geometric sans-serifs of the 1920s. Its letters are built from circles, and I don’t like right angles: we’re humans, squishy and soft, and our tools can be too. I use its alternate single-storey a everywhere, the round one, closer to how people write by hand.
+Honestly? Jost is the open-source Futura. I used to be a Futura purist, until I read its history: since Paul Renner drew it in 1927, it’s been redrawn and modified by foundry after foundry. There isn’t one true Futura. I like Futura now, but I didn’t feel like buying it.
+
+Then I learned to love Jost for what it is. It’s made by Owen Earl and free to use and change. It’s a variable typeface: one file holds every weight from 100 to 900, so the type can sit anywhere in between, not just on a few fixed weights. I didn’t draw it, but because it’s open I can take it apart and do fun things with it, like measuring every letter for the optical spacing above. Variable typefaces rock.
+
+It still fits the rest of me: its letters are built from circles, and I don’t like right angles. I use its alternate single-storey a everywhere, the round one.
 
 ## Writing, deliberately
 

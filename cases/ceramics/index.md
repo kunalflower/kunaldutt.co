@@ -11,7 +11,7 @@ facts:
   - ["Made with", "B-Mix, speckled buff and pug clay, fired to cone 6"]
 ---
 
-Six weeks of hand-building, slabs and the wheel. Each week I logged how a piece was built, the clay, the firing and the glaze: matte and glossy white, blue celadon, underglaze, and one yellow. Then I photographed each piece and cut it out on its own.
+Six weeks of hand-building, slabs and the wheel. Each week I logged how a piece was built, the clay, the firing and the glaze. I used matte and glossy white, blue celadon, underglaze, and one yellow. Then I photographed each piece and cut it out on its own.
 
 
 ![A white vase with soft ribbed rings](piece-01.webp#fit) ![A pale blue hourglass vase with running glaze](piece-02.webp#fit) ![A vase built from stacked circles, white with blue celadon](piece-03.webp#fit)

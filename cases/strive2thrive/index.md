@@ -26,7 +26,7 @@ Strive2Thrive is Pitzer's mental health and well-being initiative. Foundational 
 
 I was hired in the spring of my first year to improve Strive2Thrive's service delivery and help increase student engagement, which ultimately led to new demonstrated need. This helped double the program's student and social worker staff, alongside the introduction of Masters of Social Work (MSW) interns. We also received a dedicated office on Pitzer's campus, centralizing and improving collaboration.
 
-![The new Strive2Thrive logo: a green cactus with the S2T letter mark, a wellness flower on top, in an orange Pitzer College pot](logo.svg) ![The eight dimensions of wellness as interlaced circles around the S2T letter mark](dimensions.svg)
+![The new Strive2Thrive logo, a green cactus with the S2T letter mark, a wellness flower on top, in an orange Pitzer College pot](logo.svg) ![The eight dimensions of wellness as interlaced circles around the S2T letter mark](dimensions.svg)
 
 ## The problem
 
@@ -36,7 +36,7 @@ Across posters, handouts, and digital content, the identity system lacked consis
 
 This disconnect showed up in more formal spaces too. In student senate meetings and open forum comments, students would voice frustration that Pitzer "didn't offer therapy or mental health services," and I would realize they genuinely had no idea Strive2Thrive existed as a support resource.
 
-![The original logo: a cartoon cactus with S2T painted on it](old-logo.jpg) ![The original eight dimensions wheel](old-dimensions.jpg) ![An original Intellectual Wellness poster on brown paper texture](old-poster.jpg)
+![The original logo, a cartoon cactus with S2T painted on it](old-logo.jpg) ![The original eight dimensions wheel](old-dimensions.jpg) ![An original Intellectual Wellness poster on brown paper texture](old-poster.jpg)
 
 ## Design research
 
@@ -44,7 +44,7 @@ Because I wanted to be mindful of who I was designing for, I began my design res
 
 I then met with college officials to learn Pitzer's branding guidelines, and consulted affinity groups and intercollegiate organizations to understand how Strive2Thrive needed to communicate across different partnerships.
 
-![Pages from Pitzer's archive: early publications, Provida Futuri and Pitzer Vision](archive.webp)
+![Pages from Pitzer's archive, including early publications, Provida Futuri and Pitzer Vision](archive.webp)
 
 ## The letter mark
 
@@ -62,13 +62,13 @@ The logo and the dimensions of wellness were designed in concert with one anothe
 
 The logo blends a refined version of the familiar cactus with the new letter mark. Atop it sits the wellness flower, formed from the eight dimensions of wellness. The pot, equally intentional, shifts from orange (energizing) to white (calm, reflective) depending on community need.
 
-![Two versions of the logo: the pot in white and in orange](adaptable-logo.jpg)
+![Two versions of the logo, with the pot in white and in orange](adaptable-logo.jpg)
 
 ## A gradual roll out
 
 To bridge the gap between the new and the old, we rolled out the new design system in stages. This helped us test it and receive community feedback.
 
-We introduced what was most critical first: sans-serif typography and a new clean layout. Keeping the existing logo in places like the email header was a subtle way to foreshadow the new brand.
+We introduced what was most critical first, sans-serif typography and a new clean layout. Keeping the existing logo in places like the email header was a subtle way to foreshadow the new brand.
 
 ![The screen-reader-friendly email header, still with the original cactus](email-header.jpg)
 

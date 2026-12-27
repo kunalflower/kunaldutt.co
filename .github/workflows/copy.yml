@@ -1,0 +1,9 @@
+# Runs the writing rules from DESIGN.md (no colons, chevrons not arrows) on every push.
+name: Copy check
+on: [push, pull_request]
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-copy.py

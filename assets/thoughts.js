@@ -39,10 +39,16 @@ const CSS = `
 .th-toc a{display:inline-block;padding:6px 0;color:inherit;text-decoration:none}
 .th-toc a:hover{text-decoration:underline}
 .cs-story h2{scroll-margin-top:24px}
-.th-top{position:fixed;right:max(16px,3vw);bottom:calc(28px + env(safe-area-inset-bottom));z-index:9;width:48px;height:48px;border-radius:24px;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;color:#466F9D;box-shadow:0 0 0 4px #85b7f2,0 6px 20px rgba(0,0,0,.12)}
+/* Back to top: a one-button copy of the nav pill (NavPill.tsx), same plane and parts. Blue capsule 53px with 4px padding,
+   white 45px circle with the same faint ring, Phosphor icon at 26px in the pill colour, 32px from the bottom like the pill. */
+.th-top{position:fixed;right:max(16px,3vw);bottom:32px;z-index:9;width:53px;height:53px;border-radius:26.5px;border:0;padding:4px;cursor:pointer;
+  background:var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE);box-shadow:0 6px 20px rgba(0,0,0,.10)}
+.th-top span{display:flex;align-items:center;justify-content:center;width:45px;height:45px;border-radius:22.5px;
+  background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);color:var(--token-8a69b34a-8370-4c21-beba-f81e23211748,#91C2EE);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04)}
+.th-top svg{display:block}
 .th-top[hidden]{display:none}
 .th-top:focus-visible{outline:2px solid #466F9D;outline-offset:4px}
-body[data-framer-theme="dark"] .th-top,body[framestack-theme="dark"] .th-top{background:#1c1c1e;color:#91C2EE}
 `;
 
 function style() {
@@ -114,7 +120,7 @@ function upArrow(root) {
   if (document.querySelector(".th-top")) return;
   const b = document.createElement("button"); b.className = "th-top"; b.hidden = true;
   b.setAttribute("aria-label", "Back to top");
-  b.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+  b.innerHTML = `<span><svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg></span>`;
   document.body.appendChild(b);
   const shown = () => [...document.querySelectorAll(".th-essay")].find(r => r.offsetParent);
   const on = () => {

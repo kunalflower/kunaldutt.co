@@ -38,7 +38,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 // FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
@@ -301,6 +301,7 @@ export default function NavPill(props: Props) {
     const [wide, setWide] = useState(false)
     const [nameSize, setNameSize] = useState(72)
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
+    const [peek, setPeek] = useState<string | null>(null)
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
     // button, then the page label fades into the middle. 0 = home only, 1 = + menu, 2 = all there.
@@ -806,6 +807,8 @@ export default function NavPill(props: Props) {
         </li>
     )
     const results = list.filter((i) => i.href)
+    // Search-only pages that belong under a page (essays under Thoughts) are listed by where they close back to.
+    const kids = (i: Item) => (i.href ? nav.projects.filter((p) => p.hidden && p.back && clean(p.back) === clean(i.href!)) : [])
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
@@ -823,7 +826,6 @@ export default function NavPill(props: Props) {
             ) : (
                 <>
                     <div>
-                        <p style={muted}>Pages</p>
                         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                             {/* Same as the phone menu: contact is a page row that opens its links in place. */}
                             {nav.sections.map((i) =>
@@ -834,6 +836,12 @@ export default function NavPill(props: Props) {
                                         </button>
                                         {expanded === i.label ? <ul style={{ listStyle: "none", margin: "2px 0 8px", padding: 0 }}>{i.children.map((c) => row(c, 19, 400, 40))}</ul> : null}
                                     </li>
+                                ) : kids(i).length ? (
+                                    // A page with its own pieces (Thoughts): hovering or tabbing in shows them underneath.
+                                    <li key={i.label} onMouseEnter={() => setPeek(i.label)} onMouseLeave={() => setPeek(null)} onFocus={() => setPeek(i.label)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setPeek(null)}>
+                                        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{row(i, 34, 500, 48, true)}</ul>
+                                        {peek === i.label || kids(i).some((c) => isAt(c, path)) ? <ul style={{ listStyle: "none", margin: "0 0 8px", padding: 0 }}>{kids(i).map((c) => row(c, 17, 400, 34))}</ul> : null}
+                                    </li>
                                 ) : (
                                     row(i, 34, 500, 48, true)
                                 )
@@ -842,7 +850,7 @@ export default function NavPill(props: Props) {
                     </div>
                     <div>
                         <p style={muted}>Work</p>
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{nav.projects.map((i) => row(i, 17, 400, 36))}</ul>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 32 }}>{nav.projects.filter((i) => !i.hidden).map((i) => row(i, 17, 400, 36))}</ul>
                     </div>
                 </>
             )}

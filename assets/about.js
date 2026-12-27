@@ -51,11 +51,16 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
 .ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
 /* A course that produced a project links to it: course → work. */
-.ab-work{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:baseline}
-.ab-work a{font:var(--fine);line-height:1.25em;color:var(--ab-dot-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--ab-dot) 70%,transparent);border-radius:999px;display:inline-flex;align-items:center;gap:6px;padding:2px 2px 2px 10px;white-space:nowrap;transition:background .15s}
-/* Like the Work cards: a filled circle, chevron cut out, concentric with the capsule end. */
-.ab-work a::after{content:"";flex:none;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M8.6 5.8 12.8 10l-4.2 4.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M8.6 5.8 12.8 10l-4.2 4.2' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center/contain no-repeat}
-.ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--ab-dot) 25%,transparent)}
+.ab-work{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+/* Each pill takes its project's colour from data/work.json (--pc, --pc-d in dark), the site ink when there is none. */
+.ab-work a{--p:var(--pc,var(--ab-ink));font:var(--fine);line-height:1.25em;color:var(--p);text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--p) 40%,transparent);border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;padding:2px 2px 2px 10px;white-space:nowrap;transition:background .15s}
+/* Like the Work cards: a filled circle, chevron cut out, sitting 3px inside the capsule end so the curves are concentric.
+   Inline SVG, not a mask, so it stays sharp at any zoom. */
+.ab-work svg{flex:none;width:1.25em;height:1.25em;display:block}
+.ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--p) 10%,transparent)}
+body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work a{--p:var(--pc-d,var(--pc,var(--ab-ink)))}
 
 .ab-foot{font:var(--fine);color:var(--ab-soft);margin:40px 0 0}
 
@@ -70,6 +75,16 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 
 // A school's colours as CSS variables (only hex values from about.json get through).
 const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";
+// The chevron circle: chevron knocked out with even-odd fill, so it shows whatever is behind the pill.
+const CHEV = `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM7.9 5.7a1.1 1.1 0 0 0 0 1.56L10.64 10 7.9 12.74a1.1 1.1 0 1 0 1.56 1.56l3.52-3.52a1.1 1.1 0 0 0 0-1.56L9.46 5.7a1.1 1.1 0 0 0-1.56 0Z"/></svg>`;
+// Project colours from work.json, matched by page link or title.
+let PROJECTS = [];
+const pathOf = h => String(h || "").replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "").toLowerCase();
+const pc = w => {
+  const t = String(w.title || "").toLowerCase();
+  const p = PROJECTS.find(q => (q.link && pathOf(q.link) === pathOf(w.href)) || String(q.title).toLowerCase() === t || String(q.title).toLowerCase().endsWith(" " + t));
+  return p ? [["--pc", p.color], ["--pc-d", p.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : "";
+};
 const vars = s => [["--sc", s.color], ["--sc-d", s.color_dark], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -102,7 +117,7 @@ export function renderAbout(root, d) {
       <div class="ab-group">
         ${g.label ? `<p class="ab-at">${esc(g.label)}</p>` : ""}
         <ul class="ab-list">${g.items.map(c => { const x = item(c, g, s);
-          return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}${x.work.length ? `<span class="ab-work">${x.work.map(w => `<a href="${esc(site(w.href))}" aria-label="${esc(w.title)}, made in ${esc(x.name)}">${esc(w.title === x.name ? "See the work" : w.title)}</a>`).join("")}</span>` : ""}</li>`; }).join("")}</ul>
+          return `<li>${esc(x.name)}${x.at ? ` <span class="ab-list-at">· ${esc(x.at)}</span>` : ""}${x.work.length ? `<span class="ab-work">${x.work.map(w => `<a href="${esc(site(w.href))}" style="${pc(w)}" aria-label="${esc(w.title)}, made in ${esc(x.name)}">${esc(w.title === x.name ? "See the work" : w.title)}${CHEV}</a>`).join("")}</span>` : ""}</li>`; }).join("")}</ul>
       </div>`).join("");
     return `
     <section class="ab-school" style="${vars(s)}" id="${slug(s.short)}" aria-labelledby="${slug(s.short)}-name">
@@ -129,6 +144,7 @@ export function renderAbout(root, d) {
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.
 export async function mountAbout(root) {
-  const [, d] = await Promise.all([loadType(), getJSON("data/about.json")]);
+  const [, d, w] = await Promise.all([loadType(), getJSON("data/about.json"), getJSON("data/work.json").catch(() => null)]);
+  PROJECTS = (w && w.projects) || [];
   renderAbout(root, d);
 }

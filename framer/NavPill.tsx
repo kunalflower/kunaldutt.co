@@ -302,6 +302,7 @@ export default function NavPill(props: Props) {
     const [nameSize, setNameSize] = useState(72)
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
     const [peek, setPeek] = useState<string | null>(null)
+    useEffect(() => { if (!open) setPeek(null) }, [open]) // the menu always reopens on Work
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     // Intro (optional, once per visit): just the home circle, then the pill grows to bring in the menu
     // button, then the page label fades into the middle. 0 = home only, 1 = + menu, 2 = all there.

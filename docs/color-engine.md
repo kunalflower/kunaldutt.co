@@ -2,7 +2,7 @@
 
 One place that decides each page's colours, so the nav pill, titles, links, the back-to-top button and the work tiles all agree. The optical spacing engine does this job for letter spacing, and this engine does it for colour.
 
-Status: plan only. Nothing here is built yet, except the hook it plugs into (`--kd-page`, below).
+Status: plan only. Built so far: the hooks it plugs into (`--kd-page` and `data-kd-surface`, read by the nav pill).
 
 ## The problem today
 
@@ -14,55 +14,57 @@ A project's colour is written down in up to three places that can drift apart:
 
 The pill can't know any of these, so for now it reads the background behind itself (`framer/NavPill.tsx`). That works, but it guesses.
 
-## What the engine does
+## Second opinion (ChatGPT, December 27) and what changed
 
-For every page it decides four colours, for light and dark mode:
+ChatGPT looked at the live home, Work, Rainbow Bubbles, Translucent Horizons and Butterfly Manifesto pages. Its contrast numbers check out (re-measured with the WCAG formula):
 
-| Name | Used for |
+| Live example | Contrast | Needs |
+| --- | --- | --- |
+| White statement on the home page's sage tile | 2.0:1 | 3:1 for large text |
+| Butterfly orange `#C8641E` title on `#F5F5F5` | 3.64:1 | fine for a big title, not for small text |
+| Butterfly green body text | 5.5:1 | passes |
+| Butterfly subtitle, the green at 62% opacity | 2.6:1 | 4.5:1, so opacity is what breaks it |
+| Pill blue `#91C2EE` icons on white chips (found after) | 1.9:1 | 3:1 for icons |
+
+So the plan changes in four ways:
+
+1. **Kunal's colours are the source of truth, not something the engine works out.** Each page gets an authored palette. The engine only derives the supporting colours (readable text, muted text, borders, focus) and checks them. It never replaces a colour Kunal chose.
+2. **Color.js does the maths, not Material Color Utilities.** Material makes its own palette decisions, and this site already has deliberate ones (Rainbow Bubbles' blue and pink, Butterfly's orange and green). Color.js (`colorjs.io`, MIT) converts and measures colour in OKLCH and P3, maps colours into gamut, and calculates WCAG and APCA contrast. The one rule Adobe Leonardo would bring, "find the shade of this colour that reaches 4.5:1 on this background", is a short loop on top of Color.js. Leonardo stays the fallback if that loop turns out to be harder than it looks.
+3. **Photos only suggest colours.** Butterfly Manifesto's photo is mostly white paper and a pink base. Its orange comes from Kunal, and no pixel count would find it. Picking colours from a photo (node-vibrant or Material's scorer) can suggest a palette for a new project. Kunal approves the suggestion once, and it's saved. Nothing is picked live.
+4. **Sections declare their pill colour.** Over a photo there's no single colour behind the pill, so a section can say what the pill should be with `data-kd-surface="#hex"`. The pill uses that first, then `--kd-page`, and only then reads the background. Current page, menu open and pressed all use blue, but each also has its own cue: `aria-current` and the dot for current page, the X icon and the open panel for menu open, and the press itself for pressed.
+
+Also: muted text (`--cs-soft` in `case.js`) is the ink at 62% opacity, which is what fails on Butterfly. The engine should give it a real, solid colour that passes instead.
+
+## Roles in a page palette
+
+| Role | Purpose |
 | --- | --- |
-| `page` | the page background, and the closed pill (rule 13 in DESIGN.md) |
-| `accent` | the title, headings and links to the project |
-| `ink` | body text, checked for contrast against `page` |
-| `soft` | captions and labels, a step lighter than `ink` |
+| `surface` | page background, and the closed pill |
+| `heading` | the project's main expressive colour (titles, headings) |
+| `accent2` | a second deliberate project colour, when there is one |
+| `ink` | body text, checked at 4.5:1 on `surface` |
+| `muted` | captions and labels, a solid colour checked at 4.5:1 (no opacity) |
+| `navInk` | icons and words on the closed pill, checked at 3:1 |
+| `focus` | keyboard focus ring and borders |
+| `policy` | `adapt` (follows light and dark mode) or `authored` (keeps its look in both, like Future of Art) |
 
-It decides them in this order, and the first one that exists wins:
-
-1. **Set by hand.** A colour in the page's front matter or in `data/colors.json`. Kunal's choice always beats the engine.
-2. **Taken from the project's own photos.** The cover image gives a source colour (see below), and the engine builds the four colours around it.
-3. **The site default.** Dark Blue text, white or light grey page, Kunal Blue pill.
-
-Then it checks every pair of colours it made against each other. If `ink` on `page` doesn't pass contrast, the engine moves `ink` lighter or darker until it does. It never changes a colour that Kunal set by hand. It warns instead.
-
-## Open-source parts
-
-Searched what's out there. The best fit is **Material Color Utilities** by Google (`@material/material-color-utilities`, Apache 2.0, version 0.4.0, updated January 2026). It is the code Android uses to pick a phone's colours from the wallpaper, and it does three things the engine needs:
-
-- **Picks the colour from a photo.** `QuantizerCelebi` reduces the image to its main colours, then `Score.score()` ranks them for how well each would work as a theme colour. It doesn't just take the most common one, so a mostly grey photo with a red bubble machine gives red, not grey. `sourceColorFromImageBytes()` does both in one call.
-- **Builds the rest around it.** Its HCT colour space (hue, chroma, tone) means "the same colour, darker" really looks like the same colour. `SchemeFidelity` and `SchemeContent` are its modes that stay closest to the original colour, which suits project colours better than its more playful modes.
-- **Checks contrast.** `Contrast` works out which tones pass against each other. `DislikeAnalyzer` nudges the murky yellow-greens people tend to dislike.
-
-The other options:
-
-- **Color Thief** (`colorthief` 3.5, MIT) handles Display P3 and OKLCH and has a CLI. It picks colours from photos well, but it doesn't build palettes or check contrast, so it would need a second library.
-- **node-vibrant** (4.0, MIT) gives named swatches (Vibrant, Muted, DarkVibrant). It's a good second opinion, but its picks are less steady than Material's scoring.
-- **Color.js** (`colorjs.io` 0.7, MIT) converts and measures colour in any colour space, including P3 and APCA contrast. It's useful if the site moves fully to P3 colours.
-
-Recommendation: Material Color Utilities for the engine, plus Color.js only if P3 output is needed.
+The shared blue for pressed, here and open stays outside every project palette, so a project's orange can never take over what blue means.
 
 ## How it would run
 
-The engine runs **when the site is built, not in the browser**, so pages don't wait on image maths:
+The engine runs **when the site is built, not in the browser**, so pages don't wait on colour maths:
 
-1. `scripts/colors.mjs` reads every project: the front matter, `data/work.json` and the cover photo.
-2. It writes `data/colors.json`, one entry per page path, with the four colours for light and dark mode, plus where each came from (hand, photo or default).
-3. At page load, `assets/color.js` (loaded by `site.js`, so every GitHub-rendered page has it) looks up the current path and sets `--kd-page`, `--kd-accent`, `--kd-ink` and `--kd-soft` on `<html>`. It clears them when the page goes.
-4. The nav pill already reads `--kd-page` first and only falls back to reading the background. Framer-only pages (home, work) get entries in `colors.json` by path too, so the pill can know them.
+1. `scripts/colors.mjs` reads the authored palettes in `data/colors.json` (and, until step 3 below, the colours still in front matter and `data/work.json`).
+2. With Color.js it derives the missing roles, checks every pair against its contrast target, and writes `data/palette.css` plus `data/palette.json`: one entry per page path, light and dark, with where each colour came from (Kunal, derived or default). It never edits a colour Kunal set. It warns instead.
+3. At page load, `assets/color.js` (loaded by `site.js`, so every GitHub-rendered page has it) looks up the current path and sets `--kd-page` and the other roles (`--kd-heading`, `--kd-ink`, `--kd-muted`, `--kd-nav-ink`, `--kd-focus`) on `<html>`. It clears them when the page goes.
+4. The nav pill already reads `--kd-page` first and only falls back to reading the background. Framer-only pages (home, work) get entries in `colors.json` by path too, so the pill can know them. A GitHub colour file is only the source of truth once the Framer components and pages actually read it.
 5. `data/work.json` and the case pages read their colours from `colors.json`, so a project's colour is written in one place.
 
 The build prints a short report with each page, its colours, where they came from and any contrast warnings, so a bad pick shows up before it ships.
 
 ## Steps, smallest first
 
-1. `data/colors.json` by hand for the pages that already have colours, plus `assets/color.js` to set the variables. No photo picking yet. This alone makes the pill exact.
-2. Add Material Color Utilities and the photo step, only for projects with no colour set.
-3. Point `work.json` and the case pages at `colors.json` and delete the duplicate colour fields.
+1. `data/colors.json` by hand for the pages that already have colours, plus `assets/color.js` to set the variables. This alone makes the pill exact.
+2. Add Color.js and the checks: derive `ink`, `muted` and `navInk`, fix the opacity-based muted text, and report every pair that misses its target (starting with the five in the table above).
+3. Point `work.json`, the case pages and the Framer components at the palette and delete the duplicate colour fields.
+4. Later, and only as a suggestion for new projects: pick candidate colours from the cover photo (node-vibrant or Material's scorer), for Kunal to approve once.

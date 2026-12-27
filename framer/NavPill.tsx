@@ -688,8 +688,9 @@ export default function NavPill(props: Props) {
     }
 
     // Closed, the pill wears the colour of the page it sits on; pressed open, it turns blue.
-    // A page can name its colour with --kd-page on <html> (DESIGN.md rules 13 and 14). Otherwise the pill
-    // looks just above itself, skips cards and photos, and takes the first page-wide background it finds.
+    // A section can name the pill's colour with data-kd-surface, a page with --kd-page on <html> (DESIGN.md
+    // rules 13 and 14, docs/color-engine.md). Otherwise the pill looks just above itself, skips cards and
+    // photos, and takes the first page-wide background it finds.
     // It shares that colour as --kd-pill so look-alikes (the essays' back-to-top button) can match.
     const [pageFill, setPageFill] = useState<string | null>(null)
     useEffect(() => {
@@ -697,13 +698,15 @@ export default function NavPill(props: Props) {
         let raf = 0
         const clear = (c: string) => !c || c === "transparent" || /,\s*0\)$/.test(c)
         const pick = () => {
-            const named = getComputedStyle(document.documentElement).getPropertyValue("--kd-page").trim()
-            if (named) return named
             const p = pillEl.current
             if (!p) return null
             const r = p.getBoundingClientRect()
             const vw = document.documentElement.clientWidth
             const hit = document.elementsFromPoint(r.left + r.width / 2, Math.max(0, r.top - 8)).find((el) => !(rootEl.current && rootEl.current.contains(el)))
+            const section = hit && hit.closest("[data-kd-surface]")
+            if (section) return section.getAttribute("data-kd-surface")
+            const named = getComputedStyle(document.documentElement).getPropertyValue("--kd-page").trim()
+            if (named) return named
             for (let n: Element | null = hit || document.body; n; n = n.parentElement) {
                 const pageWide = n === document.body || n === document.documentElement || n.getBoundingClientRect().width >= vw * 0.9
                 const c = getComputedStyle(n).backgroundColor

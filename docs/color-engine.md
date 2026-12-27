@@ -2,7 +2,9 @@
 
 One place that decides each page's colours, so the nav pill, titles, links, the back-to-top button and the work tiles all agree. The optical spacing engine does this job for letter spacing, and this engine does it for colour.
 
-Status: plan only. Built so far: the hooks it plugs into (`--kd-page` and `data-kd-surface`, read by the nav pill).
+Status: first part live (December 27). `assets/palette.js` gives a project page's pill the project's hue at Kunal Ultra Blue's lightness and loudness, in light and dark mode; `case.js` calls it, the Framer pill reads `--kd-pill-fill` and `--kd-pill-icon`. The rest below is still a plan. The pill no longer reads `--kd-page` or `data-kd-surface` (the page-coloured pill was dropped).
+
+Why Ultra Blue's loudness and not the screen's limit: see the Ultra colours study in the docs repo (`studies/ultra-colours`). Each hue's most vivid point sits at a different lightness, and only blue's sits dark enough that "all the way up" stays a pastel.
 
 ## The problem today
 

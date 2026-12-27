@@ -1,6 +1,7 @@
 // Case study renderer. Reads cases/<slug>/index.md (frontmatter + markdown) and its photos.
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
-import { ROOT, esc, getText, loadType, chevron } from "./site.js";
+import { ROOT, esc, getText, loadType } from "./site.js";
+import { chevron } from "./icons.js";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */

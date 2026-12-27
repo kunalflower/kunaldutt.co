@@ -1,6 +1,7 @@
 // Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
-import { ROOT, esc, getJSON, loadType, chevron } from "./site.js";
+import { ROOT, esc, getJSON, loadType } from "./site.js";
+import { chevron } from "./icons.js";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */

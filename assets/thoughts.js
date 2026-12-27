@@ -2,7 +2,8 @@
 // Only the code lives here. The essays' words live in the Framer project and reach this
 // renderer as a property, so they aren't in this public repo for anything to crawl.
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
-import { ROOT, esc, loadType, chevron } from "./site.js";
+import { ROOT, esc, loadType } from "./site.js";
+import { chevron } from "./icons.js";
 import { renderCase } from "./case.js";
 
 const CSS = `

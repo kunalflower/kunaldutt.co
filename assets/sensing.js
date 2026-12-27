@@ -2,7 +2,8 @@
 // Drawn 1:1 in millimetres from the Base v16 CAD section (z −10). Drag the three parts, rotate them,
 // and it tells you if anything hits the wall, the slip-ring zone or another part.
 // Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
-import { ROOT, esc, loadType, chevron } from "./site.js";
+import { ROOT, esc, loadType } from "./site.js";
+import { chevron } from "./icons.js";
 
 const C = { color: "#2A62B8", colorDark: "#9CC3F5", ink: "#8A2E62", inkDark: "#F0B6D3" };
 

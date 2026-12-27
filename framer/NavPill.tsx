@@ -364,7 +364,10 @@ export default function NavPill(props: Props) {
         const id = requestAnimationFrame(() => {
             const li = box.querySelector("[data-np-open]")
             if (!li) return
-            const over = li.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
+            // The sheet can run under the pill (iPhone), so the visible edge is whichever is higher.
+            const pillTop = pillEl.current ? pillEl.current.getBoundingClientRect().top - 12 : Infinity
+            const edge = Math.min(box.getBoundingClientRect().bottom, pillTop)
+            const over = li.getBoundingClientRect().bottom - edge
             if (over > 0) box.scrollBy({ top: over + 12, behavior: "smooth" })
         })
         return () => cancelAnimationFrame(id)

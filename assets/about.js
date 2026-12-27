@@ -30,10 +30,10 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-stop a{text-decoration:none;color:inherit;display:block;border-radius:8px}
 .ab-stop a:focus-visible{outline:2px solid var(--ab-dot-ink);outline-offset:4px}
 .ab-place{font:var(--card);letter-spacing:var(--card-tracking);display:block}
-.ab-stop-meta{font:var(--fine);color:var(--ab-soft);display:block;margin-top:4px}
+.ab-stop-meta{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-soft);display:block;margin-top:4px}
 .ab-stop a:hover .ab-place{color:var(--ab-dot-ink)}
 
-.ab-tally{font:var(--fine);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 clamp(20px,3vw,28px)}
+.ab-tally{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-soft);margin:clamp(48px,7vw,80px) 0 clamp(20px,3vw,28px)}
 .ab-tally b{font-weight:500;color:var(--ab-ink)}
 
 /* One card per school, same 24px corners as the Work cards. */
@@ -44,20 +44,20 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-years{font:var(--card);letter-spacing:var(--card-tracking);font-weight:300;color:var(--sc,var(--ab-soft));opacity:.75;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years{color:var(--sc-d,var(--ab-soft))}
 .ab-name{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
-.ab-cred{font:var(--body);font-weight:500;margin:8px 0 0}
-.ab-focus{font:var(--body);color:var(--ab-soft);margin:6px 0 0}
+.ab-cred{font:var(--body);letter-spacing:var(--body-tracking);font-weight:500;margin:8px 0 0}
+.ab-focus{font:var(--body);letter-spacing:var(--body-tracking);color:var(--ab-soft);margin:6px 0 0}
 .ab-field{margin:32px 0 0}
 .ab-field-label{font:var(--label);letter-spacing:var(--label-tracking);color:var(--ab-soft);margin:0 0 14px}
 .ab-group+.ab-group{margin-top:32px}
 /* Like the menu: no rules and no section label, the words and spacing do the grouping. */
-.ab-at{font:var(--fine);color:var(--ab-soft);margin:0 0 4px}
+.ab-at{font:var(--lead);letter-spacing:var(--lead-tracking);font-weight:500;color:var(--ab-soft);margin:0 0 8px} /* a step above the courses it heads (type.json lead) */
 .ab-list{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,48px)}
-.ab-list li{font:var(--body);padding:5px 0;break-inside:avoid}
-.ab-list-at{font:var(--fine);color:var(--ab-dot-ink);white-space:nowrap}
+.ab-list li{font:var(--body);letter-spacing:var(--body-tracking);padding:5px 0;break-inside:avoid}
+.ab-list-at{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-dot-ink);white-space:nowrap}
 /* A course that produced a project links to it: course → work. */
 .ab-work{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 /* Each pill takes its project's colour from data/work.json (--pc, --pc-d in dark), the site ink when there is none. */
-.ab-work a{--p:var(--pc,var(--ab-ink));font:var(--fine);line-height:1.25em;color:var(--p);text-decoration:none;
+.ab-work a{--p:var(--pc,var(--ab-ink));font:var(--fine);letter-spacing:var(--fine-tracking);line-height:1.25em;color:var(--p);text-decoration:none;
   border:1px solid color-mix(in srgb,var(--p) 40%,transparent);border-radius:999px;
   display:inline-flex;align-items:center;gap:6px;padding:2px 2px 2px 10px;white-space:nowrap;transition:background .15s}
 /* Like the Work cards: a filled circle, chevron cut out, sitting 3px inside the capsule end so the curves are concentric.
@@ -66,7 +66,7 @@ body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years
 .ab-work a:hover,.ab-work a:focus-visible{background:color-mix(in srgb,var(--p) 10%,transparent)}
 body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work a{--p:var(--pc-d,var(--pc,var(--ab-ink)))}
 
-.ab-foot{font:var(--fine);color:var(--ab-soft);margin:40px 0 0}
+.ab-foot{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-soft);margin:40px 0 0}
 
 @media (max-width:720px){
   .ab-route{grid-template-columns:1fr;row-gap:28px}

@@ -34,7 +34,7 @@ const CSS = `
 .th-toc summary::-webkit-details-marker{display:none}
 .th-toc summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .th-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.th-toc ol{margin:4px 0 0;padding:0 0 0 1.4em}
+.th-toc ol{margin:4px 0 0;padding:0;list-style:none} /* sections, not chapters: no numbers, flush left */
 .th-toc li{margin:0;padding:0}
 .th-toc a{display:inline-block;padding:6px 0;color:inherit;text-decoration:none}
 .th-toc a:hover{text-decoration:underline}

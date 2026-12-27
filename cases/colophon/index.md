@@ -23,7 +23,7 @@ Very little worked the first time. Most of it came together in loops. Make it, t
 
 [Framer](https://www.framer.com) holds the pages and the layout. [GitHub](https://github.com/kunalflower/kunaldutt.co) holds the code and most of the words. Each project page is a Markdown file there, and a small component in Framer loads it, so adding a project means adding a file. The menu, my About page and my CV are data files in the same place.
 
-I wanted it this way so the site wouldn’t be locked inside one tool, and so anyone curious can see how it works. Transparency is one of the things I care about most in design. Open, repairable things can still be beautiful.
+I wanted it this way so the site wouldn’t be locked inside one tool, and so anyone curious can see how it works. Transparency is one of the things I care about most in design.
 
 ## The optical engine
 

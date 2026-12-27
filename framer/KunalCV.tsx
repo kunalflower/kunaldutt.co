@@ -224,7 +224,7 @@ function css(w: string, h: string) {
 .kcv-name{font-size:20px;font-weight:500;margin-right:auto;color:inherit;text-decoration:none;letter-spacing:-.01em}
 .kcv-name span{font-weight:300}
 .kcv-group{display:flex;gap:6px}
-.kcv-tools button,.kcv-tools select{font:inherit;font-size:15px;color:inherit;height:40px;min-width:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer}
+.kcv-tools button,.kcv-tools select,.kcv-tools a.kcv-print{font:inherit;font-size:15px;color:inherit;height:40px;min-width:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer}
 .kcv-tools select{appearance:none;-webkit-appearance:none;padding-right:30px;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:right 16px center,right 11px center;background-size:5px 5px;background-repeat:no-repeat}

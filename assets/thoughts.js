@@ -2,9 +2,9 @@
 // Only the code lives here. The essays' words live in the Framer project and reach this
 // renderer as a property, so they aren't in this public repo for anything to crawl.
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
-import { ROOT, esc, loadType } from "./site.js";
-import { chevron } from "./icons.js";
-import { renderCase } from "./case.js";
+import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { chevron } from "./icons.js?v=20261226c";
+import { renderCase } from "./case.js?v=20261226c";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}
@@ -78,9 +78,7 @@ export async function mountHub(root, src) {
   ${d.open && d.open.length ? `<p class="th-sec">${esc(d.openLabel || "About this site")}</p>${list(d.open)}` : ""}
   ${d.note ? `<p class="th-note">${esc(d.note)}</p>` : ""}
 </section>`;
-  const h = root.querySelector(".th-title"), cs = getComputedStyle(h);
-  const track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
-  import("./optical.js").then(m => m.render(h, h.textContent, { weight: parseFloat(cs.fontWeight) || 500, track })).catch(() => {});
+  opticalHeadings(root, "h1,.th-name"); // the title and every essay title
 }
 
 // One essay: Markdown with frontmatter, same format as a case study.

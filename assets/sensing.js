@@ -2,8 +2,8 @@
 // Drawn 1:1 in millimetres from the Base v16 CAD section (z −10). Drag the three parts, rotate them,
 // and it tells you if anything hits the wall, the slip-ring zone or another part.
 // Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
-import { ROOT, esc, loadType } from "./site.js";
-import { chevron } from "./icons.js";
+import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { chevron } from "./icons.js?v=20261226c";
 
 const C = { color: "#2A62B8", colorDark: "#9CC3F5", ink: "#8A2E62", inkDark: "#F0B6D3" };
 
@@ -164,11 +164,6 @@ function planner(box) {
   draw();
 }
 
-function opticalTitle(root, sel) {
-  const h = root.querySelector(sel); if (!h) return;
-  const weight = parseFloat(getComputedStyle(h).fontWeight) || 500, track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
-  import("./optical.js").then(m => m.render(h, h.textContent, { weight, track })).catch(() => {});
-}
 
 export async function mountCase(root) {
   await loadType();
@@ -219,6 +214,6 @@ export async function mountCase(root) {
     <a class="rs-next" href="https://kunaldutt.co/rainbowbubbles"><p>The machine it sits under</p><h3>Rainbow Bubbles ${chevron("right")}</h3><p>The bubble machine itself: the curved acrylic shell, the wand wheel and the rainbow maker.</p></a>
     <p class="rs-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
-  opticalTitle(root, ".rs-title");
+  opticalHeadings(root); // every display heading, not just the title
   planner(root.querySelector(".rs-play"));
 }

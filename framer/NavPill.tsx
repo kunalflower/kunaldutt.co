@@ -278,6 +278,18 @@ export default function NavPill(props: Props) {
     }, [nameWeight])
     const nameWord = (w: "Kunal" | "Dutt") => optName ? optName[w].map((x, i) => <span key={i} style={{ letterSpacing: `${x.em.toFixed(4)}em` }}>{x.c}</span>) : w
     const nameType: CSSProperties = { letterSpacing: `${NAME_TRACK}em`, fontKerning: optName ? "none" : undefined }
+    // Optical spacing for every word in the nav too: page names, project names, the pill word.
+    // Plain text until the spacing loads; then each letter gets its measured gap (kerning off, the engine replaces it).
+    const [spaced, setSpaced] = useState<Record<string, Spaced>>({})
+    // The pill word waits for its spacing (at most 1s) so it never changes width after it appears.
+    const [spWait, setSpWait] = useState(true)
+    useEffect(() => { const t = setTimeout(() => setSpWait(false), 1000); return () => clearTimeout(t) }, [])
+    const spKey = (text: string, weight: number, track: number) => `${weight}|${track}|${text}`
+    const sp = (text: string, weight: number, track = 0, hold = false) => {
+        const v = spaced[spKey(text, weight, track)]
+        if (!v && hold && spWait) return <span style={{ visibility: "hidden" }}>{text}</span>
+        return v ? <span style={{ fontKerning: "none", fontVariantLigatures: "none" }}>{v.map((x, i) => <span key={i} style={{ letterSpacing: `${x.em.toFixed(4)}em` }}>{x.c}</span>)}</span> : text
+    }
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
 
@@ -353,6 +365,20 @@ export default function NavPill(props: Props) {
     // Pages that live inside a section (e.g. CV under Contact) show their own label.
     const child = section ? undefined : nav.sections.flatMap((s) => s.children || []).find((c) => isAt(c, path))
     const pageLabel = section ? section.label : child ? child.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
+    useEffect(() => {
+        let gone = false
+        const want: [string, number, number][] = [["work", 400, 0], [pageLabel.toLowerCase(), 400, 0]]
+        for (const i of nav.sections) want.push([i.label.toLowerCase(), 500, -0.02]) // big page names (lowercase on screen)
+        for (const i of nav.projects) want.push([i.label, 400, 0], [i.label, 500, -0.02]) // project list, and search results
+        for (const i of nav.sections) for (const c of i.children || []) want.push([c.label, 400, 0])
+        const todo = want.filter(([t, w, k]) => t && !spaced[spKey(t, w, k)])
+        if (!todo.length) return
+        import(/* @vite-ignore */ OPTICAL_URL)
+            .then((m) => Promise.all(todo.map(([t, w, k]) => m.space(t, { weight: w, track: k }).then((lines: Spaced[]) => [spKey(t, w, k), lines[0]] as const))))
+            .then((pairs) => { if (!gone) setSpaced((o) => ({ ...o, ...Object.fromEntries(pairs) })) })
+            .catch(() => {})
+        return () => { gone = true }
+    }, [nav, pageLabel])
 
     useEffect(() => {
         setMounted(true)
@@ -751,10 +777,10 @@ export default function NavPill(props: Props) {
                         <Icon d={P.house} size={32} />
                     </A>
                     {stage < 2 ? null : isHome ? (
-                        <A href={workHref} className={`np-chip np-btn${props.intro ? " np-in" : ""}`} style={word}>work</A>
+                        <A href={workHref} className={`np-chip np-btn${props.intro ? " np-in" : ""}`} style={word}>{sp("work", 400, 0, true)}</A>
                     ) : (
                         <button type="button" className={`np-chip np-btn${props.intro ? " np-in" : ""}`} onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
-                            {pageLabel.toLowerCase()}
+                            {sp(pageLabel.toLowerCase(), 400, 0, true)}
                         </button>
                     )}
                 </>
@@ -778,7 +804,7 @@ export default function NavPill(props: Props) {
                             onClick={i.children ? () => setExpanded(isOpen ? null : i.label) : undefined}
                             style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none", textTransform: isPage(i) ? "lowercase" : undefined }}
                         >
-                            {i.label}
+                            {sp(isPage(i) ? i.label.toLowerCase() : i.label, 500, -0.02)}
                             {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} /> : null}
                         </Link>
                         {isOpen && i.children ? (
@@ -820,7 +846,7 @@ export default function NavPill(props: Props) {
     const row = (i: Item, size: number, weight: number, minH: number, lower = false) => (
         <li key={i.label + (i.href || "")}>
             <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none", textTransform: lower || isPage(i) ? "lowercase" : undefined }}>
-                {i.label}
+                {sp(lower || isPage(i) ? i.label.toLowerCase() : i.label, weight, size > 24 ? -0.02 : 0)}
                 {isAt(i, path) ? dot : null}
             </Link>
         </li>
@@ -852,7 +878,7 @@ export default function NavPill(props: Props) {
                                 i.children && i.children.length ? (
                                     <li key={i.label} onMouseEnter={() => peekTo(null)} onFocus={() => { holdPeek(); setPeek(null) }}>
                                         <button type="button" className="np-link" aria-expanded={expanded === i.label} onClick={() => setExpanded(expanded === i.label ? null : i.label)} style={{ ...btnBase, display: "flex", alignItems: "center", minHeight: 48, fontSize: 34, fontWeight: 500, lineHeight: 1.15, letterSpacing: "-0.02em", color: ink, textTransform: "lowercase" }}>
-                                            {i.label}
+                                            {sp(i.label.toLowerCase(), 500, -0.02)}
                                         </button>
                                         {expanded === i.label ? <ul style={{ listStyle: "none", margin: "2px 0 8px", padding: 0 }}>{i.children.map((c) => row(c, 19, 400, 40))}</ul> : null}
                                     </li>

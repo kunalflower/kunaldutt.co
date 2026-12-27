@@ -1,7 +1,7 @@
 // Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
-import { ROOT, esc, getJSON, loadType } from "./site.js";
-import { chevron } from "./icons.js";
+import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { chevron } from "./icons.js?v=20261226c";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
@@ -70,13 +70,6 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 }
 `;
 
-// Big titles get the measured optical spacing (assets/optical.js); the plain title stays if it can't load.
-function opticalTitle(root, sel) {
-  const h = root.querySelector(sel); if (!h) return;
-  const cs = getComputedStyle(h);
-  const weight = parseFloat(cs.fontWeight) || 500, track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
-  import("./optical.js").then(m => m.render(h, h.textContent, { weight, track })).catch(() => {});
-}
 
 export function renderBubbles(root, d) {
   if (!document.getElementById("bb-css")) {
@@ -139,7 +132,7 @@ export function renderBubbles(root, d) {
 
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
-  opticalTitle(root, ".bb-title");
+  opticalHeadings(root); // every display heading, not just the title
 }
 
 export async function mountBubbles(root) {

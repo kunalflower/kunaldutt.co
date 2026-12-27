@@ -81,3 +81,35 @@ export async function loadProjects() {
   }));
   return { idx, items: items.sort((a, b) => (a.order ?? 99) - (b.order ?? 99)) };
 }
+
+// Optical spacing (assets/optical.js) on every display heading in `root`: titles, section heads, card titles.
+// Not body text: it wraps every letter in a span. Headings stay hidden until spaced (at most 1.5s), so nothing jumps.
+// Text beside icons (a chevron, a colour dot) is spaced on its own and the icons stay put.
+export const DISPLAY = "h1,h2,h3,.optical";
+export async function opticalHeadings(root, sel = DISPLAY) {
+  const els = [...root.querySelectorAll(sel)].filter(el => !el.dataset.optical && el.textContent.trim());
+  if (!els.length) return;
+  els.forEach(el => { el.dataset.optical = "1"; el.style.visibility = "hidden"; });
+  try {
+    const fonts = document.fonts;
+    const ready = fonts && fonts.load ? fonts.load('500 1em "Jost KD"').catch(() => {}) : null;
+    const [m] = await Promise.race([Promise.all([import("./optical.js"), ready]), new Promise((_, no) => setTimeout(no, 1500))]);
+    await Promise.all(els.map(el => {
+      const cs = getComputedStyle(el);
+      const size = parseFloat(cs.fontSize) || 16;
+      const ls = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) / size; // the role's tracking, in em
+      const opts = { weight: parseFloat(cs.fontWeight) || 500, track: Number.isFinite(ls) ? ls : 0 };
+      if (!el.children.length) return m.render(el, el.textContent, opts);
+      // Mixed content: space each run of text in its own span, leave the icons alone.
+      const runs = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+      return Promise.all(runs.map(n => {
+        const span = document.createElement("span");
+        n.replaceWith(span);
+        return m.render(span, n.textContent, opts);
+      }));
+    }));
+  } catch (e) { /* the plain headings stay */ }
+  els.forEach(el => { el.style.visibility = ""; });
+}
+
+export { chevron } from "./icons.js?v=20261226c"; // kept here too, for older copies that import it from site.js

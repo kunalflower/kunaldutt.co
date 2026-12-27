@@ -1,7 +1,7 @@
 // Case study renderer. Reads cases/<slug>/index.md (frontmatter + markdown) and its photos.
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
-import { ROOT, esc, getText, loadType } from "./site.js";
-import { chevron } from "./icons.js";
+import { ROOT, esc, getText, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { chevron } from "./icons.js?v=20261226c";
 
 const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
@@ -120,13 +120,6 @@ function video(src, alt, poster) {
   return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video>`;
 }
 
-// Big titles get the measured optical spacing (assets/optical.js); the plain title stays if it can't load.
-function opticalTitle(root, sel) {
-  const h = root.querySelector(sel); if (!h) return;
-  const cs = getComputedStyle(h);
-  const weight = parseFloat(cs.fontWeight) || 500, track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--title-tracking")) || -0.03;
-  import("./optical.js").then(m => m.render(h, h.textContent, { weight, track })).catch(() => {});
-}
 
 export function renderCase(root, src, base) {
   const { data: d, body } = parse(src);
@@ -149,7 +142,7 @@ export function renderCase(root, src, base) {
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
   <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
 </article>`;
-  opticalTitle(root, ".cs-title");
+  opticalHeadings(root); // every display heading, not just the title
   root.querySelectorAll(".cs-figs.whole img").forEach(img => {
     const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);
     img.complete ? fit() : img.addEventListener("load", fit, { once: true });

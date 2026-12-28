@@ -8,7 +8,9 @@
 // on the page itself, running edge to edge and draws itself as you arrive. Reduced motion shows it all still.
 const BOLD = true;
 const CSS = `
-.bay-stack{position:relative;margin:0;aspect-ratio:1025/693;border-radius:22px;overflow:hidden;background:#ADC9DD;container-type:inline-size;isolation:isolate}
+/* Squircle corners on cards and images, DESIGN.md rule 4b */
+@supports (corner-shape:superellipse(1.4)){:root{--sq:superellipse(1.4);--sq-k:1.25}}
+.bay-stack{position:relative;margin:0;aspect-ratio:1025/693;border-radius:calc(22px*var(--sq-k,1));corner-shape:var(--sq,round);overflow:hidden;background:#ADC9DD;container-type:inline-size;isolation:isolate}
 .cs .bay-stack img{position:absolute;display:block;object-fit:cover;max-width:none;border-radius:0;background:none}
 .bay-stack .keys{left:12.88%;top:0;width:93.66%;height:100%}
 .bay-stack .lincoln{left:-39.8%;top:12.7%;width:91.9%;height:90.48%}

@@ -23,6 +23,7 @@ These live in one place each. Change them there, never per element.
 2. **Icons are inline SVG.** CSS masks with data URIs render blurry in Safari.
 3. **Align to the column.** Anything after a block of text (back links, pills, notes) starts at that text's left edge. Never give it its own padding or centring.
 4. **Concentric radii.** Something round inside something round shares its centre. Inner radius = outer radius − the gap, like the nav pill: 45px buttons, 4px padding, 53px pill.
+   **4b. Squircles for rectangles, circles for round things.** Cards and images use `corner-shape:superellipse(1.4)` with the radius × 1.25 (24px becomes 30px), which matches Figma's 60% smoothing, the iOS shape. In code that is `border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)`, so older browsers keep the plain 24px. In Framer it is Squircle 40% with the same larger radius. The nav pill, tags and round buttons stay truly round.
 5. **Type comes only from the roles.** Write `font:var(--role);letter-spacing:var(--role-tracking)`, never a raw size. A heading is always bigger than the items under it. For example, a year heading uses `lead` over `body` courses, not `fine`.
 6. **Space does the grouping.** No horizontal rules, divider lines or section labels where spacing already groups the content. The menu is the model.
 7. **Colour comes from the data.** A link to a project uses that project's colour from `work.json`. Fall back to the text colour, never to a hard-coded colour.

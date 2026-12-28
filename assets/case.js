@@ -5,6 +5,8 @@ import { chevron } from "./icons.js?v=20261226c";
 import { applyPill } from "./palette.js?v=20261227b";
 
 const CSS = `
+/* Squircle corners on cards and images, DESIGN.md rule 4b */
+@supports (corner-shape:superellipse(1.4)){:root{--sq:superellipse(1.4);--sq-k:1.25}}
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .cs,.cs *{font-feature-settings:"ss01" !important}
 .cs{--cs-ink:#466F9D;--cs-ink:color(display-p3 .27451 .435294 .615686);--cs-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
@@ -15,7 +17,7 @@ const CSS = `
 .cs-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0;max-width:18ch;text-wrap:balance}
 .cs-lede{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--cs-soft);margin:24px 0 0;max-width:46ch;text-wrap:pretty}
 .cs-cover{margin:clamp(32px,5vw,56px) 0 0}
-.cs img,.cs video{width:100%;display:block;border-radius:24px;background:var(--cs-card)}
+.cs img,.cs video{width:100%;display:block;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);background:var(--cs-card)}
 .cs-vid{max-width:640px;margin-left:auto!important;margin-right:auto!important}
 .cs-vid video{aspect-ratio:1;object-fit:cover}
 .cs video.cs-film{aspect-ratio:1;max-width:720px;margin:0 auto;background:#000}
@@ -40,7 +42,7 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-title,body[data-framer-theme="da
 .cs.small .cs-story{max-width:36rem;margin-top:clamp(32px,4vw,48px)}
 .cs.small .cs-story p{font:var(--fine);font-size:0.9375rem;line-height:1.6}
 .cs-slides{margin:clamp(32px,5vw,56px) 0 0;position:relative}
-.cs-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.cs-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
 .cs-track::-webkit-scrollbar{display:none}
 /* Quick taps on the arrows should move the slides, not trigger Safari's double-tap zoom. */
 .cs button,.cs a,.cs-track{touch-action:manipulation}
@@ -71,7 +73,7 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme=
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
-.cs-ideas{background:var(--cs-card);border-radius:24px;margin:28px 0 1.4em;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
+.cs-ideas{background:var(--cs-card);border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);margin:28px 0 1.4em;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
 .cs-ideas span{line-height:1.1;letter-spacing:-0.01em;white-space:nowrap}
 .cs-ideas .big{flex-basis:100%;letter-spacing:-0.03em}.cs-ideas .big b{font-weight:400;color:#6FA3D8}.cs-ideas .big i{font-style:normal;color:#D9505A}
 .cs-ideas .off{opacity:.28;text-decoration:line-through;text-decoration-thickness:1px}

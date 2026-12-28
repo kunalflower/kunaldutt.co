@@ -3,6 +3,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 
 const CSS = `
+/* Squircle corners on cards and images, DESIGN.md rule 4b */
+@supports (corner-shape:superellipse(1.4)){:root{--sq:superellipse(1.4);--sq-k:1.25}}
 /* Colours come from the site's own Framer tokens (page, card, text), with the same values as fallbacks off Framer. */
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .ab,.ab *{font-feature-settings:"ss01" !important}
@@ -37,7 +39,7 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-tally b{font-weight:500;color:var(--ab-ink)}
 
 /* One card per school, same 24px corners as the Work cards. */
-.ab-school{background:var(--ab-card);border-radius:24px;padding:clamp(24px,4vw,48px);scroll-margin-top:24px}
+.ab-school{background:var(--ab-card);border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);padding:clamp(24px,4vw,48px);scroll-margin-top:24px}
 .ab-school+.ab-school{margin-top:16px}
 /* Years and city share the title line, same size as the name in a light weight, so they belong to it instead of floating in a column. */
 .ab-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px}

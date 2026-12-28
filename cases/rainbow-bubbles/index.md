@@ -1,6 +1,6 @@
 ---
 title: Rainbow Bubbles
-lede: The bubble machine I made, that made me.
+lede: The bubble machine I made, that made me.*
 color: #2A62B8
 color_dark: #9CC3F5
 ink: #8A2E62
@@ -118,6 +118,12 @@ The machine works, but it isn't finished.
 
 ![Me as a kid on a red tricycle, riding through bubbles](tricycle.jpg)
 
-When I called this project a love letter to me as a child, my instructor [Fei Liu](https://www.newschool.edu/parsons/faculty/fei-liu/) agreed. I wanted toys to work a certain way, through making and play, and they didn't. *So I'm making them.*
+When I called this project a love letter to me as a child, my instructor [Fei Liu](https://trytobegood.com) agreed. I wanted toys to work a certain way, through making and play, and they didn't. *So I'm making them.*
 
 This page started as a process blog, after a classmate suggested one, inspired by Thomas Thwaites' *The Toaster Project*.
+
+## Thanks
+
+To my instructor [Fei Liu](https://trytobegood.com), and to [Ayo Okunseinde](https://ayo.io), who mentored me all semester. To my advisor [Kyle Li](https://kyleli.com) and to [Jesse Harding](https://cosmicharding.com), my critics at the final review. Jesse also helped me so much with the technology. For the rainbow maker, to my xFab instructor [Tsing Liu](https://www.tsingliu.info) and to Enzo Schlatter. To Diya Colaco, Aditi Neti and Ferril Samal, and to my classmates in Major Studio 1.
+
+*The bubble machine that made me came from my friend Ferril Samal. He said it first.

@@ -2,7 +2,7 @@
 // Only the code lives here. The essays' words live in the Framer project and reach this
 // renderer as a property, so they aren't in this public repo for anything to crawl.
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
-import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
 import { renderCase } from "./case.js?v=20261227b";
 
@@ -20,7 +20,11 @@ body[data-framer-theme="dark"] .th,body[framestack-theme="dark"] .th{--th-ink:va
 .th-list{list-style:none;margin:clamp(48px,7vw,88px) 0 0;padding:0;display:grid;gap:clamp(20px,2.6vw,28px)}
 .th-list a{display:block;width:fit-content;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .th-name{display:block;font:var(--card);letter-spacing:var(--card-tracking);margin:0;transition:color .2s}
-.th-list a:hover .th-name,.th-list a:focus-visible .th-name{color:var(--th-c)}
+/* Each essay's title in its own page's colour (data/thoughts.json). */
+.th-name{color:var(--e-c,inherit)}
+body[data-framer-theme="dark"] .th-name,body[framestack-theme="dark"] .th-name{color:var(--e-cd,inherit)}
+.th-list a:hover .th-name,.th-list a:focus-visible .th-name{color:var(--e-c,var(--th-c))}
+body[data-framer-theme="dark"] .th-list a:is(:hover,:focus-visible) .th-name,body[framestack-theme="dark"] .th-list a:is(:hover,:focus-visible) .th-name{color:var(--e-cd,var(--th-c))}
 .th-where{display:block;font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--th-soft);margin:4px 0 0;text-wrap:pretty}
 .th-sec{font:var(--label);letter-spacing:var(--label-tracking);color:var(--th-soft);margin:clamp(56px,8vw,96px) 0 0}
 .th-sec+.th-list{margin-top:16px}
@@ -64,12 +68,19 @@ function style() {
 // Internal links stay relative on kunaldutt.co so Framer keeps the page in place.
 const href = h => /^https?:/.test(h) || location.hostname.endsWith("kunaldutt.co") ? h : "https://kunaldutt.co" + h;
 
+// An essay's colours as CSS variables, matched by its address (only hex values get through).
+let ESSAYS = [];
+const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "");
+const colours = h => { const e = ESSAYS.find(q => q.href === h);
+  return e ? [["--e-c", e.color], ["--e-cd", e.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : ""; };
+
 const list = items => `<ul class="th-list">${items.map(e => { const meta = [e.year, e.where].filter(Boolean).map(esc).join(" · ");
-  return `<li><a href="${esc(href(e.href))}"><span class="th-name">${esc(e.title)}</span>${meta ? `<span class="th-where">${meta}</span>` : ""}</a></li>`; }).join("")}</ul>`;
+  return `<li><a href="${esc(href(e.href))}"><span class="th-name" style="${colours(e.href)}">${esc(e.title)}</span>${meta ? `<span class="th-where">${meta}</span>` : ""}</a></li>`; }).join("")}</ul>`;
 
 // The hub. `src` is JSON: { title, lede, essays: [{year,title,href,where}], open: [...], note }
 export async function mountHub(root, src) {
-  await loadType(); style();
+  const [, t] = await Promise.all([loadType(), getJSON("data/thoughts.json").catch(() => null)]); style();
+  ESSAYS = (t && t.essays) || [];
   const d = JSON.parse(src);
   root.innerHTML = `<section class="th">
   <h1 class="th-title">${esc(d.title || "Thoughts")}</h1>

@@ -15,6 +15,7 @@ These live in one place each. Change them there, never per element.
 | Project colours | `color` and `colorDark` per project | `data/work.json` |
 | Pill colour | Kunal Ultra Blue `color(display-p3 .541 .747 1)`, oklch(78.9% 0.121 249). On a project page, `--kd-pill-fill` and `--kd-pill-icon` on `<body>`, from the colour engine. | `assets/palette.js`, `assets/case.js`, `framer/NavPill.tsx` |
 | Pressed / here | Kunal Blue, the pill token `#91C2EE` | `framer/NavPill.tsx` `PILL_FILL` |
+| Essay colours | `color`, `colorDark` per essay, `small` for small text | `data/thoughts.json` |
 | School colours | `color`, `color_dark`, `soft` per school | `data/about.json` |
 
 ## Rules
@@ -26,7 +27,7 @@ These live in one place each. Change them there, never per element.
    **4b. Squircles for rectangles, circles for round things.** Cards and images use `corner-shape:superellipse(1.4)` with the radius × 1.25 (24px becomes 30px), which matches Figma's 60% smoothing, the iOS shape. In code that is `border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)`, so older browsers keep the plain 24px. In Framer it is Squircle 40% with the same larger radius. The nav pill, tags and round buttons stay truly round. A round button in a card's corner is concentric with the 24px curve you see, not the 30px setting: the 38px chevron button on the work cards sits 5px in (19 + 5 = 24).
 5. **Type comes only from the roles.** Write `font:var(--role);letter-spacing:var(--role-tracking)`, never a raw size. A heading is always bigger than the items under it. For example, a year heading uses `lead` over `body` courses, not `fine`.
 6. **Space does the grouping.** No horizontal rules, divider lines or section labels where spacing already groups the content. The menu is the model.
-7. **Colour comes from the data.** A link to a project uses that project's colour from `work.json`. Fall back to the text colour, never to a hard-coded colour.
+7. **Colour comes from the data.** A link to a project uses that project's colour from `work.json`. Fall back to the text colour, never to a hard-coded colour. Essays do the same from `data/thoughts.json`: a title wears its own page’s colour wherever it’s listed.
 8. **The optical engine is for display text** (`assets/optical.js`): titles, card titles, the nav name. Never body text. Wait for Jost before showing text it spaces, or the letters jump.
 9. **Nothing moves on load or on hover.** Load fonts before revealing text, keep lists that swap in one place, and keep hover at `--hover`.
 10. **Pills sparingly.** Use a pill only for a link to a piece of work. It ends in the chevron circle, and the text never has an underline.

@@ -1,0 +1,11 @@
+{
+ "note": "Each essay's colours, so its title is the same colour wherever it's listed (the Thoughts list, the courses on About). color and colorDark match color and color_dark in the essay's front matter in Framer: change both together. small is for small text on a light background, where color is too pale to read.",
+ "essays": [
+  { "href": "/thoughts/intentional-fatherhood", "color": "#466F9D", "colorDark": "#91C2EE" },
+  { "href": "/thoughts/school-design-india", "color": "#466F9D", "colorDark": "#91C2EE" },
+  { "href": "/thoughts/designing-for-children", "color": "#466F9D", "colorDark": "#91C2EE" },
+  { "href": "/thoughts/future", "color": "#466F9D", "colorDark": "#91C2EE" },
+  { "href": "/thoughts/minimalism", "color": "#466F9D", "colorDark": "#91C2EE" },
+  { "href": "/thoughts/american-progress", "color": "#B97C9C", "colorDark": "#B97C9C", "small": "#975B7C" }
+ ]
+}

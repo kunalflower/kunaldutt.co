@@ -82,10 +82,12 @@ body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work
 const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";
 // The chevron circle: chevron knocked out with even-odd fill, so it shows whatever is behind the pill.
 const CHEV = `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM7.9 5.7a1.1 1.1 0 0 0 0 1.56L10.64 10 7.9 12.74a1.1 1.1 0 1 0 1.56 1.56l3.52-3.52a1.1 1.1 0 0 0 0-1.56L9.46 5.7a1.1 1.1 0 0 0-1.56 0Z"/></svg>`;
-// Project colours from work.json, matched by page link or title.
-let PROJECTS = [];
+// Project colours from work.json, matched by page link or title. Essays bring theirs from thoughts.json.
+let PROJECTS = [], ESSAYS = [];
 const pathOf = h => String(h || "").replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "").toLowerCase();
 const pc = w => {
+  const e = ESSAYS.find(q => pathOf(q.href) === pathOf(w.href));
+  if (e) return [["--pc", e.small || e.color], ["--pc-d", e.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
   const t = String(w.title || "").toLowerCase();
   const p = PROJECTS.find(q => (q.link && pathOf(q.link) === pathOf(w.href)) || String(q.title).toLowerCase() === t || String(q.title).toLowerCase().endsWith(" " + t));
   return p ? [["--pc", p.color], ["--pc-d", p.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : "";
@@ -148,8 +150,9 @@ export function renderAbout(root, d) {
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.
 export async function mountAbout(root) {
-  const [, d, w] = await Promise.all([loadType(), getJSON("data/about.json"), getJSON("data/work.json").catch(() => null)]);
+  const [, d, w, t] = await Promise.all([loadType(), getJSON("data/about.json"), getJSON("data/work.json").catch(() => null), getJSON("data/thoughts.json").catch(() => null)]);
   PROJECTS = (w && w.projects) || [];
+  ESSAYS = (t && t.essays) || [];
   // Draw hidden, show once Jost is in. Otherwise the text appears in a stand-in font and jumps sideways when Jost swaps in.
   root.style.visibility = "hidden";
   renderAbout(root, d);

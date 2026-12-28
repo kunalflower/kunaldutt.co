@@ -108,6 +108,26 @@
    "l": "top speed of the wand wheel"
   }
  ],
+ "videos": {
+  "title": "It works",
+  "clips": [
+   {
+    "src": "bubbles-drift.mp4",
+    "poster": "bubbles-drift.jpg",
+    "caption": "Bubbles drifting out of the box."
+   },
+   {
+    "src": "wand-closeup.mp4",
+    "poster": "wand-closeup.jpg",
+    "caption": "A bubble forming on the wand."
+   },
+   {
+    "src": "jumping-jacks.mp4",
+    "poster": "jumping-jacks.jpg",
+    "caption": "Jumping jacks at the midterm, and the machine answers."
+   }
+  ]
+ },
  "week": {
   "title": "Built in a week",
   "intro": "Everything had to fit in a box you can hold in one hand, so every part was cut, printed or mixed to size.",

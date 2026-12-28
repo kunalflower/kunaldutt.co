@@ -45,6 +45,9 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-fact b{display:block;font:var(--h1);letter-spacing:var(--h1-tracking);color:var(--bb-blue);white-space:nowrap}
 .bb-fact span{display:block;font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
 .bb-lede{font:var(--body);color:var(--bb-soft);margin:-4px 0 20px;max-width:56ch}
+.bb-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.bb-vids video,.bb-vids img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:24px;background:var(--bb-card)}
+@media (max-width:700px){.bb-vids{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.bb-vids li{scroll-snap-align:start}}
 .bb-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .bb-week li:first-child{grid-column:span 2;grid-row:span 2}
 .bb-week img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:24px;background:var(--bb-card)}
@@ -72,6 +75,12 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 `;
 
 
+// A silent looping clip. Reduced motion: no autoplay, the poster shows and the person can press play.
+function clip(v) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "metadata"}" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}"><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+}
+
 export function renderBubbles(root, d) {
   if (!document.getElementById("bb-css")) {
     const st = document.createElement("style");
@@ -94,6 +103,10 @@ export function renderBubbles(root, d) {
     </section>
 
     ${d.facts ? `<div class="bb-facts">${d.facts.map(f => `<div class="bb-fact"><b>${esc(f.n)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>` : ""}
+
+    ${d.videos ? `<h2 class="bb-h">${esc(d.videos.title)}</h2>
+    ${d.videos.intro ? `<p class="bb-lede">${esc(d.videos.intro)}</p>` : ""}
+    <ul class="bb-vids">${d.videos.clips.map(v => `<li><figure style="margin:0">${clip(v)}<figcaption>${esc(v.caption)}</figcaption></figure></li>`).join("")}</ul>` : ""}
 
     ${d.week ? `<h2 class="bb-h">${esc(d.week.title)}</h2>
     ${d.week.intro ? `<p class="bb-lede">${esc(d.week.intro)}</p>` : ""}

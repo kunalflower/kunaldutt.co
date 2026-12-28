@@ -87,6 +87,8 @@ The drive motor rides on the turning top with its shaft pointing down. Its 12-to
 
 ![The shell going up on the studio table, next to the big bearing](shell-1.jpg) ![The curved panels standing on their own](shell-2.jpg) ![The CAD model on screen, lit up](cad.jpg)
 
+![The laser cutter at work](laser-cutting.mp4) ![Putting the shell together](shell-assembly.mp4) ![The shell on its base, turning](shell-turning.mp4)
+
 ## The electronics
 
 I came into this semester without a physical computing background. By the end, the machine ran on hand-soldered protoboards with roughly 140 solder joints. Jesse and Ayo were both instrumental. Ayo taught me to solder for the first time, and the two of them showed me what makes a good connection. You can see my soldering get better from the first board to the last. Everything talks to Arduino Cloud, so one dashboard runs the base, the wand wheel, the blower, the lights and the mist.

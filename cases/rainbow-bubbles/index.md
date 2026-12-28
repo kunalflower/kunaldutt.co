@@ -110,6 +110,12 @@ Most of what I learned came from the parts that didn't work the first time.
 
 Somewhere around the third all-nighter, my friend Ferril asked me, are you its creator, or is it your creator? Look how much it's taught you. He was right. I'm not really making the bubble machine. *The bubble machine is making me.*
 
+## Making it, with the sound on
+
+![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, and the finished shell spinning](film.mp4#film)
+
+Filmed by me, Ferril Samal, Youhyun Oh and other classmates.
+
 ## What's next
 
 The machine works, but it isn't finished.

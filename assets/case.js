@@ -124,10 +124,10 @@ function video(src, alt, poster) {
 }
 
 // A short film with its own sound: "x.mp4#film". Nothing plays until the person presses play.
-// The poster is "x.jpg" and captions come from "x.vtt", on by default so it reads without sound too.
+// The poster is "x.jpg" and captions come from "x.vtt", off until the person turns them on in the player.
 function film(src, alt) {
   const poster = src.replace(/\.mp4$/i, ".jpg"), vtt = src.replace(/\.mp4$/i, ".vtt");
-  return `<video class="cs-film" controls playsinline preload="metadata" poster="${esc(poster)}" aria-label="${esc(alt)}"><source src="${esc(src)}" type="video/mp4"><track kind="captions" src="${esc(vtt)}" srclang="en" label="English" default></video>`;
+  return `<video class="cs-film" controls playsinline preload="metadata" poster="${esc(poster)}" aria-label="${esc(alt)}"><source src="${esc(src)}" type="video/mp4"><track kind="captions" src="${esc(vtt)}" srclang="en" label="English"></video>`;
 }
 
 export function renderCase(root, src, base) {

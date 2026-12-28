@@ -112,7 +112,7 @@ Somewhere around the third all-nighter, my friend Ferril asked me, are you its c
 
 ## Making it, with the sound on
 
-![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, and the finished shell spinning](film.mp4#film)
+![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, the new design with three boards, teaching Elise to solder, and the rainbow maker working for the first time at 3 a.m.](film.mp4#film)
 
 Filmed by me, Ferril Samal, Youhyun Oh and other classmates.
 

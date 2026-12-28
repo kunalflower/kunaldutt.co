@@ -124,6 +124,6 @@ This page started as a process blog, after a classmate suggested one, inspired b
 
 ## Thanks
 
-To my instructor [Fei Liu](https://trytobegood.com), and to [Ayo Okunseinde](https://ayo.io), who mentored me all semester. To my advisor [Kyle Li](https://kyleli.com) and to [Jesse Harding](https://cosmicharding.com), my critics at the final review. Jesse also helped me so much with the technology. For the rainbow maker, to my xFab instructor [Tsing Liu](https://www.tsingliu.info) and to Enzo Schlatter. To Diya Colaco, Aditi Neti and Ferril Samal, and to my classmates in Major Studio 1.
+To my instructor [Fei Liu](https://trytobegood.com), and to [Ayo Okunseinde](https://ayo.io), who mentored me all semester. To my advisor [Kyle Li](https://kyleli.com) and to [Jesse Harding](https://cosmicharding.com), my critics at the final review. Jesse also helped me so much with the technology. For the rainbow maker, to my xFab instructor [Tsing Liu](https://www.tsingliu.info) and to Enzo Schlatter. To Diya Colaco, Aditi Neti and [Ferril Samal](https://ferrilsamal.com), and to my classmates in Major Studio 1.
 
-*The bubble machine that made me came from my friend Ferril Samal. He said it first.
+*The bubble machine that made me came from my friend [Ferril Samal](https://ferrilsamal.com). He said it first.

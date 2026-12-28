@@ -76,23 +76,32 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 `;
 
 
-// A silent looping clip. It plays only while on screen, a tap pauses or plays it (WCAG 2.2.2),
-// and with reduced motion or blocked autoplay it shows its poster with controls.
+// A silent looping clip. It plays only while on screen; a tap opens it full screen with controls
+// (pause lives there, WCAG 2.2.2). With reduced motion or blocked autoplay it shows its poster with controls.
 function clip(v) {
-  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to pause or play."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to watch full screen."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
 }
 function wireClips(root) {
   const vids = [...root.querySelectorAll(".bb-vids video")];
   if (!vids.length) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { vids.forEach(v => (v.controls = true)); return; }
-  const paused = new WeakSet();
-  vids.forEach(v => v.addEventListener("click", () => {
-    if (v.paused) { paused.delete(v); v.play().catch(() => (v.controls = true)); } else { paused.add(v); v.pause(); }
-  }));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const play = v => v.play().catch(() => (v.controls = true));
+  vids.forEach(v => {
+    if (still) { v.controls = true; return; }
+    v.addEventListener("click", () => {
+      v.preload = "auto"; play(v);
+      if (v.requestFullscreen) { v.controls = true; v.requestFullscreen().catch(() => (v.controls = false)); }
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
+    });
+    v.addEventListener("webkitendfullscreen", () => play(v)); // iPhone pauses on exit
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) vids.forEach(v => { v.controls = false; if (v.dataset.seen) play(v); });
+  });
+  if (still) return;
   const io = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting && !paused.has(v)) { v.preload = "auto"; v.play().catch(() => (v.controls = true)); }
-    else if (!e.isIntersecting) v.pause();
+    const v = e.target; v.dataset.seen = e.isIntersecting ? "1" : "";
+    if (e.isIntersecting) { v.preload = "auto"; play(v); } else v.pause();
   }), { rootMargin: "200px 0px" });
   vids.forEach(v => io.observe(v));
 }

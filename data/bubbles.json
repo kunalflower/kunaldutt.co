@@ -112,19 +112,34 @@
   "title": "It works",
   "clips": [
    {
+    "src": "jumping-jacks.mp4",
+    "poster": "jumping-jacks.jpg",
+    "caption": "Jumping jacks at the midterm, and the machine answers. Filmed by Youhyun Oh."
+   },
+   {
+    "src": "breathing.mp4",
+    "poster": "breathing.jpg",
+    "caption": "Breathing into my phone, one of the six ways to play."
+   },
+   {
+    "src": "midterm-test.mp4",
+    "poster": "midterm-test.jpg",
+    "caption": "Testing it at the midterm."
+   },
+   {
+    "src": "wand-closeup.mp4",
+    "poster": "wand-closeup.jpg",
+    "caption": "A bubble forming on the first wand."
+   },
+   {
     "src": "bubbles-drift.mp4",
     "poster": "bubbles-drift.jpg",
     "caption": "Bubbles drifting out of the box."
    },
    {
-    "src": "wand-closeup.mp4",
-    "poster": "wand-closeup.jpg",
-    "caption": "A bubble forming on the wand."
-   },
-   {
-    "src": "jumping-jacks.mp4",
-    "poster": "jumping-jacks.jpg",
-    "caption": "Jumping jacks at the midterm, and the machine answers."
+    "src": "big-bubble.mp4",
+    "poster": "big-bubble.jpg",
+    "caption": "A big one."
    }
   ]
  },

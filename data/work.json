@@ -6,7 +6,7 @@
     { "title": "Rainbow Bubbles", "about": "Major Studio 1 Final Project", "year": 2026, "school": "Parsons School of Design", "link": "/rainbowbubbles", "size": "large", "color": "#2D69FF", "cardText": "#FFFFFF" },
     { "title": "Presidio", "about": "Acrylic painting of the Presidio on Canvas", "year": 2024, "school": "Pitzer College", "link": "/presidi", "aliases": ["/presidio"], "size": "small", "color": "#00A4FF" },
     { "title": "Please Look Inside", "about": "Design & Equity Final Project", "year": 2025, "school": "Pitzer College", "link": "/pleaselookinside", "size": "large", "color": "#77168E", "pageTitle": "#B4A9C0", "pageText": "#605074", "pageTextDark": "#C4BACF" },
-    { "title": "The Bay Yearbook", "about": "a reconnection to the mindful roots of Bay", "year": 2022, "school": "The Bay School of SF", "link": null, "size": "small", "color": "#93B6D2" },
+    { "title": "The Bay Yearbook", "about": "a reconnection to the mindful roots of Bay", "year": 2022, "school": "The Bay School of SF", "link": "/bayschool", "size": "small", "color": "#93B6D2" },
     { "title": "Translucent Horizons", "about": "Painting of Sonoma County on layers of acrylic glass", "year": 2025, "school": "Pitzer College", "link": "/translucenthorizons", "size": "large", "color": "#019AD7" },
     { "title": "Snoopy", "about": "Watercolor", "year": 2025, "school": "Pitzer College", "link": "/snoopy", "size": "small", "color": "#6EACD0" },
     { "title": "Strive2Thrive", "about": "Redesigning wellness at Pitzer College", "year": 2026, "school": "Pitzer College", "link": "/strive2thrive", "size": "large", "color": "#94BDF2" },

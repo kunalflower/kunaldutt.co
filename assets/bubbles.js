@@ -46,6 +46,7 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-fact span{display:block;font:var(--fine);color:var(--bb-soft);margin:6px 0 0}
 .bb-lede{font:var(--body);color:var(--bb-soft);margin:-4px 0 20px;max-width:56ch}
 .bb-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.bb-vids video{cursor:pointer}
 .bb-vids video,.bb-vids img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:24px;background:var(--bb-card)}
 @media (max-width:700px){.bb-vids{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.bb-vids li{scroll-snap-align:start}}
 .bb-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
@@ -75,10 +76,25 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 `;
 
 
-// A silent looping clip. Reduced motion: no autoplay, the poster shows and the person can press play.
+// A silent looping clip. It plays only while on screen, a tap pauses or plays it (WCAG 2.2.2),
+// and with reduced motion or blocked autoplay it shows its poster with controls.
 function clip(v) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "metadata"}" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}"><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to pause or play."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+}
+function wireClips(root) {
+  const vids = [...root.querySelectorAll(".bb-vids video")];
+  if (!vids.length) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { vids.forEach(v => (v.controls = true)); return; }
+  const paused = new WeakSet();
+  vids.forEach(v => v.addEventListener("click", () => {
+    if (v.paused) { paused.delete(v); v.play().catch(() => (v.controls = true)); } else { paused.add(v); v.pause(); }
+  }));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && !paused.has(v)) { v.preload = "auto"; v.play().catch(() => (v.controls = true)); }
+    else if (!e.isIntersecting) v.pause();
+  }), { rootMargin: "200px 0px" });
+  vids.forEach(v => io.observe(v));
 }
 
 export function renderBubbles(root, d) {
@@ -147,6 +163,7 @@ export function renderBubbles(root, d) {
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
   opticalHeadings(root); // every display heading, not just the title
+  wireClips(root);
 }
 
 export async function mountBubbles(root) {

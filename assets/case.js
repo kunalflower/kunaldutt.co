@@ -18,6 +18,8 @@ const CSS = `
 .cs img,.cs video{width:100%;display:block;border-radius:24px;background:var(--cs-card)}
 .cs-vid{max-width:640px;margin-left:auto!important;margin-right:auto!important}
 .cs-vid video{aspect-ratio:1;object-fit:cover}
+.cs video.cs-film{aspect-ratio:1;max-width:720px;margin:0 auto;background:#000}
+.cs video.cs-film::cue{font-family:"Jost KD",sans-serif;font-size:.9em;background:rgba(0,0,0,.55)}
 .cs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px clamp(16px,3vw,40px);margin:clamp(28px,4vw,40px) 0 0;padding:0}
 .cs-facts dt{font:var(--label);letter-spacing:var(--label-tracking);color:var(--cs-soft)}
 .cs-facts dd{font:var(--body);margin:2px 0 0}
@@ -91,7 +93,7 @@ function parse(src) {
 
 function story(body, base, whole = false) {
   const url = u => esc(new URL(u, base).href);
-  const vid = (u, a) => video(new URL(u, base).href, a);
+  const vid = (u, a) => /#film$/i.test(u) ? film(new URL(u.replace(/#film$/i, ""), base).href, a) : video(new URL(u, base).href, a);
   const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*([^*]+)\*/g, "<em>$1</em>");
   const imgRe = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
   return body.trim().split(/\n{2,}/).map(b => {
@@ -108,7 +110,7 @@ function story(body, base, whole = false) {
     if (/^- /.test(b) && b.split("\n").every(l => /^- /.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
     const imgs = [...b.matchAll(imgRe)];
     if (imgs.length && !b.replace(imgRe, "").trim())
-      return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure>${/\.mp4$/i.test(u) ? vid(u, a) : `<img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}>`}</figure>`).join("")}</div>`;
+      return `<div class="cs-figs n${imgs.length}${whole ? " whole" : ""}">${imgs.map(([, a, u]) => `<figure>${/\.mp4(#film)?$/i.test(u) ? vid(u, a) : `<img src="${url(u.replace(/#fit$/, ""))}" alt="${esc(a)}" loading="lazy"${u.endsWith("#fit") ? ' class="fit"' : ""}>`}</figure>`).join("")}</div>`;
     return `<p>${inline(b.replace(/\n/g, " "))}</p>`;
   }).join("\n");
 }
@@ -121,6 +123,12 @@ function video(src, alt, poster) {
   return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video>`;
 }
 
+// A short film with its own sound: "x.mp4#film". Nothing plays until the person presses play.
+// The poster is "x.jpg" and captions come from "x.vtt", on by default so it reads without sound too.
+function film(src, alt) {
+  const poster = src.replace(/\.mp4$/i, ".jpg"), vtt = src.replace(/\.mp4$/i, ".vtt");
+  return `<video class="cs-film" controls playsinline preload="metadata" poster="${esc(poster)}" aria-label="${esc(alt)}"><source src="${esc(src)}" type="video/mp4"><track kind="captions" src="${esc(vtt)}" srclang="en" label="English" default></video>`;
+}
 
 export function renderCase(root, src, base) {
   const { data: d, body } = parse(src);

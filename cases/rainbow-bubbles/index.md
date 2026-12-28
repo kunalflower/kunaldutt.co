@@ -57,7 +57,7 @@ As a kid I didn't love Lego. It looked kind of ugly and aggressive, the boy toys
 
 Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. Baby Bubbles was my answer to that, and at the midterm I put it on the table and asked the studio where it should go next.
 
-![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg)
+![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg) ![Laser cutting the Baby Bubbles box, a time lapse](laser-panels.mp4)
 
 ## What I heard, and what changed
 
@@ -85,7 +85,9 @@ Here it is from top to bottom.
 
 The drive motor rides on the turning top with its shaft pointing down. Its 12-tooth pinion walks around a fixed 64-tooth ring gear and pulls the whole top around with it. That's 5.33 turns of the motor for one turn of the vase, so it's slow, smooth, and strong. Before printing I checked a full turn in CAD. The tightest gap between the gears is 0.14 mm, and nothing that turns ever touches anything that stays still. Aditi pointed me to Ruthex heat-set M3 inserts, so the printed parts take real brass threads and can come apart and go back together without stripping.
 
-![The shell going up on the studio table, next to the big bearing](shell-1.jpg) ![The curved panels standing on their own](shell-2.jpg) ![The CAD model on screen, lit up](cad.jpg)
+![The shell going up on the studio table, next to the big bearing](shell-1.jpg) ![The curved panels standing on their own](shell-2.jpg) ![The CAD model on screen, lit up](cad.jpg) ![The shell on its base, turning](shell-turning.mp4)
+
+![Putting the shell together, a time lapse](assembly-timelapse.mp4)
 
 ## The electronics
 
@@ -107,6 +109,12 @@ Most of what I learned came from the parts that didn't work the first time.
 - *Taking the motor out of the base.* In the end the base holds only power, the slip ring, the Nano and the three radars, and both steppers live up top. Fewer moving parts below means less to go wrong.
 
 Somewhere around the third all-nighter, my friend Ferril asked me, are you its creator, or is it your creator? Look how much it's taught you. He was right. I'm not really making the bubble machine. *The bubble machine is making me.*
+
+## Making it, with the sound on
+
+![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, and the finished shell spinning](film.mp4#film)
+
+Filmed by me, Ferril Samal, Youhyun Oh and other classmates.
 
 ## What's next
 

@@ -76,10 +76,10 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 `;
 
 
-// A silent looping clip. It plays only while on screen; a tap opens it full screen with controls
+// A looping clip, silent inline. It plays only while on screen; a tap opens it full screen with sound and controls
 // (pause lives there, WCAG 2.2.2). With reduced motion or blocked autoplay it shows its poster with controls.
 function clip(v) {
-  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to watch full screen."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to watch full screen with sound."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
 }
 function wireClips(root) {
   const vids = [...root.querySelectorAll(".bb-vids video")];
@@ -89,14 +89,14 @@ function wireClips(root) {
   vids.forEach(v => {
     if (still) { v.controls = true; return; }
     v.addEventListener("click", () => {
-      v.preload = "auto"; play(v);
-      if (v.requestFullscreen) { v.controls = true; v.requestFullscreen().catch(() => (v.controls = false)); }
+      v.preload = "auto"; v.muted = false; play(v);
+      if (v.requestFullscreen) { v.controls = true; v.requestFullscreen().catch(() => { v.controls = false; v.muted = true; }); }
       else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
     });
-    v.addEventListener("webkitendfullscreen", () => play(v)); // iPhone pauses on exit
+    v.addEventListener("webkitendfullscreen", () => { v.muted = true; play(v); }); // iPhone pauses on exit
   });
   document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement) vids.forEach(v => { v.controls = false; if (v.dataset.seen) play(v); });
+    if (!document.fullscreenElement) vids.forEach(v => { v.controls = false; v.muted = true; if (v.dataset.seen) play(v); });
   });
   if (still) return;
   const io = new IntersectionObserver(es => es.forEach(e => {

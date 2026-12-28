@@ -132,15 +132,6 @@ This page started as a process blog, after a classmate suggested one, inspired b
 
 ## Thanks
 
-- To my instructor [Fei Liu](https://trytobegood.com).
-- To [Ayo Okunseinde](https://ayo.io), who mentored me all semester and taught me how to solder.
-- To Diya Colaco, who asked why not add a rainbow maker.
-- To my xFab instructor [Tsing Liu](https://www.tsingliu.info), who helped with the rainbow maker's lights and sent me a link for the diffuser.
-- To Enzo Schlatter, who helped with the lights too, and figured out with me how to orient the pixel shifter's board.
-- To [Aditi Neti](https://functionditi.com), who pointed me to heat-set inserts and M3 screws.
-- To [Jesse Harding](https://cosmicharding.com), who helped me bring a board back from the dead after a rough night.
-- To my advisor [Kyle Li](https://kyleli.com) and to Jesse, my critics at the final review.
-- To [Ferril Samal](https://ferrilsamal.com) and Youhyun Oh, who filmed so much of this.
-- And to my classmates in Major Studio 1.
+To my instructor [Fei Liu](https://trytobegood.com), and to [Ayo Okunseinde](https://ayo.io), who mentored me all semester and taught me how to solder. To my advisor [Kyle Li](https://kyleli.com) and to [Jesse Harding](https://cosmicharding.com), my critics at the final review. Jesse also helped me bring a board back from the dead after a rough night. To Diya Colaco, who asked why not add a rainbow maker. For the rainbow maker, to my xFab instructor [Tsing Liu](https://www.tsingliu.info) and to Enzo Schlatter, who helped me with its lights. To [Aditi Neti](https://functionditi.com), who pointed me to heat-set inserts. To [Ferril Samal](https://ferrilsamal.com) and Youhyun Oh, who filmed so much of this, and to my classmates in Major Studio 1.
 
 *The bubble machine that made me came from my friend [Ferril Samal](https://ferrilsamal.com). He said it first.

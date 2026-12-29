@@ -49,7 +49,10 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-lede{font:var(--body);color:var(--bb-soft);margin:-4px 0 20px;max-width:56ch}
 .bb-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .bb-vids video{cursor:pointer}
-.bb-vids video,.bb-vids img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);background:var(--bb-card)}
+.bb-vids video,.bb-vids img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:var(--bb-card)}
+.bb-vids img{border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
+/* The frame rounds the corners, not the video: Safari's controls ignore corner-shape, so on the video itself they show a sliver. */
+.bb-clip{overflow:hidden;isolation:isolate;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
 @media (max-width:700px){.bb-vids{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.bb-vids li{scroll-snap-align:start}}
 .bb-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .bb-week li:first-child{grid-column:span 2;grid-row:span 2}
@@ -81,7 +84,7 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 // A looping clip, silent inline. It plays only while on screen; a tap opens it full screen with sound and controls
 // (pause lives there, WCAG 2.2.2). With reduced motion or blocked autoplay it shows its poster with controls.
 function clip(v) {
-  return `<video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to watch full screen with sound."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video>`;
+  return `<div class="bb-clip"><video muted loop playsinline preload="none" poster="${ROOT}bubbles/${esc(v.poster)}" aria-label="${esc(v.caption)}. Tap to watch full screen with sound."><source src="${ROOT}bubbles/${esc(v.src)}" type="video/mp4"></video></div>`;
 }
 function wireClips(root) {
   const vids = [...root.querySelectorAll(".bb-vids video")];

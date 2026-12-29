@@ -17,10 +17,14 @@ const CSS = `
 .cs-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0;max-width:18ch;text-wrap:balance}
 .cs-lede{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--cs-soft);margin:24px 0 0;max-width:46ch;text-wrap:pretty}
 .cs-cover{margin:clamp(32px,5vw,56px) 0 0}
-.cs img,.cs video{width:100%;display:block;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);background:var(--cs-card)}
+.cs img,.cs video{width:100%;display:block;background:var(--cs-card)}
+.cs img{border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
+/* The frame rounds the corners, not the video: Safari's controls ignore corner-shape, so on the video itself they show a sliver. */
+.cs-clip{overflow:hidden;isolation:isolate;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
 .cs-vid{max-width:640px;margin-left:auto!important;margin-right:auto!important}
 .cs-vid video{aspect-ratio:1;object-fit:cover}
-.cs video.cs-film{aspect-ratio:1;max-width:720px;margin:0 auto;background:#000}
+.cs video.cs-film{aspect-ratio:1;background:#000}
+.cs-clip.film{max-width:720px;margin:0 auto}
 .cs video.cs-film::cue{font-family:"Jost KD",sans-serif;font-size:.9em;background:rgba(0,0,0,.55)}
 .cs-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px clamp(16px,3vw,40px);margin:clamp(28px,4vw,40px) 0 0;padding:0}
 .cs-facts dt{font:var(--label);letter-spacing:var(--label-tracking);color:var(--cs-soft)}
@@ -126,14 +130,14 @@ function story(body, base, whole = false) {
 function video(src, alt, poster) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const h264 = src.replace(/\.mp4$/i, "-h264.mp4");
-  return `<video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video>`;
+  return `<div class="cs-clip"><video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video></div>`;
 }
 
 // A short film with its own sound: "x.mp4#film". Nothing plays until the person presses play.
 // The poster is "x.jpg" and captions come from "x.vtt", off until the person turns them on in the player.
 function film(src, alt) {
   const poster = src.replace(/\.mp4$/i, ".jpg"), vtt = src.replace(/\.mp4$/i, ".vtt");
-  return `<video class="cs-film" controls playsinline preload="metadata" poster="${esc(poster)}" aria-label="${esc(alt)}"><source src="${esc(src)}" type="video/mp4"><track kind="captions" src="${esc(vtt)}" srclang="en" label="English"></video>`;
+  return `<div class="cs-clip film"><video class="cs-film" controls playsinline preload="metadata" poster="${esc(poster)}" aria-label="${esc(alt)}"><source src="${esc(src)}" type="video/mp4"><track kind="captions" src="${esc(vtt)}" srclang="en" label="English"></video></div>`;
 }
 
 export function renderCase(root, src, base) {

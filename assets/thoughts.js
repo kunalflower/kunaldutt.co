@@ -4,7 +4,7 @@
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
-import { renderCase } from "./case.js?v=20261229a";
+import { renderCase } from "./case.js?v=20261229b";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}

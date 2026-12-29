@@ -2,7 +2,7 @@
 
 One place that decides each page's colours, so the nav pill, titles, links, the back-to-top button and the work tiles all agree. The optical spacing engine does this job for letter spacing, and this engine does it for colour.
 
-Status: first part live (December 27). `assets/palette.js` gives a project page's pill the project's hue at Kunal Ultra Blue's lightness and loudness, in light and dark mode; `case.js` calls it, the Framer pill reads `--kd-pill-fill` and `--kd-pill-icon`. The rest below is still a plan. The pill no longer reads `--kd-page` or `data-kd-surface` (the page-coloured pill was dropped).
+Status: first part live (December 27). Dark-mode text checks added December 29, see "Dark mode" below. `assets/palette.js` gives a project page's pill the project's hue at Kunal Ultra Blue's lightness and loudness, in light and dark mode; `case.js` calls it, the Framer pill reads `--kd-pill-fill` and `--kd-pill-icon`. The rest below is still a plan. The pill no longer reads `--kd-page` or `data-kd-surface` (the page-coloured pill was dropped).
 
 Why Ultra Blue's loudness and not the screen's limit: see the Ultra colours study in the docs repo (`studies/ultra-colours`). Each hue's most vivid point sits at a different lightness, and only blue's sits dark enough that "all the way up" stays a pastel.
 
@@ -63,6 +63,26 @@ The engine runs **when the site is built, not in the browser**, so pages don't w
 5. `data/work.json` and the case pages read their colours from `colors.json`, so a project's colour is written in one place.
 
 The build prints a short report with each page, its colours, where they came from and any contrast warnings, so a bad pick shows up before it ships.
+
+## Dark mode (December 29)
+
+Ferril pointed out that dark mode was hard to read. The cause was mostly hand-set colours that only had a light value:
+
+- Case pages and essays coloured their links with the light project colour (`color`) in dark mode too. Rainbow Bubbles' `#2A62B8` was 3.3:1 on the dark page, and the essays' `#466F9D` 3.8:1. The headings already used `color_dark`.
+- About's course pills fell back to the light project colour when `work.json` had no `colorDark`. Please Look Inside's `#77168E` was 2.2:1.
+- In Framer, the Presidio, /presidio and Painting System pages had their text set by hand to `rgb(17, 75, 117)`, which sat on the presidio token's dark value `rgb(45, 76, 112)` at 1.04:1.
+
+What the engine does now (`assets/palette.js`):
+
+- `readableText(color, { on, target })` checks a colour as text on the background it will sit on. If it passes, it comes back exactly as written. If not, the engine keeps its hue, lifts its lightness on a dark page (or lowers it on a light one) in OKLCH, and lowers chroma only as far as sRGB needs, until it reaches the target. Targets are WCAG AA, 4.5 for words and links, 3 for titles and headings.
+- `darkRoles({ color, colorDark, ink, inkDark })` gives a page's dark heading, link and body colours, starting from Kunal's dark colours when he wrote them.
+- `case.js` sets `--cs-cd` (headings), `--cs-ld` (links) and `--cs-id` (body) from `darkRoles`. Links in dark mode use `--cs-ld`. The `%%ideas` words get a checked dark colour too.
+- `about.js` passes every pill and school colour through `readableText` for dark mode.
+- `thoughts.js` gives the essay Contents toggle and the "All thoughts" link the checked dark link colour.
+- `node scripts/contrast.mjs` prints every project, case, essay and school colour as text on the light and dark page, with what the engine uses in dark mode. It changes no file.
+- In Framer, the Presidio text uses a new colour style, "presidio ink", `rgb(17, 75, 117)` in light and `rgb(166, 206, 227)` in dark, the presidio blue itself (5.3:1). The "presidio link" style uses it too.
+
+Light mode is unchanged. The report lists light-mode colours under 4.5:1 too (pale pills like Strive2Thrive's on white, Translucent Horizons links), for Kunal to decide on.
 
 ## Steps, smallest first
 

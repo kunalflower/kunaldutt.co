@@ -4,7 +4,7 @@
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
-import { renderCase } from "./case.js?v=20261227b";
+import { renderCase } from "./case.js?v=20261229a";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}
@@ -31,10 +31,12 @@ body[data-framer-theme="dark"] .th-list a:is(:hover,:focus-visible) .th-name,bod
 .th-note{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--th-soft);margin:clamp(48px,6vw,72px) 0 0;max-width:44ch;text-wrap:pretty}
 .th-back{margin:clamp(48px,6vw,72px) 0 0}
 .th-back a{font:var(--body);letter-spacing:var(--body-tracking);color:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);text-decoration:none;display:inline-flex;align-items:center;gap:.35em}
+body[data-framer-theme="dark"] .th-back a,body[framestack-theme="dark"] .th-back a{color:var(--cs-ld,var(--cs-cd,#91C2EE))}
 .th-back a:hover span{text-decoration:underline;text-underline-offset:.2em}
 .th-ref{font:var(--small);letter-spacing:var(--small-tracking);overflow-wrap:anywhere}
 .th-toc{margin:0 0 clamp(32px,4vw,48px);font:var(--body)}
 .th-toc summary{cursor:pointer;color:var(--cs-c,#466F9D);font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+body[data-framer-theme="dark"] .th-toc summary,body[framestack-theme="dark"] .th-toc summary{color:var(--cs-ld,var(--cs-cd,#91C2EE))}
 .th-toc summary::-webkit-details-marker{display:none}
 .th-toc summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .th-toc[open] summary::after{transform:translateY(2px) rotate(-135deg)}

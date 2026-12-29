@@ -16,6 +16,7 @@ These live in one place each. Change them there, never per element.
 | Pill colour | Kunal Ultra Blue `color(display-p3 .541 .747 1)`, oklch(78.9% 0.121 249). On a project page, `--kd-pill-fill` and `--kd-pill-icon` on `<body>`, from the colour engine. | `assets/palette.js`, `assets/case.js`, `framer/NavPill.tsx` |
 | Pressed / here | Kunal Blue, the pill token `#91C2EE` | `framer/NavPill.tsx` `PILL_FILL` |
 | Essay colours | `color`, `colorDark` per essay, `small` for small text | `data/thoughts.json` |
+| Dark-mode text | `readableText()` and `darkRoles()` check every project colour on the dark page (4.5:1 words, 3:1 titles) | `assets/palette.js`, report `scripts/contrast.mjs` |
 | School colours | `color`, `color_dark`, `soft` per school | `data/about.json` |
 
 ## Rules
@@ -39,3 +40,4 @@ These live in one place each. Change them there, never per element.
 16. **Other people's art.** Caption it with the title, year and artist, credit the copyright holder, and link to where the original lives. About 1600px on the long edge, sharp on a phone or a Mac and no bigger. Put it with the writing that discusses it. Strip location and camera data from every photo.
 17. **Thanks go at the end.** A "Thanks" heading after the sources, the person's name linked to their own page, and their role said plainly ("my advisor").
 18. **Draft before live.** Show a change before it ships. Before a Framer publish, check that the pending changes list only the pages you meant to change.
+19. **Dark mode reads.** Every colour that colours words has a dark-mode value, and it passes on the dark page: 4.5:1 for words and links, 3:1 for titles. Write a dark colour (`colorDark`, `color_dark`, a Framer colour style's dark value) when you choose one. Where there isn't one, the colour engine keeps the hue and makes it lighter until it reads (`readableText` in `assets/palette.js`). In Framer, never set text colour by hand on a page with its own background; use a colour style with a dark value. Check with `node scripts/contrast.mjs` and a dark-mode look before it ships.

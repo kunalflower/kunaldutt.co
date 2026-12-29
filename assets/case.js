@@ -2,7 +2,7 @@
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
 import { ROOT, esc, getText, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { chevron } from "./icons.js?v=20261226c";
-import { applyPill } from "./palette.js?v=20261227b";
+import { applyPill, darkRoles, readableText, AA } from "./palette.js?v=20261229a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -73,9 +73,13 @@ body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme=
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* Dark mode links: the project colour the engine checked on the dark page (--cs-ld), DESIGN.md rule 19. */
+body[framestack-theme="dark"] .cs-story a,body[data-framer-theme="dark"] .cs-story a{color:var(--cs-ld,var(--cs-cd,inherit))}
 .cs-ideas{background:var(--cs-card);border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);margin:28px 0 1.4em;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
 .cs-ideas span{line-height:1.1;letter-spacing:-0.01em;white-space:nowrap}
 .cs-ideas .big{flex-basis:100%;letter-spacing:-0.03em}.cs-ideas .big b{font-weight:400;color:#6FA3D8}.cs-ideas .big i{font-style:normal;color:#D9505A}
+.cs-ideas span[style*="--c:"]{color:var(--c)}
+body[framestack-theme="dark"] .cs-ideas span[style*="--c:"],body[data-framer-theme="dark"] .cs-ideas span[style*="--c:"]{color:var(--cd,var(--c))}
 .cs-ideas .off{opacity:.28;text-decoration:line-through;text-decoration-thickness:1px}
 .cs-ideas .on{font-weight:500}
 .cs img.fit{object-fit:contain!important}
@@ -104,7 +108,7 @@ function story(body, base, whole = false) {
       return `<div class="cs-ideas" role="list">${b.split("\n").slice(1).map(l => {
         const [t, c, z, on] = l.split("|").map(x => x.trim());
         if (!c) return `<span role="listitem" class="big" style="font-size:calc(${z} * ${fs})"><b>So many</b> <i>ideas…</i></span>`;
-        return `<span role="listitem" class="${on === "on" ? "on" : "off"}" style="color:${esc(c)};font-size:calc(${z} * ${fs})">${esc(t)}</span>`;
+        return `<span role="listitem" class="${on === "on" ? "on" : "off"}" style="--c:${esc(c)};--cd:${esc(readableText(c, { target: AA.large }))};font-size:calc(${z} * ${fs})">${esc(t)}</span>`;
       }).join("")}</div>`;
     }
     const h = b.match(/^(#{2,3})\s+(.*)$/);
@@ -140,7 +144,10 @@ export function renderCase(root, src, base) {
     document.head.appendChild(st);
   }
   const slides = Array.isArray(d.slides) ? d.slides : [];
-  const vars = [d.color && `--cs-c:${esc(d.color)};--cs-cd:${esc(d.color_dark || d.color)}`, d.ink && `--cs-i:${esc(d.ink)};--cs-id:${esc(d.ink_dark || d.ink)}`].filter(Boolean).join(";");
+  // Dark mode: the engine checks the page's dark colours on the dark page and lifts any that would not read
+  // (assets/palette.js darkRoles). Colours that already read are used exactly as written.
+  const dk = darkRoles({ color: d.color, colorDark: d.color_dark, ink: d.ink, inkDark: d.ink_dark });
+  const vars = [d.color && `--cs-c:${esc(d.color)};--cs-cd:${esc(dk.heading)};--cs-ld:${esc(dk.link)}`, d.ink && `--cs-i:${esc(d.ink)};--cs-id:${esc(dk.text)}`].filter(Boolean).join(";");
   const ink = (d.color ? " data-ink" : "") + (d.ink ? " data-body" : "") + (vars ? ` style="${vars}"` : "");
   root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
   ${Array.isArray(d.bloom) && d.bloom.length ? `<div class="cs-head"><div>` : ""}

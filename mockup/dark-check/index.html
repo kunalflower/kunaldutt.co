@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark mode check · Kunal Dutt</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+/* Framer's dark tokens, so the GitHub renderers look the way they do inside Framer in dark mode. */
+:root{--token-9fdb3344-18e9-42cb-9795-df4d7b19463f:#0a0a0b;--token-c0c6063f-99de-4982-a866-e8d552315ca4:#ffffff}
+html,body{background:#0a0a0b;color:#fff}
+.tag{position:fixed;top:12px;left:12px;z-index:20;font:500 14px/1 Jost,sans-serif;padding:8px 12px;border-radius:999px;background:#91C2EE;color:#0a0a0b}
+</style>
+</head>
+<body data-framer-theme="dark">
+<p class="tag" id="tag"></p>
+<main id="page"></main>
+<script type="module">
+// ?page=rainbow-bubbles (any case folder), about, or an essay is not covered here.
+// ?from=live loads the renderer that is live on kunaldutt.co today, so the same page can be compared before and after.
+const q = new URLSearchParams(location.search);
+const page = q.get("page") || "rainbow-bubbles";
+const live = q.get("from") === "live";
+const base = live ? "https://kunalflower.github.io/kunaldutt.co/assets/" : "../../assets/";
+document.getElementById("tag").textContent = (live ? "Before (live)" : "After (this branch)") + " · dark mode";
+const el = document.getElementById("page");
+if (page === "about") (await import(base + "about.js")).mountAbout(el);
+else (await import(base + "case.js")).mountCase(el, page);
+if (q.get("at") === "thanks") setTimeout(() => { const h = [...document.querySelectorAll("h2")].find(x => /thanks/i.test(x.textContent)); h && h.scrollIntoView(); }, 2500);
+</script>
+</body>
+</html>

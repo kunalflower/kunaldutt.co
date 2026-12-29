@@ -122,3 +122,47 @@ ${w('body[framestack-theme="dark"],body[data-framer-theme="dark"]')}{${v(p.dark)
   if (!root) clearInterval(watch);
   return { ...p, remove };
 }
+
+// ---- Dark mode: readable text (DESIGN.md rule 19, docs/color-engine.md "Dark mode") ----
+// Kunal's colours stay the source of truth. Before a colour is used for text, the engine checks it against the
+// background it will sit on. If it already reads, it is used exactly as written. If not, the engine keeps its hue,
+// lifts its lightness (on a dark page) or lowers it (on a light page) in OKLCH, and lowers chroma only as far as
+// the colour needs to stay a real sRGB colour, until it reaches the target contrast.
+// Targets are WCAG AA: 4.5 for body text and links, 3 for big titles and headings (24px and up).
+export const PAGE = { light: "#ffffff", dark: "#0a0a0b" }; // the Background token, light and dark
+export const AA = { text: 4.5, large: 3 };
+
+const enc = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
+const inSrgb = lch => oklchToLinSrgb(lch).every(c => c >= -1e-4 && c <= 1 + 1e-4);
+const fitSrgb = ([L, C, H]) => { if (inSrgb([L, C, H])) return [L, C, H]; let lo = 0, hi = C;
+  for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; inSrgb([L, mid, H]) ? (lo = mid) : (hi = mid); } return [L, lo, H]; };
+const toHex = lch => "#" + oklchToLinSrgb(lch).map(c => Math.round(enc(c) * 255).toString(16).padStart(2, "0")).join("");
+const hexOk = c => /^#[0-9a-f]{6}$/i.test(String(c || ""));
+
+// Contrast of two "#rrggbb" colours (WCAG 2).
+export const contrastOf = (a, b) => contrast(luminance(toOklch(a)), luminance(toOklch(b)));
+
+// The colour to use for text of `color` on `on`. Returns `color` itself (as written) when it already passes.
+export function readableText(color, { on = PAGE.dark, target = AA.text } = {}) {
+  if (!hexOk(color)) return color;
+  const bgY = luminance(toOklch(on));
+  if (contrast(luminance(toOklch(color)), bgY) >= target) return color;
+  const lighter = bgY < 0.18; // a dark background wants a lighter colour
+  const [L0, C0, H] = toOklch(color);
+  for (let L = L0; L >= 0 && L <= 1; L += lighter ? 0.005 : -0.005) {
+    const c = fitSrgb([L, C0, H]);
+    if (contrast(luminance(c), bgY) >= target) return toHex(c);
+  }
+  return lighter ? "#ffffff" : "#000000";
+}
+
+// A project's dark-mode colours: what Kunal wrote for dark mode when he wrote it, else his light colour,
+// each checked on the dark page. `heading` is for titles and h2s, `link` and `text` for body-sized words.
+export function darkRoles({ color, colorDark, ink, inkDark, on = PAGE.dark } = {}) {
+  const base = colorDark || color;
+  return {
+    heading: base ? readableText(base, { on, target: AA.large }) : null,
+    link: base ? readableText(base, { on, target: AA.text }) : null,
+    text: inkDark || ink ? readableText(inkDark || ink, { on, target: AA.text }) : null,
+  };
+}

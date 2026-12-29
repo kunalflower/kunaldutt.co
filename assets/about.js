@@ -1,6 +1,7 @@
 // About page renderer. Used by about/index.html, and importable from Framer by URL.
 // Everything is scoped under .ab; type comes from the --h1 / --body ... variables that loadType() sets.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { readableText, PAGE } from "./palette.js?v=20261229a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -80,6 +81,9 @@ body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work
 
 // A school's colours as CSS variables (only hex values from about.json get through).
 const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";
+// Dark mode: a project or essay colour is checked on the dark card before it colours words (DESIGN.md rule 19).
+// One that already reads stays as written. One that doesn't (Please Look Inside's purple) keeps its hue and gets lighter.
+const dark = c => hex(c) ? readableText(c, { on: PAGE.dark }) : "";
 // The chevron circle: chevron knocked out with even-odd fill, so it shows whatever is behind the pill.
 const CHEV = `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM7.9 5.7a1.1 1.1 0 0 0 0 1.56L10.64 10 7.9 12.74a1.1 1.1 0 1 0 1.56 1.56l3.52-3.52a1.1 1.1 0 0 0 0-1.56L9.46 5.7a1.1 1.1 0 0 0-1.56 0Z"/></svg>`;
 // Project colours from work.json, matched by page link or title. Essays bring theirs from thoughts.json.
@@ -87,12 +91,12 @@ let PROJECTS = [], ESSAYS = [];
 const pathOf = h => String(h || "").replace(/^https?:\/\/[^/]+/, "").replace(/\/+$/, "").toLowerCase();
 const pc = w => {
   const e = ESSAYS.find(q => pathOf(q.href) === pathOf(w.href));
-  if (e) return [["--pc", e.small || e.color], ["--pc-d", e.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
+  if (e) return [["--pc", e.small || e.color], ["--pc-d", dark(e.colorDark || e.color)]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
   const t = String(w.title || "").toLowerCase();
   const p = PROJECTS.find(q => (q.link && pathOf(q.link) === pathOf(w.href)) || String(q.title).toLowerCase() === t || String(q.title).toLowerCase().endsWith(" " + t));
-  return p ? [["--pc", p.color], ["--pc-d", p.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : "";
+  return p ? [["--pc", p.color], ["--pc-d", dark(p.colorDark || p.color)]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : "";
 };
-const vars = s => [["--sc", s.color], ["--sc-d", s.color_dark], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
+const vars = s => [["--sc", s.color], ["--sc-d", dark(s.color_dark)], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function renderAbout(root, d) {

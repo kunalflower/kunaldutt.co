@@ -16,9 +16,9 @@ const CSS = `
   color:var(--bb-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .bb *{box-sizing:border-box}
-body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-blue:#91C2EE}
+body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-soft:color-mix(in srgb,var(--bb-ink) 87%,transparent);--bb-blue:#91C2EE}
 .bb[data-ink]{--bb-ink:var(--bb-c);--bb-blue:var(--bb-c)}
-body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[data-ink]{--bb-ink:var(--bb-cd);--bb-blue:var(--bb-cd);--bb-soft:color-mix(in srgb,var(--bb-ink) 70%,transparent)}
+body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[data-ink]{--bb-ink:var(--bb-cd);--bb-blue:var(--bb-cd)}
 .bb-kicker{font:var(--label);letter-spacing:var(--label-tracking);color:var(--bb-soft);margin:0 0 12px}
 .bb-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .bb-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0}

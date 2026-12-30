@@ -70,7 +70,7 @@ body[framestack-theme="dark"] .cs-bloom i,body[data-framer-theme="dark"] .cs-blo
 @media (max-width:640px){.cs-bloom{width:76px}.cs-head{gap:16px}
   .cs-facts{grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:24px}.cs-facts dd{font-size:0.9375rem;line-height:1.35}
   .cs-lede{margin-top:14px}.cs-story{margin-top:40px}}
-body[framestack-theme="dark"] .cs,body[data-framer-theme="dark"] .cs{--cs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#F2F1ED)}
+body[framestack-theme="dark"] .cs,body[data-framer-theme="dark"] .cs{--cs-soft:color-mix(in srgb,var(--cs-ink) 87%,transparent);--cs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#F2F1ED)}
 .cs[data-body]{--cs-ink:var(--cs-i)}
 body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[data-body]{--cs-ink:var(--cs-id)}
 .cs[data-ink] .cs-story h2{color:var(--cs-c)}

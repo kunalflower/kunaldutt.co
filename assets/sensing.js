@@ -18,7 +18,7 @@ const CSS = `
   --rs-faint:color-mix(in srgb,var(--rs-ink) 7%,transparent);--rs-red:#D9505A;--rs-ok:#2E9D6B;
   color:var(--rs-ink);font-family:"Jost KD",Jost,Futura,sans-serif;max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
-body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-c:${C.colorDark};--rs-pink:${C.inkDark}}
+body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-soft:color-mix(in srgb,var(--rs-ink) 87%,transparent);--rs-c:${C.colorDark};--rs-pink:${C.inkDark}}
 .rs *{box-sizing:border-box}
 .rs-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .rs-img{width:100%;height:auto;display:block;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);aspect-ratio:1;object-fit:cover}

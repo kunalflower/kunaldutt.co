@@ -6,7 +6,7 @@ import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
-import { renderCase } from "./case.js?v=20261230b";
+import { renderCase } from "./case.js?v=20261230c";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}
@@ -15,7 +15,7 @@ const CSS = `
   --th-c:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);
   color:var(--th-ink);font-family:"Jost KD",Jost,Futura,sans-serif;max-width:880px;margin:0 auto;
   padding:clamp(56px,10vw,128px) max(20px,5vw) clamp(120px,14vw,180px)}
-body[data-framer-theme="dark"] .th,body[framestack-theme="dark"] .th{--th-c:#91C2EE;--th-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#F2F1ED)}
+body[data-framer-theme="dark"] .th,body[framestack-theme="dark"] .th{--th-soft:color-mix(in srgb,var(--th-ink) 87%,transparent);--th-c:#91C2EE;--th-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#F2F1ED)}
 .th-title{font:var(--title);letter-spacing:var(--title-tracking);color:var(--th-c);margin:0}
 .th-lede{font:var(--statement);letter-spacing:var(--statement-tracking);color:var(--th-soft);margin:24px 0 0;max-width:30ch;text-wrap:pretty}
 /* Like the menu: just the titles, stacked, no rules or columns. The year joins the small line underneath. */

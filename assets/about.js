@@ -17,7 +17,7 @@ const CSS = `
   color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .ab *{box-sizing:border-box}
-body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-dot-ink:#91C2EE;--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#fff)}
+body[framestack-theme="dark"] .ab,body[data-framer-theme="dark"] .ab{--ab-soft:color-mix(in srgb,var(--ab-ink) 87%,transparent);--ab-dot-ink:#91C2EE;--ab-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#fff)}
 /* Each school in its own colour (from about.json): the name, its dot on the route, its course tags. */
 .ab-school,.ab-stop{--ab-dot:var(--sc-soft,#91C2EE);--ab-dot-ink:color-mix(in srgb,var(--sc,#3870A1) 78%,var(--ab-ink))}
 .ab-name,.ab-stop .ab-place{color:var(--sc,inherit)}

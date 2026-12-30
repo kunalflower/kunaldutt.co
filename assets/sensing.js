@@ -3,6 +3,7 @@
 // and it tells you if anything hits the wall, the slip-ring zone or another part.
 // Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
 import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { reveal } from "./reveal.js?v=20261230a";
 import { chevron } from "./icons.js?v=20261226c";
 
 const C = { color: "#2A62B8", colorDark: "#9CC3F5", ink: "#8A2E62", inkDark: "#F0B6D3" };
@@ -167,7 +168,7 @@ function planner(box) {
 }
 
 
-export async function mountCase(root) {
+export const mountCase = root => reveal(root, async () => {
   await loadType();
   if (!document.getElementById("rs-css")) {
     const st = document.createElement("style"); st.id = "rs-css";
@@ -216,6 +217,7 @@ export async function mountCase(root) {
     <a class="rs-next" href="https://kunaldutt.co/rainbowbubbles"><p>The machine it sits under</p><h3>Rainbow Bubbles ${chevron("right")}</h3><p>The bubble machine itself: the curved acrylic shell, the wand wheel and the rainbow maker.</p></a>
     <p class="rs-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
-  opticalHeadings(root); // every display heading, not just the title
+  const ready = opticalHeadings(root); // every display heading, not just the title
   planner(root.querySelector(".rs-play"));
-}
+  return { ready };
+});

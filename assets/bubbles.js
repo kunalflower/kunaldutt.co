@@ -1,6 +1,7 @@
 // Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { reveal } from "./reveal.js?v=20261230a";
 import { chevron } from "./icons.js?v=20261226c";
 import { applyPill } from "./palette.js?v=20261227b";
 
@@ -176,16 +177,18 @@ export function renderBubbles(root, d) {
 
     <p class="bb-foot">More of my work: <a href="https://kunaldutt.co/work">kunaldutt.co/work</a></p>
   </article>`;
-  opticalHeadings(root); // every display heading, not just the title
+  const ready = opticalHeadings(root); // every display heading, not just the title
   wireClips(root);
+  return ready;
 }
 
-export async function mountBubbles(root) {
+export const mountBubbles = root => reveal(root, async () => {
   const [, d] = await Promise.all([loadType(), getJSON("data/bubbles.json")]);
-  renderBubbles(root, d);
+  const ready = renderBubbles(root, d);
   // The pill wears Baby Bubbles' own colours exactly (sampled from the acrylic edges), light and dark.
   applyPill(root, { color: d.color, colorDark: d.colorDark, mode: "project" });
-}
+  return { ready };
+});
 
 // Lets the KunalCase Framer component mount this page too (Renderer = bubbles.js).
 export const mountCase = root => mountBubbles(root);

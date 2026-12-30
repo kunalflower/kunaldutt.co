@@ -3,8 +3,9 @@
 // renderer as a property, so they aren't in this public repo for anything to crawl.
 // Essays use the case-study typography (assets/case.js); the hub has its own list.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { reveal } from "./reveal.js?v=20261230a";
 import { chevron } from "./icons.js?v=20261226c";
-import { renderCase } from "./case.js?v=20261229b";
+import { renderCase } from "./case.js?v=20261230a";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}
@@ -80,7 +81,7 @@ const list = items => `<ul class="th-list">${items.map(e => { const meta = [e.ye
   return `<li><a href="${esc(href(e.href))}"><span class="th-name" style="${colours(e.href)}">${esc(e.title)}</span>${meta ? `<span class="th-where">${meta}</span>` : ""}</a></li>`; }).join("")}</ul>`;
 
 // The hub. `src` is JSON: { title, lede, essays: [{year,title,href,where}], open: [...], note }
-export async function mountHub(root, src) {
+export const mountHub = (root, src) => reveal(root, async () => {
   const [, t] = await Promise.all([loadType(), getJSON("data/thoughts.json").catch(() => null)]); style();
   ESSAYS = (t && t.essays) || [];
   const d = JSON.parse(src);
@@ -91,13 +92,13 @@ export async function mountHub(root, src) {
   ${d.open && d.open.length ? `<p class="th-sec">${esc(d.openLabel || "About this site")}</p>${list(d.open)}` : ""}
   ${d.note ? `<p class="th-note">${esc(d.note)}</p>` : ""}
 </section>`;
-  opticalHeadings(root, "h1,.th-name"); // the title and every essay title
-}
+  return { ready: opticalHeadings(root, "h1,.th-name") }; // the title and every essay title
+});
 
 // One essay: Markdown with frontmatter, same format as a case study.
-export async function mountEssay(root, src) {
+export const mountEssay = (root, src) => reveal(root, async () => {
   await loadType(); style();
-  renderCase(root, src, ROOT);
+  const ready = renderCase(root, src, ROOT);
   // The way back sits in the text column, flush with the essay's left edge.
   const back = document.createElement("p"); back.className = "th-back";
   back.innerHTML = `<a href="${esc(href("/thoughts"))}">${chevron("left")}<span>All thoughts</span></a>`;
@@ -107,7 +108,8 @@ export async function mountEssay(root, src) {
   for (let n = refs && refs.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) n.classList.add("th-ref");
   contents(root);
   upArrow(root);
-}
+  return { ready };
+});
 
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

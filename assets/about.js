@@ -1,6 +1,7 @@
 // About page renderer. Used by about/index.html, and importable from Framer by URL.
 // Everything is scoped under .ab; type comes from the --h1 / --body ... variables that loadType() sets.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
+import { reveal } from "./reveal.js?v=20261230a";
 import { readableText, PAGE } from "./palette.js?v=20261229a";
 
 const CSS = `
@@ -153,15 +154,11 @@ export function renderAbout(root, d) {
 }
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.
-export async function mountAbout(root) {
+export const mountAbout = root => reveal(root, async () => {
   const [, d, w, t] = await Promise.all([loadType(), getJSON("data/about.json"), getJSON("data/work.json").catch(() => null), getJSON("data/thoughts.json").catch(() => null)]);
   PROJECTS = (w && w.projects) || [];
   ESSAYS = (t && t.essays) || [];
-  // Draw hidden, show once Jost is in. Otherwise the text appears in a stand-in font and jumps sideways when Jost swaps in.
-  root.style.visibility = "hidden";
   renderAbout(root, d);
-  const fonts = document.fonts;
-  if (fonts && fonts.load) await Promise.race([Promise.all([fonts.load('500 1em "Jost KD"'), fonts.load('400 1em "Jost KD"')]).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
-  await opticalHeadings(root, "h1,h2,.ab-cred,.ab-years"); // headline, school names, degrees, years
-  root.style.visibility = "";
-}
+  // Fades in once Jost is in. Otherwise the text appears in a stand-in font and jumps sideways when Jost swaps in.
+  return { ready: opticalHeadings(root, "h1,h2,.ab-cred,.ab-years") }; // headline, school names, degrees, years
+});

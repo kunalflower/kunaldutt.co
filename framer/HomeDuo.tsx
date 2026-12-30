@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { addPropertyControls, ControlType, useIsStaticRenderer } from "framer"
 
 // Two cards at the top of Home that work together.
-//   IntroCard   "I'm a ... at Parsons". The middle line rolls between ROLES.
+//   IntroCard   "I'm a ... at Parsons". The middle line rolls between ROLES, the last one between PLACES.
 //   SkillsCard  a list of SKILLS that rolls upward and follows the role.
 // Both live in this one file so they share one clock (the `duo` object below).
 //
-// To change the words, edit ROLES and SKILLS. That is all most edits need.
+// To change the words, edit ROLES, PLACES and SKILLS. That is all most edits need.
 
 const SRC = "https://kunalflower.github.io/kunaldutt.co/assets/optical.js"
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
@@ -24,8 +24,9 @@ const FEEL: Record<Kind, { track: number; slant: number; roll: string }> = {
 
 // words, kind, weight (100 to 900), size (1 biggest, 3 smallest), and `glow` for a soft light behind the words
 const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3; glow?: boolean }[] = [
-    { t: "Physical computing", kind: "make", w: 700, size: 1 },
+    { t: "Design & technology", kind: "think", w: 600, size: 1 },
     { t: "Co-design", kind: "care", w: 400, size: 2 },
+    { t: "Physical computing", kind: "make", w: 700, size: 1 },
     { t: "Prototyping", kind: "make", w: 800, size: 2 },
     { t: "3D printing", kind: "make", w: 700, size: 1 },
     { t: "Design research", kind: "think", w: 500, size: 3 },
@@ -44,15 +45,22 @@ const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3; glow?: boolea
 // Each role and the skills that fit it (spelled the same as above). Give a role six or more.
 // `em` is how wide the words are, so a long role shrinks to fit its line.
 const ROLES = [
-    { t: "Designer & Maker", em: 7.7, fits: ["Physical computing", "Developmental psychology", "Laser cutting", "3D printing", "Arduino", "Prototyping", "Co-design", "Interaction design", "Child-centered design"] },
-    { t: "Creative technologist", em: 9.1, fits: ["Physical computing", "Arduino", "Interaction design", "Lighting design", "Parametric design", "Prototyping", "3D printing"] },
-    { t: "Design researcher", em: 7.7, fits: ["Developmental psychology", "Design research", "Co-design", "Child-centered design", "Bio-based materials", "Playful learning"] },
+    { t: "Designer & Maker", em: 7.7, fits: ["Design & technology", "Physical computing", "Developmental psychology", "Laser cutting", "3D printing", "Arduino", "Prototyping", "Co-design", "Interaction design", "Child-centered design"] },
+    { t: "Creative technologist", em: 9.1, fits: ["Design & technology", "Physical computing", "Arduino", "Interaction design", "Lighting design", "Parametric design", "Prototyping", "3D printing"] },
+    { t: "Design researcher", em: 7.7, fits: ["Design & technology", "Developmental psychology", "Design research", "Co-design", "Child-centered design", "Bio-based materials", "Playful learning"] },
     { t: "Designer for kids", em: 7.4, fits: ["Child-centered design", "Playful learning", "Developmental psychology", "Co-design", "Interaction design", "Physical computing"] },
 ]
 const STEPS = 4 // skills that roll by before the role changes
 
+// The last line. `em` works the same way and includes the icon. Icons are drawn on a 24 by 24 grid.
+const PLACES = [
+    { t: "at Parsons", em: 6.2, icon: <path d="M17.6 1.9a2.2 2.2 0 0 1 3.1 0l1.4 1.4a2.2 2.2 0 0 1 0 3.1l-1.9 1.9-4.5-4.5zM14.4 5.1l4.5 4.5L7.4 21.1 1.6 22.4l1.3-5.8z" /> },
+    { t: "in New York City", em: 8.9, icon: <path d="M11.3.6h1.4v3.6l2.3 2V23H9V6.2l2.3-2zM1.8 11h5.4v12H1.8zM16.8 13.5l5.4-3V23h-5.4z" /> },
+    { t: "in California", em: 7.1, icon: <><path d="M5.6 14a6.4 6.4 0 0 1 12.8 0z" /><path d="M12 1.6v3M3.2 5.2l2.1 2.1M20.8 5.2l-2.1 2.1M1.6 17.9c1.7-1.5 3.5-1.5 5.2 0s3.5 1.5 5.2 0 3.5-1.5 5.2 0 3.5 1.5 5.2 0M5 22c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0 2.3 1 3.5 0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></> },
+]
+
 // ---- The shared clock ----
-const duo = { step: 0, role: 0, from: 0, lap: 0, seconds: 1.8, paused: false, hover: false, still: false }
+const duo = { step: 0, role: 0, place: 0, from: 0, lap: 0, seconds: 1.8, paused: false, hover: false, still: false }
 let shot = 0
 let timer: any
 const ears = new Set<() => void>()
@@ -64,6 +72,7 @@ function nextRole() {
     duo.from = duo.step
     tell()
 }
+const nextPlace = () => { duo.place = (duo.place + 1) % PLACES.length }
 function run() {
     clearInterval(timer)
     if (!ears.size || duo.paused || duo.hover || duo.still) return
@@ -71,6 +80,8 @@ function run() {
         if (document.hidden) return
         duo.step++
         if (duo.step - duo.from >= STEPS) nextRole()
+        // The place changes halfway between roles, so only one line moves at a time and every mix comes up.
+        else if (duo.step - duo.from === STEPS / 2) { nextPlace(); tell() }
         else tell()
     }, duo.seconds * 1000)
 }
@@ -136,6 +147,37 @@ const hidden: CSSProperties = { position: "absolute", width: 1, height: 1, overf
 // A see-through button over the whole card, reaching past its 16px of padding.
 const cover: CSSProperties = { position: "absolute", inset: -16, zIndex: 2, border: 0, padding: 0, background: "none", cursor: "pointer", color: "inherit", outlineOffset: -8, borderRadius: 30, WebkitTapHighlightColor: "transparent" }
 
+// 45px on a Mac, smaller with the card on a phone
+const size = (em: number) => `min(45px, 10.93cqw, ${(100 / em).toFixed(2)}cqw)`
+
+// One line that rolls between a few phrases.
+function Roll({ list, now, still }: { list: { t: string; em: number; icon?: any }[]; now: number; still: boolean }) {
+    return (
+        <span style={{ display: "block", position: "relative", height: "1.2em", overflow: "hidden" }}>
+            {list.map((r, i) => {
+                const on = i === now
+                const past = i === (now + list.length - 1) % list.length
+                return (
+                    <span
+                        key={r.t}
+                        data-now={on || undefined}
+                        style={{
+                            position: "absolute", left: 0, top: 0, height: "100%", display: "flex", alignItems: "center", whiteSpace: "nowrap", opacity: on ? 1 : 0,
+                            transform: `translateY(${on || still ? 0 : past ? -105 : 105}%)`,
+                            transition: !still && (on || past) ? "transform 800ms cubic-bezier(.3,.7,.2,1), opacity 500ms ease" : "none",
+                        }}
+                    >
+                        <span style={{ fontSize: size(r.em) }}>
+                            <Line text={r.t} weight={500} track={-0.011} />
+                            {r.icon && <svg viewBox="0 0 24 24" fill="currentColor" style={{ display: "inline-block", width: "0.8em", height: "0.8em", marginLeft: "0.28em", verticalAlign: "-0.06em" }}>{r.icon}</svg>}
+                        </span>
+                    </span>
+                )
+            })}
+        </span>
+    )
+}
+
 /**
  * @framerSupportedLayoutWidth any
  * @framerSupportedLayoutHeight any
@@ -145,37 +187,17 @@ export function IntroCard(props: { color: string; style?: CSSProperties }) {
     useJostKD()
     useDuo()
     const still = useStill()
-    const now = duo.role
-    // 45px on a Mac, smaller with the card on a phone
-    const size = (em: number) => `min(45px, 10.93cqw, ${(100 / em).toFixed(2)}cqw)`
     return (
         <div style={{ ...style, position: "relative", width: "100%", containerType: "inline-size", color, fontFamily: FONT, fontFeatureSettings: '"ss01"', fontWeight: 500, lineHeight: 1.2 } as CSSProperties}>
             <h1 style={{ margin: 0, font: "inherit", fontSize: size(1), letterSpacing: "-0.011em" }}>
-                <span style={hidden}>I'm a {ROLES[0].t} at Parsons</span>
+                <span style={hidden}>I'm a {ROLES[0].t} {PLACES.map((p) => p.t).join(", ")}</span>
                 <span aria-hidden="true">
                     <span style={{ display: "block" }}><Line text="I'm a" weight={500} track={-0.011} /></span>
-                    <span style={{ display: "block", position: "relative", height: "1.2em", overflow: "hidden" }}>
-                        {ROLES.map((r, i) => {
-                            const on = i === now
-                            const past = i === (now + ROLES.length - 1) % ROLES.length
-                            return (
-                                <span
-                                    key={r.t}
-                                    style={{
-                                        position: "absolute", left: 0, top: 0, height: "100%", display: "flex", alignItems: "center", whiteSpace: "nowrap", opacity: on ? 1 : 0,
-                                        transform: `translateY(${on || still ? 0 : past ? -105 : 105}%)`,
-                                        transition: !still && (on || past) ? "transform 800ms cubic-bezier(.3,.7,.2,1), opacity 500ms ease" : "none",
-                                    }}
-                                >
-                                    <span style={{ fontSize: size(r.em) }}><Line text={r.t} weight={500} track={-0.011} /></span>
-                                </span>
-                            )
-                        })}
-                    </span>
-                    <span style={{ display: "block" }}><Line text="at Parsons" weight={500} track={-0.011} /></span>
+                    <Roll list={ROLES} now={duo.role} still={still} />
+                    <Roll list={PLACES} now={duo.place} still={still} />
                 </span>
             </h1>
-            <button type="button" aria-label="Show the next role" style={cover} onClick={() => { nextRole(); run() }} />
+            <button type="button" aria-label="Show the next role and place" style={cover} onClick={() => { nextPlace(); nextRole(); run() }} />
         </div>
     )
 }

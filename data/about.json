@@ -13,7 +13,15 @@
       "focus": "Merit scholarship recipient.",
       "courses": [
         {
-          "label": "First year · 2026–27",
+          "label": "Spring · 2027",
+          "items": [
+            "Perception and Game UX",
+            "Making Wireless Toys",
+            "Creative Coding: Python"
+          ]
+        },
+        {
+          "label": "Fall · 2026",
           "items": [
             {
               "name": "Major Studio",

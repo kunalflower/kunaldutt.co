@@ -129,7 +129,7 @@ ${w('body[framestack-theme="dark"],body[data-framer-theme="dark"]')}{${v(p.dark)
 // lifts its lightness (on a dark page) or lowers it (on a light page) in OKLCH, and lowers chroma only as far as
 // the colour needs to stay a real sRGB colour, until it reaches the target contrast.
 // Targets are WCAG AA: 4.5 for body text and links, 3 for big titles and headings (24px and up).
-export const PAGE = { light: "#ffffff", dark: "#0a0a0b" }; // the Background token, light and dark
+export const PAGE = { light: "#ffffff", surface: "#f5f5f5", dark: "#0a0a0b" }; // the Background token, light and dark; surface is the light grey the coded pages sit on
 export const AA = { text: 4.5, large: 3 };
 
 const enc = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };

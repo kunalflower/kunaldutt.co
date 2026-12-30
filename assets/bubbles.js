@@ -4,7 +4,7 @@ import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
-import { applyPill, readableText, AA } from "./palette.js?v=20261229a";
+import { applyPill, readableText, AA } from "./palette.js?v=20261230a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -12,7 +12,7 @@ const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .bb,.bb *{font-feature-settings:"ss01" !important}
 .bb{--bb-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--bb-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
-  --bb-soft:color-mix(in srgb,var(--bb-ink) 60%,transparent);--bb-line:color-mix(in srgb,var(--bb-ink) 12%,transparent);--bb-blue:#3870A1;
+  --bb-soft:var(--bb-ink);--bb-line:color-mix(in srgb,var(--bb-ink) 12%,transparent);--bb-blue:#3870A1;
   color:var(--bb-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
 .bb *{box-sizing:border-box}

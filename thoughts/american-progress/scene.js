@@ -10,12 +10,12 @@ const CSS = `
 .ap-open{margin:clamp(32px,5vw,56px) 0 0}
 .cs .ap-open .ap-frame{display:block;background:${FRAME};padding:clamp(14px,3.4vw,44px)}
 .cs .ap-open img{display:block;width:100%;height:auto;border-radius:0;background:${FRAME}}
-.ap-note{margin:12px 0 0;font:var(--fine);letter-spacing:var(--fine-tracking);color:color-mix(in srgb,${INK} 75%,transparent);text-wrap:pretty}
+.ap-note{margin:12px 0 0;font:var(--fine);letter-spacing:var(--fine-tracking);color:${INK};text-wrap:pretty}
 .ap-note a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,${INK} 35%,transparent);text-underline-offset:.18em}
 html.ap-white,body.ap-white,[data-ap-bg]{background:#fff !important}
-html body .cs.ap-page{--cs-ink:${INK};--cs-i:${INK};--cs-id:${INK};--cs-c:${TITLE};--cs-cd:${TITLE};--cs-card:#fdf6f9;color:${INK}}
+html body .cs.ap-page{--cs-ink:${INK};--cs-soft:${INK};--cs-i:${INK};--cs-id:${INK};--cs-c:${TITLE};--cs-cd:${TITLE};--cs-card:#fdf6f9;color:${INK}}
 html body .cs.ap-page .cs-title,html body .cs.ap-page .cs-story h2{color:${TITLE} !important}
-html body .cs.ap-page a,html body .ap-white .th-back a,html body .ap-white .th-toc summary{color:${TITLE} !important}
+html body .cs.ap-page a,html body .ap-white .th-back a,html body .ap-white .th-toc summary{color:${INK} !important}
 `;
 
 export default function scene(root) {

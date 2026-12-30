@@ -3,7 +3,7 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { readableText, PAGE } from "./palette.js?v=20261229a";
+import { readableText, PAGE } from "./palette.js?v=20261230a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -12,7 +12,7 @@ const CSS = `
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .ab,.ab *{font-feature-settings:"ss01" !important}
 .ab{--ab-ink:#466F9D;--ab-ink:color(display-p3 .27451 .435294 .615686);--ab-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
-  --ab-soft:color-mix(in srgb,var(--ab-ink) 60%,transparent);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
+  --ab-soft:var(--ab-ink);--ab-line:color-mix(in srgb,var(--ab-ink) 12%,transparent);
   --ab-dot:#91C2EE;--ab-dot-ink:#3870A1;
   color:var(--ab-ink);font-family:"Jost KD",Jost,Futura,sans-serif;font-feature-settings:"ss01";max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}
@@ -46,8 +46,8 @@ body[framestack-theme="dark"] .ab-name,body[data-framer-theme="dark"] .ab-name,b
 .ab-school+.ab-school{margin-top:16px}
 /* Years and city share the title line, same size as the name in a light weight, so they belong to it instead of floating in a column. */
 .ab-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px}
-.ab-years{font:var(--card);letter-spacing:var(--card-tracking);font-weight:300;color:var(--sc,var(--ab-soft));opacity:.75;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years{color:var(--sc-d,var(--ab-soft))}
+.ab-years{font:var(--card);letter-spacing:var(--card-tracking);font-weight:300;color:var(--sc,var(--ab-soft));margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years{opacity:.75;color:var(--sc-d,var(--ab-soft))}
 .ab-name{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
 .ab-cred{font:var(--body);letter-spacing:var(--body-tracking);font-weight:500;margin:8px 0 0}
 .ab-focus{font:var(--body);letter-spacing:var(--body-tracking);color:var(--ab-soft);margin:6px 0 0}
@@ -86,6 +86,8 @@ body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work
 const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";
 // Dark mode: a project or essay colour is checked on the dark card before it colours words (DESIGN.md rule 19).
 // One that already reads stays as written. One that doesn't (Please Look Inside's purple) keeps its hue and gets lighter.
+// Light mode: the same check on the light page, so LA and NYC go a little deeper.
+const light = c => hex(c) ? readableText(c, { on: PAGE.surface }) : "";
 const dark = c => hex(c) ? readableText(c, { on: PAGE.dark }) : "";
 // The chevron circle: chevron knocked out with even-odd fill, so it shows whatever is behind the pill.
 const CHEV = `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM7.9 5.7a1.1 1.1 0 0 0 0 1.56L10.64 10 7.9 12.74a1.1 1.1 0 1 0 1.56 1.56l3.52-3.52a1.1 1.1 0 0 0 0-1.56L9.46 5.7a1.1 1.1 0 0 0-1.56 0Z"/></svg>`;
@@ -99,7 +101,7 @@ const pc = w => {
   const p = PROJECTS.find(q => (q.link && pathOf(q.link) === pathOf(w.href)) || String(q.title).toLowerCase() === t || String(q.title).toLowerCase().endsWith(" " + t));
   return p ? [["--pc", p.color], ["--pc-d", dark(p.colorDark || p.color)]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : "";
 };
-const vars = s => [["--sc", s.color], ["--sc-d", dark(s.color_dark)], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
+const vars = s => [["--sc", light(s.color)], ["--sc-d", dark(s.color_dark)], ["--sc-soft", s.soft]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function renderAbout(root, d) {

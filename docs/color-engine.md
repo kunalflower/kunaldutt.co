@@ -35,7 +35,7 @@ So the plan changes in four ways:
 3. **Photos only suggest colours.** Butterfly Manifesto's photo is mostly white paper and a pink base. Its orange comes from Kunal, and no pixel count would find it. Picking colours from a photo (node-vibrant or Material's scorer) can suggest a palette for a new project. Kunal approves the suggestion once, and it's saved. Nothing is picked live.
 4. **Sections declare their pill colour.** Over a photo there's no single colour behind the pill, so a section can say what the pill should be with `data-kd-surface="#hex"`. The pill uses that first, then `--kd-page`, and only then reads the background. Current page, menu open and pressed all use blue, but each also has its own cue: `aria-current` and the dot for current page, the X icon and the open panel for menu open, and the press itself for pressed.
 
-Also: muted text (`--cs-soft` in `case.js`) is the ink at 62% opacity, which is what fails on Butterfly. The engine should give it a real, solid colour that passes instead.
+Also, fixed on 2026-12-30: muted text (`--cs-soft` in `case.js`) was the ink at 62% opacity, which failed on Butterfly. On light pages it is now the full ink (DESIGN.md rule 20).
 
 ## Roles in a page palette
 

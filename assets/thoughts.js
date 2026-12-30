@@ -6,12 +6,13 @@ import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
-import { renderCase } from "./case.js?v=20261230c";
+import { renderCase } from "./case.js?v=20261230d";
+import { readableText, PAGE } from "./palette.js?v=20261230a";
 
 const CSS = `
 .th,.th *{font-feature-settings:"ss01" !important;box-sizing:border-box}
 .th{--th-ink:#466F9D;--th-ink:color(display-p3 .27451 .435294 .615686);
-  --th-soft:color-mix(in srgb,var(--th-ink) 62%,transparent);--th-line:color-mix(in srgb,var(--th-ink) 12%,transparent);
+  --th-soft:var(--th-ink);--th-line:color-mix(in srgb,var(--th-ink) 12%,transparent);
   --th-c:var(--token-7ec26e75-92c2-4011-a270-542a66eb0ccb,#466F9D);
   color:var(--th-ink);font-family:"Jost KD",Jost,Futura,sans-serif;max-width:880px;margin:0 auto;
   padding:clamp(56px,10vw,128px) max(20px,5vw) clamp(120px,14vw,180px)}
@@ -76,7 +77,7 @@ const href = h => /^https?:/.test(h) || location.hostname.endsWith("kunaldutt.co
 let ESSAYS = [];
 const hex = c => /^#[0-9a-f]{3,8}$/i.test(c || "");
 const colours = h => { const e = ESSAYS.find(q => q.href === h);
-  return e ? [["--e-c", e.color], ["--e-cd", e.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : ""; };
+  return e ? [["--e-c", hex(e.color) ? readableText(e.color, { on: PAGE.surface }) : ""], ["--e-cd", e.colorDark]].filter(([, c]) => hex(c)).map(([k, c]) => `${k}:${c}`).join(";") : ""; };
 
 const list = items => `<ul class="th-list">${items.map(e => { const meta = [e.year, e.where].filter(Boolean).map(esc).join(" · ");
   return `<li><a href="${esc(href(e.href))}"><span class="th-name" style="${colours(e.href)}">${esc(e.title)}</span>${meta ? `<span class="th-where">${meta}</span>` : ""}</a></li>`; }).join("")}</ul>`;

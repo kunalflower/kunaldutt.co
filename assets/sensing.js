@@ -14,7 +14,7 @@ const CSS = `
 @supports (corner-shape:superellipse(1.4)){:root{--sq:superellipse(1.4);--sq-k:1.25}}
 .rs,.rs *{font-feature-settings:"ss01" !important}
 .rs{--rs-ink:var(--token-c0c6063f-99de-4982-a866-e8d552315ca4,#27272a);--rs-card:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff);
-  --rs-c:${C.color};--rs-pink:${C.ink};--rs-soft:color-mix(in srgb,var(--rs-ink) 60%,transparent);--rs-line:color-mix(in srgb,var(--rs-ink) 30%,transparent);
+  --rs-c:${C.color};--rs-pink:${C.ink};--rs-soft:var(--rs-ink);--rs-line:color-mix(in srgb,var(--rs-ink) 30%,transparent);
   --rs-faint:color-mix(in srgb,var(--rs-ink) 7%,transparent);--rs-red:#D9505A;--rs-ok:#2E9D6B;
   color:var(--rs-ink);font-family:"Jost KD",Jost,Futura,sans-serif;max-width:1120px;margin:0 auto;
   padding:clamp(40px,8vw,112px) max(16px,4vw) clamp(120px,14vw,180px)}

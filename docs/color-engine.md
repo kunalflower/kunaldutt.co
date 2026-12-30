@@ -112,9 +112,13 @@ Only the hue changes. Chroma is lowered where sRGB can't show it (yellows and so
 | lavender | 300 | `#593888` | `#C3B6DF` | `#F4EFFF` |
 | mint | 165 | `#005C41` | `#9ACBB4` | `#E1F8ED` |
 
-A project colour works too (`washFor("#2C3983")`): it takes that colour's hue. Warm hues (oranges, yellows) come out cream at the light end, so the old yellow clips are pink now.
+| yellow (the exception) | 72 / 90 / 100 | `#905C00` | `#FDCE3E` | `#FFF2A6` |
+
+A project colour works too (`washFor("#2C3983")`): it takes that colour's hue.
+
+Yellow is Kunal's signature, so it stays, with its own stops. On the shared stops it came out khaki in the middle and cream at the top: yellow only reads as yellow when it's light and vivid. Its stops are amber shadows (lightness 0.52, chroma 0.12, hue 72), a saturated butter-yellow middle (0.87, 0.16, hue 90) and a pale lemon highlight that keeps its colour (0.955, 0.11, hue 100). Any input with a hue from 70 to 110 gets them. Oranges outside that band still fade toward cream at the light end, so check one before using it.
 
 Video timing: washed until 0.6 s, eased (smoothstep) to natural by 1.6 s, back into the wash over the last 1 s.
 
-Where it's used (December 30): Baby Bubbles' six "It works" clips (blue, pink, lavender, pink, mint, blue) and Rainbow Bubbles' laser cutting (pink), shell turning (blue) and assembly (mint) clips. These were redone from the clips already on the site, keeping only their natural middle, so each is about 2.6 s shorter. Redo them from the originals in Photos when convenient (`wash.py clip`). The Rainbow Bubbles film has its washes baked into each cut, so it needs a re-render from its shots (process/film in the docs repo) with these colours. Butterfly Manifesto's clip has no wash.
+Where it's used (December 30): Baby Bubbles' six "It works" clips (blue, pink, lavender, yellow, mint, blue) and Rainbow Bubbles' laser cutting (yellow), shell turning (blue) and assembly (mint) clips. These were redone from the clips already on the site, keeping only their natural middle, so each is about 2.6 s shorter. Redo them from the originals in Photos when convenient (`wash.py clip`). The Rainbow Bubbles film has its washes baked into each cut, so it needs a re-render from its shots (process/film in the docs repo) with these colours. Butterfly Manifesto's clip has no wash.
 

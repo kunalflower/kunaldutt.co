@@ -184,14 +184,19 @@ export const WASH = {
   // then back into the wash over the last `back`, so the loop point goes wash to wash.
   timing: { washed: 0.6, natural: 1.6, back: 1.0 },
   // The named colours from the first video rule, kept as hues so old clips can be redone in their own colour.
-  // Warm hues (oranges, yellows) turn cream at the light end, so yellow stays here for reference and isn't used:
-  // the clips that were yellow are pink now (Rainbow Bubbles' own pink).
-  presets: { blue: 249, pink: 346, lavender: 300, mint: 165, yellow: 86 },
+  presets: { blue: 249, pink: 346, lavender: 300, mint: 165, yellow: 90 },
+  // Yellow is Kunal's signature, and the one named exception. Yellow only reads as yellow when it's light and
+  // vivid: at the shared stops it goes muddy in the middle and cream at the top (cream is a no). So it gets amber
+  // shadows, a saturated butter-yellow middle and a pale lemon highlight that keeps its colour. Each stop has its
+  // own hue too, warming toward amber in the shadows. Used for the preset and for any colour with a hue in `band`.
+  yellow: { band: [70, 110], deep: [0.52, 0.12, 72], mid: [0.87, 0.16, 90], light: [0.955, 0.11, 100] },
 };
 
 // The three colours of one wash, as "#rrggbb". `color` is a preset name or a hex.
 export function washFor(color = "blue") {
   const H = typeof color === "number" ? color : WASH.presets[color] ?? (hexOk(color) ? toOklch(color)[2] : WASH.presets.blue);
-  const at = ([L, C]) => toHex(fitSrgb([L, C, H]));
-  return { hue: H, deep: at(WASH.deep), mid: at(WASH.mid), light: at(WASH.light), stops: WASH.stops, stretch: WASH.stretch, timing: WASH.timing };
+  const Y = WASH.yellow, yellow = H >= Y.band[0] && H <= Y.band[1];
+  const at = ([L, C, h = H]) => toHex(fitSrgb([L, C, h]));
+  const [deep, mid, light] = yellow ? [Y.deep, Y.mid, Y.light] : [WASH.deep, WASH.mid, WASH.light];
+  return { hue: H, deep: at(deep), mid: at(mid), light: at(light), stops: WASH.stops, stretch: WASH.stretch, timing: WASH.timing };
 }

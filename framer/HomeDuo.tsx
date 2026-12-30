@@ -142,7 +142,7 @@ export function IntroCard(props: { color: string; style?: CSSProperties }) {
     // 45px on a Mac, smaller with the card on a phone
     const size = (em: number) => `min(45px, 10.93cqw, ${(100 / em).toFixed(2)}cqw)`
     return (
-        <div style={{ ...style, position: "relative", width: "100%", containerType: "inline-size", color, fontFamily: FONT, fontFeatureSettings: '"ss01"', fontWeight: 500, lineHeight: 1.2 }}>
+        <div style={{ ...style, position: "relative", width: "100%", containerType: "inline-size", color, fontFamily: FONT, fontFeatureSettings: '"ss01"', fontWeight: 500, lineHeight: 1.2 } as CSSProperties}>
             <h1 style={{ margin: 0, font: "inherit", fontSize: size(1), letterSpacing: "-0.011em" }}>
                 <span style={hidden}>I'm a {ROLES[0].t} at Parsons</span>
                 <span aria-hidden="true">

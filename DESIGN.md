@@ -10,7 +10,7 @@ These live in one place each. Change them there, never per element.
 | --- | --- | --- |
 | Hover | `--hover: 1%`, a 1% wash or 1% scale and nothing stronger | `framer/NavPill.tsx`, `:root` |
 | Shadow | `--shadow: 2px 4px 12px rgba(0,0,0,.08)`, one layer and never stacked | `framer/NavPill.tsx`, `:root` |
-| Text colour | Dark Blue `#466F9D` (P3 `.27451 .435294 .615686`), never black. Dark mode uses the light token, except About, which stays blue (Kunal Blue `#91C2EE`). A page with its own dark background (Future of Art) is white throughout, in both modes. | `about.js`, `case.js`, `thoughts.js`, `NavPill.tsx`, `KunalCV.tsx` |
+| Text colour | Dark Blue `#466F9D` (P3 `.27451 .435294 .615686`), never black. Dark mode uses the light token, except About and the Thoughts list, which stay blue (Kunal Blue `#91C2EE`). A page with its own dark background (Future of Art) is white throughout, in both modes. | `about.js`, `case.js`, `thoughts.js`, `NavPill.tsx`, `KunalCV.tsx` |
 | Type | Roles in `data/type.json` (meta, small, body, lead, h3, h2, h1, display, title, card, statement, label, fine) | `assets/site.js` `loadType()` sets `--role` and `--role-tracking` |
 | Project colours | `color` and `colorDark` per project | `data/work.json` |
 | Pill colour | Kunal Ultra Blue `color(display-p3 .541 .747 1)`, oklch(78.9% 0.121 249). On a project page, `--kd-pill-fill` and `--kd-pill-icon` on `<body>`, from the colour engine. | `assets/palette.js`, `assets/case.js`, `framer/NavPill.tsx` |

@@ -4,7 +4,8 @@
     "blue": "#466F9D",
     "sky": "#91C2EE",
     "sage": "#A7BDB1",
-    "pink": "#D9B8D3",
+    "pink": "#E4C3D7",
+    "yellow": "#E3BA59",
     "grey": "#F5F5F5"
   },
   "tiles": [
@@ -31,7 +32,7 @@
     },
     {
       "type": "text",
-      "color": "sage",
+      "color": "pink",
       "role": "h2",
       "text": "I believe\nDesign\nis a force\nfor good.",
       "w": 1,
@@ -39,7 +40,7 @@
     },
     {
       "type": "link",
-      "color": "pink",
+      "color": "yellow",
       "icon": "mail",
       "label": "hello@kunaldutt.co",
       "href": "mailto:hello@kunaldutt.co",
@@ -48,7 +49,7 @@
     },
     {
       "type": "link",
-      "color": "sky",
+      "color": "sage",
       "icon": "linkedin",
       "label": "@kunaldutt27",
       "href": "https://www.linkedin.com/in/kunaldutt27",

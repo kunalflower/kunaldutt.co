@@ -31,7 +31,7 @@ const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3 }[] = [
     { t: "Design research", kind: "think", w: 500, size: 3 },
     { t: "Lighting design", kind: "think", w: 300, size: 2 },
     { t: "Laser cutting", kind: "make", w: 900, size: 1 },
-    { t: "Developmental psychology", kind: "care", w: 400, size: 2 },
+    { t: "Developmental psychology", kind: "care", w: 400, size: 1 },
     { t: "Interaction design", kind: "think", w: 500, size: 2 },
     { t: "Parametric design", kind: "think", w: 500, size: 1 },
     { t: "Playful learning", kind: "care", w: 400, size: 2 },

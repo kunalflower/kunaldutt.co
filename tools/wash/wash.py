@@ -78,10 +78,11 @@ def clip(a, rewash=False):
     sample = np.concatenate([grey(frames[i].astype(float)).ravel()[::7] for i in range(0, n, max(1, n // 12))])
     lo, hi = np.percentile(sample, [w["stretch"] * 100, 100 - w["stretch"] * 100])
     table = lut(w)
+    tmp = a.out + ".video.mp4"
     codec = ["-c:v", "libx265", "-tag:v", "hvc1", "-crf", "26"] if a.hevc else ["-c:v", "libx264", "-crf", "23"]
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
                             "-i", "-", *codec, "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                            "-an", "-map_metadata", "-1", a.out], stdin=subprocess.PIPE)
+                            "-an", "-map_metadata", "-1", tmp], stdin=subprocess.PIPE)
     span = t["natural"] - t["washed"]
     for i, f in enumerate(frames):
         s = i / fps
@@ -97,6 +98,11 @@ def clip(a, rewash=False):
     enc.stdin.close()
     if enc.wait():
         sys.exit("ffmpeg failed")
+    # Keep the clip's own sound (the page plays it full screen with sound), cut to the same stretch. Nothing else.
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-ss", str(start), "-t", f"{D:.3f}", "-i", a.src,
+                    "-map", "0:v", "-map", "1:a?", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest",
+                    "-map_metadata", "-1", "-movflags", "+faststart", a.out], check=True)
+    pathlib.Path(tmp).unlink()
     print(a.out, f"{D:.2f} s")
 
 

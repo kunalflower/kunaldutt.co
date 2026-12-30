@@ -1,89 +1,80 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react"
 import { addPropertyControls, ControlType, useIsStaticRenderer } from "framer"
+import { spacing, stretch } from "./JostStretch.tsx"
 
 // Two cards at the top of Home that work together.
 //   IntroCard   "I'm a ... at Parsons". The middle line rolls between ROLES, the last one between PLACES.
-//   SkillsCard  a list of SKILLS that rolls upward and follows the role.
+//   SkillsCard  the skills that answer the role, in stretchy type that always fills the card.
 // Both live in this one file so they share one clock (the `duo` object below).
 //
-// To change the words, edit ROLES, PLACES and SKILLS. That is all most edits need.
+// To change the words, edit SKILLS, ROLES and PLACES. That is all most edits need.
 
 const SRC = "https://kunalflower.github.io/kunaldutt.co/assets/optical.js"
 const FONT_URL = "https://kunalflower.github.io/kunaldutt.co/fonts/Jost-VF.woff2"
 
 // How a kind of skill feels. The type fits what the words mean:
-//   make   working with your hands: heavy and upright, with a quick roll
+//   make   working with your hands: bold
 //   think  in between
-//   care   working with people: light, loosely spaced, slightly slanted, with a gentle roll
+//   care   working with people: light
 type Kind = "make" | "think" | "care"
-const FEEL: Record<Kind, { track: number; slant: number; roll: string }> = {
-    make: { track: -0.01, slant: 0, roll: "600ms cubic-bezier(.2,.8,.2,1)" },
-    think: { track: 0, slant: 0, roll: "800ms cubic-bezier(.3,.7,.2,1)" },
-    care: { track: 0.02, slant: 8, roll: "1150ms cubic-bezier(.45,.05,.25,1)" },
-}
+const BOLD: Record<Kind, number> = { make: 1.12, think: 0.8, care: 0.6 }
 
-// words, kind, weight (100 to 900), size (1 biggest, 3 smallest), and `glow` for a soft light behind the words
-const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3; glow?: boolean }[] = [
-    { t: "Design & technology", kind: "think", w: 600, size: 1 },
-    { t: "Co-design", kind: "care", w: 400, size: 2 },
-    { t: "Prototyping", kind: "make", w: 800, size: 2 },
-    { t: "Physical computing", kind: "make", w: 700, size: 1 },
-    { t: "3D printing", kind: "make", w: 700, size: 1 },
-    { t: "Design research", kind: "think", w: 500, size: 3 },
-    { t: "Lighting design", kind: "think", w: 300, size: 2, glow: true },
-    { t: "Laser cutting", kind: "make", w: 900, size: 1 },
-    { t: "Developmental psychology", kind: "care", w: 400, size: 1 },
-    { t: "Interaction design", kind: "think", w: 500, size: 2 },
-    { t: "Parametric design", kind: "think", w: 500, size: 1 },
-    { t: "Playful learning", kind: "care", w: 400, size: 2 },
-    { t: "Bio-based materials", kind: "think", w: 400, size: 2 },
-    { t: "Arduino", kind: "make", w: 700, size: 1 },
-    { t: "Brand systems", kind: "think", w: 600, size: 3 },
-    { t: "Child-centered design", kind: "care", w: 400, size: 2 },
+// One entry per line of type, from top to bottom. A long skill is split over two lines.
+// Letters, digits, "&" and "-" only. Up to about 15 letters stays easy to read.
+const SKILLS: { t: string; kind: Kind }[] = [
+    { t: "DESIGN &", kind: "think" },
+    { t: "TECHNOLOGY", kind: "think" },
+    { t: "DEVELOPMENTAL", kind: "care" },
+    { t: "PSYCHOLOGY", kind: "care" },
+    { t: "PLAYFUL", kind: "care" },
+    { t: "LEARNING", kind: "care" },
+    { t: "3D PRINTING", kind: "make" },
+    { t: "ARDUINO", kind: "make" },
+    { t: "LIGHTING", kind: "think" },
+    { t: "DESIGN RESEARCH", kind: "think" },
+    { t: "CO-DESIGN", kind: "care" },
+    { t: "PROTOTYPING", kind: "make" },
 ]
+// What a screen reader says, since it can't see the stretchy type.
+const SAID = "Design & technology, developmental psychology, playful learning, 3D printing, Arduino, lighting design, design research, co-design, prototyping"
 
-// Each role and the skills that fit it (spelled the same as above). Give a role six or more.
+// Each role, and how much it uses a skill (spelled the same as above) from 0 to 1. More is taller.
+// Skills a role leaves out fold away. Four to six lines fill the card best.
 // `em` is how wide the words are, so a long role shrinks to fit its line.
-const ROLES = [
-    { t: "Designer & Maker", em: 7.7, fits: ["Design & technology", "Physical computing", "Developmental psychology", "Laser cutting", "3D printing", "Arduino", "Prototyping", "Co-design", "Interaction design", "Child-centered design"] },
-    { t: "Creative technologist", em: 9.1, fits: ["Design & technology", "Physical computing", "Arduino", "Interaction design", "Lighting design", "Parametric design", "Prototyping", "3D printing"] },
-    { t: "Design researcher", em: 7.7, fits: ["Design & technology", "Developmental psychology", "Design research", "Co-design", "Child-centered design", "Bio-based materials", "Playful learning"] },
-    { t: "Designer for kids", em: 7.4, fits: ["Child-centered design", "Playful learning", "Developmental psychology", "Co-design", "Interaction design", "Physical computing"] },
+const ROLES: { t: string; em: number; uses: Record<string, number> }[] = [
+    { t: "Designer & Maker", em: 7.7, uses: { "DESIGN &": 0.4, "TECHNOLOGY": 0.45, "DEVELOPMENTAL": 0.4, "PSYCHOLOGY": 0.45, "3D PRINTING": 1, "ARDUINO": 0.6 } },
+    { t: "Creative technologist", em: 9.1, uses: { "DESIGN &": 0.6, "TECHNOLOGY": 1, "ARDUINO": 0.8, "LIGHTING": 0.4, "PROTOTYPING": 0.4 } },
+    { t: "Design researcher", em: 7.7, uses: { "DEVELOPMENTAL": 0.75, "PSYCHOLOGY": 1, "DESIGN RESEARCH": 0.5, "CO-DESIGN": 0.6 } },
+    { t: "Designer for kids", em: 7.4, uses: { "DEVELOPMENTAL": 0.35, "PSYCHOLOGY": 0.4, "PLAYFUL": 1, "LEARNING": 0.8, "CO-DESIGN": 0.5 } },
 ]
-const STEPS = 4 // skills that roll by before the role changes
 
-// The last line. `em` works the same way and includes the icon. Icons are drawn on a 24 by 24 grid.
+// The last line. `em` works the same way and includes the icon. `box` is the part of the drawing to show.
+// Pencil and taxi: Phosphor Icons (MIT). Palm: Temaki (CC0).
 const PLACES = [
-    { t: "at Parsons", em: 6.2, icon: <path d="M17.6 1.9a2.2 2.2 0 0 1 3.1 0l1.4 1.4a2.2 2.2 0 0 1 0 3.1l-1.9 1.9-4.5-4.5zM14.4 5.1l4.5 4.5L7.4 21.1 1.6 22.4l1.3-5.8z" /> },
-    { t: "in New York City", em: 8.9, icon: <path d="M11.3.6h1.4v3.6l2.3 2V23H9V6.2l2.3-2zM1.8 11h5.4v12H1.8zM16.8 13.5l5.4-3V23h-5.4z" /> },
-    { t: "in California", em: 7.1, icon: <><path d="M5.6 14a6.4 6.4 0 0 1 12.8 0z" /><path d="M12 1.6v3M3.2 5.2l2.1 2.1M20.8 5.2l-2.1 2.1M1.6 17.9c1.7-1.5 3.5-1.5 5.2 0s3.5 1.5 5.2 0 3.5-1.5 5.2 0 3.5 1.5 5.2 0M5 22c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0 2.3 1 3.5 0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></> },
+    { t: "at Parsons", em: 6.3, box: "32 32 192 192", icon: <path d="M224,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V180a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53,8.18,8.18,0,0,0-8.25-7.47H148a4,4,0,0,1-4-4V140a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53,8.18,8.18,0,0,0-8.25-7.47H148a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53A8.18,8.18,0,0,0,183.73,80H148a4,4,0,0,1-4-4V48a16,16,0,0,1,16-16h48A16,16,0,0,1,224,48ZM109.66,58.34A8,8,0,0,1,112,64V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V64a8,8,0,0,1,2.34-5.66l32-32a8,8,0,0,1,11.32,0ZM48,80V184H64V80Zm32,0V184H96V80ZM51.31,64H92.69L72,43.31Z" /> },
+    { t: "in New York City", em: 9.1, box: "8 8 240 208", icon: <path d="M240,104H228.64L201.25,56.06A16,16,0,0,0,187.36,48H165.42l-12-29.94A15.93,15.93,0,0,0,138.58,8H117.42a15.93,15.93,0,0,0-14.86,10.06L90.58,48H68.64a16,16,0,0,0-13.89,8.06L27.36,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM45.79,104,68.64,64H187.36l22.85,40Z" /> },
+    { t: "in California", em: 7.1, box: "0.8 0.5 13.4 14", icon: <path d="M7 6.5s-1 1-1.5 3c-1.5-1.5.25-4 .25-4S4.5 6 2 8.5c-.5-2.5 3-4 3-4s-2 0-4 .5c0-2.5 4.5-2 4.5-2S4.5 2 2 1.5c3-2 5.5 1 5.5 1s.5-2 5-1.5c-2 1-3 2-3 2s4 0 4.5 3c-2-1-4.5-1.5-4.5-1.5s3 1.5 3 4.5C11 7.5 9 6 9 6s.5 2 .5 3.5s-.5 3-1 4.5c0 .5-2.5.5-2.5 0c.5-1.5 1.5-2.5 1.5-4.5s-.5-3-.5-3" /> },
 ]
 
 // ---- The shared clock ----
-const duo = { step: 0, role: 0, place: 0, from: 0, lap: 0, seconds: 1.8, paused: false, hover: false, still: false }
+const EVERY = 2600 // milliseconds between changes. The role and the place take turns.
+const duo = { beat: 0, role: 0, place: 0, paused: false, hover: false, still: false }
 let shot = 0
 let timer: any
 const ears = new Set<() => void>()
 const tell = () => { shot++; ears.forEach((f) => f()) }
-function nextRole() {
-    duo.role = (duo.role + 1) % ROLES.length
-    // Next time around, each role carries on further down its list, so every skill gets seen.
-    if (duo.role === 0) duo.lap++
-    duo.from = duo.step
-    tell()
-}
+const nextRole = () => { duo.role = (duo.role + 1) % ROLES.length }
 const nextPlace = () => { duo.place = (duo.place + 1) % PLACES.length }
 function run() {
     clearInterval(timer)
     if (!ears.size || duo.paused || duo.hover || duo.still) return
     timer = setInterval(() => {
         if (document.hidden) return
-        duo.step++
-        if (duo.step - duo.from >= STEPS) nextRole()
-        // The place changes halfway between roles, so only one line moves at a time and every mix comes up.
-        else if (duo.step - duo.from === STEPS / 2) { nextPlace(); tell() }
-        else tell()
-    }, duo.seconds * 1000)
+        // Only one line moves at a time, and every mix of role and place comes up.
+        if (++duo.beat % 2) nextPlace()
+        else nextRole()
+        tell()
+    }, EVERY)
 }
 function listen(f: () => void) {
     ears.add(f)
@@ -118,11 +109,6 @@ function useJostKD() {
     }, [])
 }
 
-// The glow breathes slowly. With Reduce Motion it just stays lit.
-const GLOW = `.duo-glow{text-shadow:0 0 .22em rgba(255,255,255,.95),0 0 .6em rgba(255,244,205,.95);animation:duoGlow 3.2s ease-in-out infinite}
-@keyframes duoGlow{50%{text-shadow:0 0 .3em #fff,0 0 .9em rgba(255,240,180,1),0 0 1.3em rgba(255,240,180,.8)}}
-@media(prefers-reduced-motion:reduce){.duo-glow{animation:none}}`
-
 // Optical spacing for one line of words. If the engine doesn't load, the words stay plain.
 async function letters(text: string, weight: number, track: number): Promise<{ c: string; em: number }[] | null> {
     try {
@@ -151,7 +137,7 @@ const cover: CSSProperties = { position: "absolute", inset: -16, zIndex: 2, bord
 const size = (em: number) => `min(45px, 10.93cqw, ${(100 / em).toFixed(2)}cqw)`
 
 // One line that rolls between a few phrases.
-function Roll({ list, now, still }: { list: { t: string; em: number; icon?: any }[]; now: number; still: boolean }) {
+function Roll({ list, now, still }: { list: { t: string; em: number; box?: string; icon?: any }[]; now: number; still: boolean }) {
     return (
         <span style={{ display: "block", position: "relative", height: "1.2em", overflow: "hidden" }}>
             {list.map((r, i) => {
@@ -169,7 +155,7 @@ function Roll({ list, now, still }: { list: { t: string; em: number; icon?: any 
                     >
                         <span style={{ fontSize: size(r.em) }}>
                             <Line text={r.t} weight={500} track={-0.011} />
-                            {r.icon && <svg viewBox="0 0 24 24" fill="currentColor" style={{ display: "inline-block", width: "0.8em", height: "0.8em", marginLeft: "0.28em", verticalAlign: "-0.06em" }}>{r.icon}</svg>}
+                            {r.icon && <svg viewBox={r.box} fill="currentColor" style={{ display: "inline-block", width: "0.84em", height: "0.8em", marginLeft: "0.28em", verticalAlign: "-0.06em" }}>{r.icon}</svg>}
                         </span>
                     </span>
                 )
@@ -197,164 +183,123 @@ export function IntroCard(props: { color: string; style?: CSSProperties }) {
                     <Roll list={PLACES} now={duo.place} still={still} />
                 </span>
             </h1>
-            <button type="button" aria-label="Show the next role and place" style={cover} onClick={() => { nextPlace(); nextRole(); run() }} />
+            <button type="button" aria-label="Show the next role and place" style={cover} onClick={() => { nextPlace(); nextRole(); tell(); run() }} />
         </div>
     )
 }
 
-// Long names may break into two lines, at the space that keeps both lines short.
-function halves(t: string) {
-    const w = t.split(" ")
-    let best = [t]
-    for (let k = 1; k < w.length; k++) {
-        const p = [w.slice(0, k).join(" "), w.slice(k).join(" ")]
-        if (best.length < 2 || Math.max(p[0].length, p[1].length) < Math.max(best[0].length, best[1].length)) best = p
-    }
-    return best
-}
+const GAP = 8 // space between lines
+const MOVE = 1150 // milliseconds for the lines to trade places
+const smooth = (v: number) => (v < 0.5 ? 4 * v ** 3 : 1 - (2 - 2 * v) ** 3 / 2)
 
-const SLOT = { 1: 1.6, 2: 1, 3: 0.75 } // row height for each size, in units
-const EDGE = 10 // the list fades out inside the card's padding, so it never dims a resting line
-const SIDE = 14 // and it reaches into the side padding, so the glow isn't cut off
+// The moving type. It draws on a canvas, only while the card is on screen, and goes quiet when nothing moves.
+function engine(box: HTMLElement, canvas: HTMLCanvasElement, air: number[][]) {
+    const x = canvas.getContext("2d")!
+    const want = () => SKILLS.map((s) => ROLES[duo.role].uses[s.t] || 0)
+    const finger = { on: false, y: 0 }
+    let W = 0, H = 0, role = duo.role, from = want(), now = from.slice(), started = -1e9
+    let breath = 0, press = 0, held = -1, last = 0, frame = 0, seen = true
+    const draw = () => {
+        x.clearRect(0, 0, W, H)
+        x.strokeStyle = x.fillStyle = getComputedStyle(box).color
+        // Each line breathes a little in its own time. The line under a finger or mouse takes over.
+        const amount = now.map((v, i) => v * (1 + 0.13 * Math.sin(breath * 0.9 + i * 2.1)) * (1 + press * (i === held ? 1.6 : -0.35)))
+        const lines = amount.map((_, i) => i).filter((i) => amount[i] > 0.012)
+        const gaps = lines.map((i, j) => (j ? GAP * Math.min(1, amount[i] / 0.2, amount[lines[j - 1]] / 0.2) : 0))
+        const room = H - gaps.reduce((a, b) => a + b, 0), sum = lines.reduce((a, i) => a + amount[i], 0)
+        let y = 0, under = -1
+        lines.forEach((i, j) => {
+            const { t, kind } = SKILLS[i], h = (room * amount[i]) / sum
+            y += gaps[j]
+            if (under < 0 || finger.y >= y - GAP / 2) under = i
+            stretch(x, t, air[i], 0, y, W, h, Math.min(Math.min((W / t.length) * 0.27, (H + 32) / 22) * BOLD[kind], h * 0.2))
+            y += h
+        })
+        if (finger.on) held = under
+    }
+    const step = (t: number) => {
+        frame = 0
+        const dt = Math.min(0.05, (t - last) / 1000)
+        last = t
+        const quiet = duo.still || duo.paused
+        if (!quiet) breath += dt
+        const p = duo.still ? 1 : Math.min(1, (t - started) / MOVE), to = want()
+        now = to.map((v, i) => from[i] + (v - from[i]) * smooth(Math.max(0, p)))
+        const goal = finger.on ? 1 : 0
+        press = duo.still ? goal : press + (goal - press) * (1 - Math.exp(-dt * 9))
+        if (Math.abs(goal - press) < 0.002) press = goal
+        draw()
+        if (seen && (!quiet || p < 1 || press !== goal)) wake()
+    }
+    const wake = () => { if (!frame) frame = requestAnimationFrame((t) => { if (t - last > 100) last = t - 16; step(t) }) }
+    const size = () => {
+        const w = box.clientWidth, h = box.clientHeight
+        if (!w || !h || (w === W && h === H)) return
+        const d = Math.min(3, devicePixelRatio || 1)
+        W = w; H = h
+        canvas.width = Math.round(w * d); canvas.height = Math.round(h * d)
+        x.setTransform(d, 0, 0, d, 0, 0)
+        draw()
+    }
+    const ro = new ResizeObserver(size), io = new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) wake() })
+    const dark = matchMedia("(prefers-color-scheme: dark)")
+    size(); ro.observe(box); io.observe(box); dark.addEventListener("change", wake); wake()
+    return {
+        // The role, the pause or Reduce Motion changed.
+        change() { if (role !== duo.role) { role = duo.role; from = now.slice(); started = performance.now() } wake() },
+        touch(on: boolean, y?: number) { finger.on = on; if (y !== undefined) finger.y = y; wake() },
+        stop() { ro.disconnect(); io.disconnect(); dark.removeEventListener("change", wake); cancelAnimationFrame(frame); frame = -1 },
+    }
+}
 
 /**
  * @framerSupportedLayoutWidth any
  * @framerSupportedLayoutHeight any
  */
-export function SkillsCard(props: { color: string; show: "fits" | "all"; seconds: number; style?: CSSProperties }) {
-    const { color = "#84396C", show = "fits", seconds = 1.8, style } = props
+export function SkillsCard(props: { color: string; style?: CSSProperties }) {
+    const { color = "#84396C", style } = props
     const box = useRef<HTMLDivElement>(null)
-    const rows = useRef<any[] | null>(null)
+    const canvas = useRef<HTMLCanvasElement>(null)
+    const type = useRef<any>(null)
+    const down = useRef(0)
     const [ready, setReady] = useState(false)
-    const [, setPaused] = useState(false)
-    useJostKD()
     const beat = useDuo()
     const still = useStill()
 
-    useEffect(() => { duo.seconds = Math.max(1, seconds); run() }, [seconds])
-
-    // Build the rows once: space the letters, then measure how wide each name is at 1px.
     useEffect(() => {
-        const el = box.current
-        if (!el) return
         let gone = false
-        const build = async () => {
-            const fonts = (document as any).fonts
-            if (fonts && fonts.load) await Promise.all([300, 500, 900].map((w) => fonts.load(`${w} 100px "Jost KD"`))).catch(() => {})
-            const make = async (t: string, s: any) => {
-                const f = FEEL[s.kind as Kind]
-                const l = await letters(t, s.w, f.track)
-                const e = document.createElement("span")
-                e.style.cssText = `display:block;width:max-content;transform-origin:0 80%;${f.slant ? `transform:skewX(-${f.slant}deg);` : ""}${l ? "font-kerning:none;font-variant-ligatures:none" : `letter-spacing:${f.track}em`}`
-                if (l) l.forEach((x) => { const c = document.createElement("span"); c.textContent = x.c; c.style.letterSpacing = `${x.em.toFixed(4)}em`; e.append(c) })
-                else e.textContent = t
-                return e
-            }
-            const list = await Promise.all(SKILLS.map(async (s) => ({ ...s, one: [await make(s.t, s)], two: await Promise.all(halves(s.t).map((t) => make(t, s))), y: null })))
-            if (gone) return
-            el.replaceChildren()
-            for (const s of list as any[]) {
-                const row = document.createElement("div")
-                row.style.cssText = `position:absolute;left:${SIDE}px;top:${EDGE}px;width:calc(100% - ${SIDE * 2}px);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.08;opacity:0;font-weight:${s.w};font-size:100px`
-                if (s.glow) row.className = "duo-glow"
-                el.append(row)
-                s.row = row
-                const lean = FEEL[s.kind as Kind].slant ? 0.1 : 0
-                const wide = (parts: HTMLElement[]) => { row.replaceChildren(...parts); return Math.max(...parts.map((p) => p.offsetWidth)) / 100 + lean }
-                s.wOne = wide(s.one)
-                s.wTwo = s.two.length > 1 ? wide(s.two) : 0
-            }
-            rows.current = list
+        Promise.all(SKILLS.map((s) => spacing(s.t))).then((air) => {
+            if (gone || !box.current || !canvas.current) return
+            type.current = engine(box.current, canvas.current, air)
             setReady(true)
-        }
-        build()
-        return () => { gone = true }
+        })
+        return () => { gone = true; type.current?.stop(); type.current = null }
     }, [])
+    useEffect(() => { type.current?.change() }, [beat, still, color])
 
-    // Size the rows for this card, then put each one in its place.
-    useEffect(() => {
-        const el = box.current
-        const all = rows.current
-        if (!el || !all) return
-        const fits = ROLES[duo.role].fits
-        const set = show === "fits" ? all.filter((s) => fits.includes(s.t)) : all
-        const place = (move: boolean) => {
-            const W = el.clientWidth - SIDE * 2
-            const H = el.clientHeight - EDGE * 2
-            const big = W > 190
-            const cap: any = big ? { 1: 42, 2: 30, 3: 24 } : { 1: 30, 2: 22, 3: 18 }
-            const unit = big ? 52 : 41
-            // A short list spreads out so the card is always full.
-            const slots = set.map((s) => SLOT[s.size as 1 | 2 | 3])
-            const spread = Math.max(unit, H / (slots.reduce((a, b) => a + b, 0) - Math.max(...slots)))
-            for (const s of all) {
-                const h = unit * SLOT[s.size as 1 | 2 | 3]
-                const one = Math.min(cap[s.size], h / 1.12, W / s.wOne)
-                const two = s.wTwo ? Math.min(cap[s.size], h / 2.2, W / s.wTwo) : 0
-                // Two lines only when one line would be a lot smaller.
-                const split = two > one * 1.3 || (one < 16 && two > one)
-                s.row.replaceChildren(...(split ? s.two : s.one))
-                s.row.style.fontSize = `${(split ? two : one).toFixed(1)}px`
-                s.h = spread * SLOT[s.size as 1 | 2 | 3]
-                s.row.style.height = `${s.h}px`
-            }
-            const n = set.length
-            const top = (((show === "fits" ? duo.step - duo.from + duo.lap * STEPS : duo.step) % n) + n) % n
-            const plan: any[] = []
-            let y = 0
-            for (let k = 0; k < n; k++) {
-                const s = set[(top + k) % n]
-                const seen = y < H - s.h * 0.35
-                // The row that just left the top slides out before it lines up at the bottom again.
-                const leaving = move && k === n - 1 && !seen && s.y !== null && s.y >= 0 && s.y < H
-                plan.push({ s, y: leaving ? -s.h - EDGE : seen ? y : H + EDGE, o: !seen ? 0 : fits.includes(s.t) ? 1 : 0.42, enter: seen && (s.y === null || s.y < 0 || s.y >= H) })
-                y += s.h
-            }
-            // The roll takes on the feel of the skill that is arriving.
-            const arriving = plan.filter((p) => p.enter).pop()
-            const roll = FEEL[(arriving ? arriving.s.kind : "think") as Kind].roll
-            for (const s of all) if (!set.includes(s)) {
-                s.row.style.transition = move ? "opacity 400ms ease" : "none"
-                s.row.style.opacity = "0"
-                s.y = null
-            }
-            for (const p of plan) {
-                const st = p.s.row.style
-                if (p.enter || !move) {
-                    st.transition = "none"
-                    st.transform = `translateY(${p.enter && move ? H + EDGE : p.y}px)`
-                    if (p.enter) st.opacity = "0"
-                    void p.s.row.offsetWidth
-                }
-                if (move) st.transition = `transform ${roll}, opacity 500ms ease`
-                st.transform = `translateY(${p.y}px)`
-                st.opacity = String(p.o)
-                p.s.y = p.y
-            }
-        }
-        place(!still && el.dataset.on === "1")
-        el.dataset.on = "1"
-        let w = el.clientWidth, h = el.clientHeight
-        const ro = new ResizeObserver(() => { if (el.clientWidth !== w || el.clientHeight !== h) { w = el.clientWidth; h = el.clientHeight; place(false) } })
-        ro.observe(el)
-        return () => ro.disconnect()
-    }, [beat, ready, show, still])
-
-    const hover = (v: boolean) => (e: any) => { if (e.pointerType === "mouse") { duo.hover = v; run() } }
-    const edge = `linear-gradient(transparent, #000 ${EDGE}px, #000 calc(100% - ${EDGE * 2}px), transparent)`
+    // A mouse over the card, or a finger held on it, picks a line and holds the clock.
+    const hold = (on: boolean) => (e: any) => {
+        type.current?.touch(on, e.clientY - (box.current?.getBoundingClientRect().top || 0))
+        if (duo.hover !== on) { duo.hover = on; run() }
+    }
+    const lift = (e: any) => { if (e.pointerType !== "mouse") hold(false)(e) }
     return (
-        <div style={{ ...style, position: "relative", width: "100%", height: "100%", minHeight: 40, color, fontFamily: FONT, fontFeatureSettings: '"ss01"' }}>
-            <style>{GLOW}</style>
-            <span style={hidden}>Skills: {SKILLS.map((s) => s.t).join(", ")}</span>
-            <div ref={box} aria-hidden="true" style={{ position: "absolute", inset: `-${EDGE}px -${SIDE}px`, overflow: "hidden", opacity: ready ? 1 : 0, transition: "opacity 400ms ease", WebkitMaskImage: edge, maskImage: edge }} />
+        <div ref={box} style={{ ...style, position: "relative", width: "100%", height: "100%", minHeight: 40, color }}>
+            <span style={hidden}>Skills: {SAID}</span>
+            <canvas ref={canvas} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 1 : 0, transition: "opacity 400ms ease" }} />
             <button
                 type="button"
                 aria-label="Pause the skills"
                 aria-pressed={duo.paused}
-                style={cover}
-                onClick={() => { duo.paused = !duo.paused; setPaused(duo.paused); run() }}
-                onPointerEnter={hover(true)}
-                onPointerLeave={hover(false)}
+                style={{ ...cover, touchAction: "pan-y", WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" } as CSSProperties}
+                // A quick tap pauses. A long press only picks a line.
+                onClick={(e) => { if (e.detail && performance.now() - down.current > 350) return; duo.paused = !duo.paused; tell(); run() }}
+                onContextMenu={(e) => { if (duo.hover) e.preventDefault() }}
+                onPointerDown={(e) => { down.current = performance.now(); hold(true)(e) }}
+                onPointerMove={(e) => { if (e.pointerType === "mouse" || duo.hover) hold(true)(e) }}
+                onPointerUp={lift}
+                onPointerCancel={lift}
+                onPointerLeave={hold(false)}
             />
         </div>
     )
@@ -365,6 +310,4 @@ addPropertyControls(IntroCard, {
 })
 addPropertyControls(SkillsCard, {
     color: { type: ControlType.Color, title: "Words", defaultValue: "#84396C" },
-    show: { type: ControlType.Enum, title: "Show", options: ["fits", "all"], optionTitles: ["Only what fits", "Fade the others"], defaultValue: "fits" },
-    seconds: { type: ControlType.Number, title: "Every", defaultValue: 1.8, min: 1, max: 6, step: 0.1, unit: "s" },
 })

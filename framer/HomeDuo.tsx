@@ -22,14 +22,14 @@ const FEEL: Record<Kind, { track: number; slant: number; roll: string }> = {
     care: { track: 0.02, slant: 8, roll: "1150ms cubic-bezier(.45,.05,.25,1)" },
 }
 
-// words, kind, weight (100 to 900), size (1 biggest, 3 smallest)
-const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3 }[] = [
+// words, kind, weight (100 to 900), size (1 biggest, 3 smallest), and `glow` for a soft light behind the words
+const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3; glow?: boolean }[] = [
     { t: "Physical computing", kind: "make", w: 700, size: 1 },
     { t: "Co-design", kind: "care", w: 400, size: 2 },
     { t: "Prototyping", kind: "make", w: 800, size: 2 },
     { t: "3D printing", kind: "make", w: 700, size: 1 },
     { t: "Design research", kind: "think", w: 500, size: 3 },
-    { t: "Lighting design", kind: "think", w: 300, size: 2 },
+    { t: "Lighting design", kind: "think", w: 300, size: 2, glow: true },
     { t: "Laser cutting", kind: "make", w: 900, size: 1 },
     { t: "Developmental psychology", kind: "care", w: 400, size: 1 },
     { t: "Interaction design", kind: "think", w: 500, size: 2 },
@@ -44,7 +44,7 @@ const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3 }[] = [
 // Each role and the skills that fit it (spelled the same as above). Give a role six or more.
 // `em` is how wide the words are, so a long role shrinks to fit its line.
 const ROLES = [
-    { t: "Designer & Maker", em: 7.7, fits: ["Physical computing", "Laser cutting", "3D printing", "Arduino", "Prototyping", "Co-design", "Interaction design", "Child-centered design"] },
+    { t: "Designer & Maker", em: 7.7, fits: ["Physical computing", "Developmental psychology", "Laser cutting", "3D printing", "Arduino", "Prototyping", "Co-design", "Interaction design", "Child-centered design"] },
     { t: "Creative technologist", em: 9.1, fits: ["Physical computing", "Arduino", "Interaction design", "Lighting design", "Parametric design", "Prototyping", "3D printing"] },
     { t: "Design researcher", em: 7.7, fits: ["Developmental psychology", "Design research", "Co-design", "Child-centered design", "Bio-based materials", "Playful learning"] },
     { t: "Designer for kids", em: 7.4, fits: ["Child-centered design", "Playful learning", "Developmental psychology", "Co-design", "Interaction design", "Physical computing"] },
@@ -52,13 +52,15 @@ const ROLES = [
 const STEPS = 4 // skills that roll by before the role changes
 
 // ---- The shared clock ----
-const duo = { step: 0, role: 0, from: 0, seconds: 1.8, paused: false, hover: false, still: false }
+const duo = { step: 0, role: 0, from: 0, lap: 0, seconds: 1.8, paused: false, hover: false, still: false }
 let shot = 0
 let timer: any
 const ears = new Set<() => void>()
 const tell = () => { shot++; ears.forEach((f) => f()) }
 function nextRole() {
     duo.role = (duo.role + 1) % ROLES.length
+    // Next time around, each role carries on further down its list, so every skill gets seen.
+    if (duo.role === 0) duo.lap++
     duo.from = duo.step
     tell()
 }
@@ -104,6 +106,11 @@ function useJostKD() {
         document.head.appendChild(s)
     }, [])
 }
+
+// The glow breathes slowly. With Reduce Motion it just stays lit.
+const GLOW = `.duo-glow{text-shadow:0 0 .22em rgba(255,255,255,.95),0 0 .6em rgba(255,244,205,.95);animation:duoGlow 3.2s ease-in-out infinite}
+@keyframes duoGlow{50%{text-shadow:0 0 .3em #fff,0 0 .9em rgba(255,240,180,1),0 0 1.3em rgba(255,240,180,.8)}}
+@media(prefers-reduced-motion:reduce){.duo-glow{animation:none}}`
 
 // Optical spacing for one line of words. If the engine doesn't load, the words stay plain.
 async function letters(text: string, weight: number, track: number): Promise<{ c: string; em: number }[] | null> {
@@ -186,6 +193,7 @@ function halves(t: string) {
 
 const SLOT = { 1: 1.6, 2: 1, 3: 0.75 } // row height for each size, in units
 const EDGE = 10 // the list fades out inside the card's padding, so it never dims a resting line
+const SIDE = 14 // and it reaches into the side padding, so the glow isn't cut off
 
 /**
  * @framerSupportedLayoutWidth any
@@ -225,7 +233,8 @@ export function SkillsCard(props: { color: string; show: "fits" | "all"; seconds
             el.replaceChildren()
             for (const s of list as any[]) {
                 const row = document.createElement("div")
-                row.style.cssText = `position:absolute;left:0;top:${EDGE}px;width:100%;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.08;opacity:0;font-weight:${s.w};font-size:100px`
+                row.style.cssText = `position:absolute;left:${SIDE}px;top:${EDGE}px;width:calc(100% - ${SIDE * 2}px);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.08;opacity:0;font-weight:${s.w};font-size:100px`
+                if (s.glow) row.className = "duo-glow"
                 el.append(row)
                 s.row = row
                 const lean = FEEL[s.kind as Kind].slant ? 0.1 : 0
@@ -248,7 +257,7 @@ export function SkillsCard(props: { color: string; show: "fits" | "all"; seconds
         const fits = ROLES[duo.role].fits
         const set = show === "fits" ? all.filter((s) => fits.includes(s.t)) : all
         const place = (move: boolean) => {
-            const W = el.clientWidth
+            const W = el.clientWidth - SIDE * 2
             const H = el.clientHeight - EDGE * 2
             const big = W > 190
             const cap: any = big ? { 1: 42, 2: 30, 3: 24 } : { 1: 30, 2: 22, 3: 18 }
@@ -268,7 +277,7 @@ export function SkillsCard(props: { color: string; show: "fits" | "all"; seconds
                 s.row.style.height = `${s.h}px`
             }
             const n = set.length
-            const top = (((duo.step - (show === "fits" ? duo.from : 0)) % n) + n) % n
+            const top = (((show === "fits" ? duo.step - duo.from + duo.lap * STEPS : duo.step) % n) + n) % n
             const plan: any[] = []
             let y = 0
             for (let k = 0; k < n; k++) {
@@ -313,8 +322,9 @@ export function SkillsCard(props: { color: string; show: "fits" | "all"; seconds
     const edge = `linear-gradient(transparent, #000 ${EDGE}px, #000 calc(100% - ${EDGE * 2}px), transparent)`
     return (
         <div style={{ ...style, position: "relative", width: "100%", height: "100%", minHeight: 40, color, fontFamily: FONT, fontFeatureSettings: '"ss01"' }}>
+            <style>{GLOW}</style>
             <span style={hidden}>Skills: {SKILLS.map((s) => s.t).join(", ")}</span>
-            <div ref={box} aria-hidden="true" style={{ position: "absolute", inset: `-${EDGE}px 0`, overflow: "hidden", opacity: ready ? 1 : 0, transition: "opacity 400ms ease", WebkitMaskImage: edge, maskImage: edge }} />
+            <div ref={box} aria-hidden="true" style={{ position: "absolute", inset: `-${EDGE}px -${SIDE}px`, overflow: "hidden", opacity: ready ? 1 : 0, transition: "opacity 400ms ease", WebkitMaskImage: edge, maskImage: edge }} />
             <button
                 type="button"
                 aria-label="Pause the skills"

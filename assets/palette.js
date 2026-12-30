@@ -166,3 +166,32 @@ export function darkRoles({ color, colorDark, ink, inkDark, on = PAGE.dark } = {
     text: inkDark || ink ? readableText(inkDark || ink, { on, target: AA.text }) : null,
   };
 }
+
+// ---- The colour wash (DESIGN.md rule 23, docs/color-engine.md "The colour wash") ----
+// One formula for every washed video and photo: the frame goes grey, gets a light stretch, then is mapped through
+// three colours of one hue. The deep shade keeps the punch of the first video rule (Dec 27), the middle and the
+// highlights are the soft fade of the sheep photo study (Dec 30). Kunal picked the mix of the two on December 30.
+// Every wash is the same lightness and loudness at its stops, so a blue clip and a yellow one feel like a set;
+// only the hue changes. Input: a preset name below, or any colour (a project's `color`), which gives its hue.
+export const WASH = {
+  // [OKLCH lightness, chroma] at each stop. Chroma is lowered only where sRGB can't show it.
+  deep: [0.42, 0.13],
+  mid: [0.80, 0.06],
+  light: [0.96, 0.028],
+  stops: [0, 0.55, 1],   // where deep, mid and light sit along the grey (0 black, 1 white)
+  stretch: 0.005,        // clip 0.5% at each end of the grey before mapping, like an auto levels
+  // Video timing (seconds): washed until `washed`, eased (smoothstep) to natural by `natural`,
+  // then back into the wash over the last `back`, so the loop point goes wash to wash.
+  timing: { washed: 0.6, natural: 1.6, back: 1.0 },
+  // The named colours from the first video rule, kept as hues so old clips can be redone in their own colour.
+  // Warm hues (oranges, yellows) turn cream at the light end, so yellow stays here for reference and isn't used:
+  // the clips that were yellow are pink now (Rainbow Bubbles' own pink).
+  presets: { blue: 249, pink: 346, lavender: 300, mint: 165, yellow: 86 },
+};
+
+// The three colours of one wash, as "#rrggbb". `color` is a preset name or a hex.
+export function washFor(color = "blue") {
+  const H = typeof color === "number" ? color : WASH.presets[color] ?? (hexOk(color) ? toOklch(color)[2] : WASH.presets.blue);
+  const at = ([L, C]) => toHex(fitSrgb([L, C, H]));
+  return { hue: H, deep: at(WASH.deep), mid: at(WASH.mid), light: at(WASH.light), stops: WASH.stops, stretch: WASH.stretch, timing: WASH.timing };
+}

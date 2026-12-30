@@ -159,7 +159,9 @@ const FALLBACK: Nav = {
         {
             "label": "Sonoma",
             "href": "/sonoma",
-            "keywords": "painting landscape"
+            "keywords": "painting landscape",
+            "hidden": true,
+            "searchable": false
         },
         {
             "label": "Sensory Garden",
@@ -169,7 +171,9 @@ const FALLBACK: Nav = {
         {
             "label": "Summer House",
             "href": "/summer-house",
-            "keywords": "house"
+            "keywords": "house",
+            "hidden": true,
+            "searchable": false
         },
         {
             "label": "The Bay School Yearbook",
@@ -184,7 +188,9 @@ const FALLBACK: Nav = {
         {
             "label": "Major Studio 1",
             "href": "/majorstudio1",
-            "keywords": "parsons"
+            "keywords": "parsons",
+            "hidden": true,
+            "searchable": false
         },
         {
             "label": "Ceramics",

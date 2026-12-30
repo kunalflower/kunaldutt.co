@@ -26,8 +26,8 @@ const FEEL: Record<Kind, { track: number; slant: number; roll: string }> = {
 const SKILLS: { t: string; kind: Kind; w: number; size: 1 | 2 | 3; glow?: boolean }[] = [
     { t: "Design & technology", kind: "think", w: 600, size: 1 },
     { t: "Co-design", kind: "care", w: 400, size: 2 },
-    { t: "Physical computing", kind: "make", w: 700, size: 1 },
     { t: "Prototyping", kind: "make", w: 800, size: 2 },
+    { t: "Physical computing", kind: "make", w: 700, size: 1 },
     { t: "3D printing", kind: "make", w: 700, size: 1 },
     { t: "Design research", kind: "think", w: 500, size: 3 },
     { t: "Lighting design", kind: "think", w: 300, size: 2, glow: true },

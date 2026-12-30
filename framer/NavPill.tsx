@@ -423,14 +423,14 @@ export default function NavPill(props: Props) {
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
     // Which look: the Look setting, unless this visit asked to try one (add ?nav=blend or ?nav=solid to any address).
-    const [look, setLook] = useState<Look>(props.look || "solid")
+    const [look, setLook] = useState<Look>(props.look || "blend")
     useEffect(() => {
         let tried: string | null = null
         try {
             tried = new URLSearchParams(window.location.search).get("nav") || sessionStorage.getItem("np-look")
             if (tried === "blend" || tried === "solid") sessionStorage.setItem("np-look", tried)
         } catch (e) {}
-        setLook(tried === "blend" || tried === "solid" ? tried : props.look || "solid")
+        setLook(tried === "blend" || tried === "solid" ? tried : props.look || "blend")
     }, [props.look])
     const blend = look === "blend"
 
@@ -1172,6 +1172,6 @@ addPropertyControls(NavPill, {
     nameWeight: { type: ControlType.Number, title: "Name weight", defaultValue: 200, min: 100, max: 400, step: 10 },
     desktopFrom: { type: ControlType.Number, title: "Desktop from", defaultValue: 900, min: 600, max: 1400, step: 10, unit: "px" },
     previewPath: { type: ControlType.String, title: "Preview as", defaultValue: "", placeholder: "e.g. /presidio (test pages only)" },
-    look: { type: ControlType.Enum, title: "Look", options: ["solid", "blend"], optionTitles: ["Today", "Blend"], defaultValue: "solid", displaySegmentedControl: true },
+    look: { type: ControlType.Enum, title: "Look", options: ["solid", "blend"], optionTitles: ["Solid", "Blend"], defaultValue: "blend", displaySegmentedControl: true },
     intro: { type: ControlType.Boolean, title: "Intro", defaultValue: false, enabledTitle: "Once per visit", disabledTitle: "Off" },
 })

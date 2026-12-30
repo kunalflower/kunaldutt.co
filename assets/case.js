@@ -2,6 +2,7 @@
 // Used by cases/<slug>/index.html and, by URL, by the KunalCase Framer component.
 import { ROOT, esc, getText, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
+import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
 import { applyPill, darkRoles, readableText, AA } from "./palette.js?v=20261229a";
 
@@ -145,7 +146,7 @@ export function renderCase(root, src, base) {
   const { data: d, body } = parse(src);
   if (!document.getElementById("cs-css")) {
     const st = document.createElement("style"); st.id = "cs-css";
-    st.textContent = `@font-face{font-family:"Jost KD";src:url(${ROOT}fonts/Jost-VF.woff2) format("woff2");font-weight:100 900;font-display:swap}` + CSS;
+    st.textContent = `@font-face{font-family:"Jost KD";src:url(${ROOT}fonts/Jost-VF.woff2) format("woff2");font-weight:100 900;font-display:swap}` + followDevice(CSS);
     document.head.appendChild(st);
   }
   const slides = Array.isArray(d.slides) ? d.slides : [];

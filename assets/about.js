@@ -2,6 +2,7 @@
 // Everything is scoped under .ab; type comes from the --h1 / --body ... variables that loadType() sets.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
+import { followDevice } from "./dark.js?v=20261230b";
 import { readableText, PAGE } from "./palette.js?v=20261229a";
 
 const CSS = `
@@ -71,6 +72,7 @@ body[framestack-theme="dark"] .ab-years,body[data-framer-theme="dark"] .ab-years
 body[framestack-theme="dark"] .ab-work a,body[data-framer-theme="dark"] .ab-work a{--p:var(--pc-d,var(--pc,var(--ab-ink)))}
 
 .ab-foot{font:var(--fine);letter-spacing:var(--fine-tracking);color:var(--ab-soft);margin:40px 0 0}
+.ab-foot a{color:inherit}
 
 @media (max-width:720px){
   .ab-route{grid-template-columns:1fr;row-gap:28px}
@@ -104,7 +106,7 @@ export function renderAbout(root, d) {
   if (!document.getElementById("ab-css")) {
     const st = document.createElement("style");
     st.id = "ab-css";
-    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + CSS;
+    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + followDevice(CSS);
     document.head.appendChild(st);
   }
   const schools = d.schools || [];

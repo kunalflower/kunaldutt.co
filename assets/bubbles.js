@@ -2,8 +2,9 @@
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
+import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
-import { applyPill } from "./palette.js?v=20261227b";
+import { applyPill, readableText, AA } from "./palette.js?v=20261229a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -17,7 +18,7 @@ const CSS = `
 .bb *{box-sizing:border-box}
 body[framestack-theme="dark"] .bb,body[data-framer-theme="dark"] .bb{--bb-blue:#91C2EE}
 .bb[data-ink]{--bb-ink:var(--bb-c);--bb-blue:var(--bb-c)}
-body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[data-ink]{--bb-ink:var(--bb-cd);--bb-blue:var(--bb-cd)}
+body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[data-ink]{--bb-ink:var(--bb-cd);--bb-blue:var(--bb-cd);--bb-soft:color-mix(in srgb,var(--bb-ink) 70%,transparent)}
 .bb-kicker{font:var(--label);letter-spacing:var(--label-tracking);color:var(--bb-soft);margin:0 0 12px}
 .bb-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .bb-title{font:var(--title);letter-spacing:var(--title-tracking);margin:0}
@@ -64,6 +65,8 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-week figcaption{font:var(--fine);color:var(--bb-soft);margin:8px 2px 0}
 .bb-ideas{background:var(--bb-card);border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:clamp(8px,1.6vw,18px) clamp(14px,2.6vw,32px);text-align:center}
 .bb-ideas span{font-weight:400;line-height:1.1;letter-spacing:-0.01em;white-space:nowrap}
+.bb-ideas span[style*="--c:"]{color:var(--c)}
+body[framestack-theme="dark"] .bb-ideas span[style*="--c:"],body[data-framer-theme="dark"] .bb-ideas span[style*="--c:"]{color:var(--cd,var(--c))}
 .bb-ideas .big{flex-basis:100%;order:0;font-weight:400;letter-spacing:-0.03em}
 .bb-ideas .big b{font-weight:400;color:#6FA3D8}.bb-ideas .big i{font-style:normal;color:#D9505A}
 .bb-next{display:block;margin:clamp(56px,8vw,96px) 0 0;background:var(--bb-card);border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);padding:clamp(24px,3.5vw,40px);color:inherit;text-decoration:none}
@@ -72,6 +75,7 @@ body[framestack-theme="dark"] .bb[data-ink],body[data-framer-theme="dark"] .bb[d
 .bb-next p{font:var(--body);color:var(--bb-soft);margin:10px 0 0;max-width:56ch}
 .bb-next:hover h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .bb-foot{font:var(--fine);color:var(--bb-soft);margin:48px 0 0}
+.bb-foot a{color:inherit}
 @media (max-width:820px){
   .bb-hero{grid-template-columns:1fr}
   .bb-facts,.bb-week{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -116,7 +120,7 @@ export function renderBubbles(root, d) {
   if (!document.getElementById("bb-css")) {
     const st = document.createElement("style");
     st.id = "bb-css";
-    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + CSS;
+    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + followDevice(CSS);
     document.head.appendChild(st);
   }
   const maxBlower = 255, maxWheel = 15;
@@ -170,7 +174,7 @@ export function renderBubbles(root, d) {
     ${d.ideas ? `<h2 class="bb-h">${esc(d.ideas.title)}</h2>
     ${d.ideas.intro ? `<p class="bb-lede">${esc(d.ideas.intro)}</p>` : ""}
     <div class="bb-ideas" role="list">${d.ideas.words.map(w => w.c
-      ? `<span role="listitem" style="color:${esc(w.c)};font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))">${esc(w.t)}</span>`
+      ? `<span role="listitem" style="--c:${esc(w.c)};--cd:${esc(readableText(w.c, { target: AA.large }))};font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))">${esc(w.t)}</span>`
       : `<span role="listitem" class="big" style="font-size:calc(${w.s} * clamp(1rem,1.9vw,1.5rem))"><b>So many</b> <i>ideas…</i></span>`).join("")}</div>` : ""}
 
     ${d.next ? `<a class="bb-next" href="${esc(d.next.href)}"><p class="bb-kicker">${esc(d.next.label)}</p><h3>${esc(d.next.title)} ${chevron("right")}</h3><p>${esc(d.next.about)}</p></a>` : ""}

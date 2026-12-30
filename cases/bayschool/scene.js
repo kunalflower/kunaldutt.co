@@ -6,6 +6,7 @@
 // its size and the open book turns in from 45°. BOLD = false keeps only the stack.
 // The page ends as the 2023 page did, on the whole line drawing, inverted to cover blue
 // on the page itself, running edge to edge and draws itself as you arrive. Reduced motion shows it all still.
+import { isDark } from "../../assets/dark.js?v=20261230b";
 const BOLD = true;
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -96,7 +97,7 @@ export default function scene(root, base) {
     if (cover) {
       // Flying in, the cover multiplies onto the page so its white mount drops away
       // and only the book crosses the photo above. It lands as a normal card.
-      const e = ease(enter(cover, vh)), dark = !!document.querySelector('[framestack-theme="dark"],[data-framer-theme="dark"]');
+      const e = ease(enter(cover, vh)), dark = isDark();
       cover.style.transform = `scale(${4 - 3 * e})`;
       cover.style.opacity = dark ? clamp((e - .4) / .5) : clamp(e * 1.6);
       cover.style.mixBlendMode = e < .985 && !dark ? "multiply" : "";

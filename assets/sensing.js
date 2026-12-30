@@ -4,6 +4,7 @@
 // Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
 import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
+import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
 
 const C = { color: "#2A62B8", colorDark: "#9CC3F5", ink: "#8A2E62", inkDark: "#F0B6D3" };
@@ -63,6 +64,7 @@ body[framestack-theme="dark"] .rs,body[data-framer-theme="dark"] .rs{--rs-c:${C.
 .rs-next p{font:var(--body);color:var(--rs-soft);margin:10px 0 0;max-width:56ch}
 .rs-next:hover h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .rs-foot{font:var(--fine);color:var(--rs-soft);margin:48px 0 0}
+.rs-foot a{color:inherit}
 @media (max-width:860px){.rs-hero{grid-template-columns:1fr}.rs-play{grid-template-columns:1fr}.rs-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
 
@@ -172,7 +174,7 @@ export const mountCase = root => reveal(root, async () => {
   await loadType();
   if (!document.getElementById("rs-css")) {
     const st = document.createElement("style"); st.id = "rs-css";
-    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + CSS;
+    st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + followDevice(CSS);
     document.head.appendChild(st);
   }
   root.innerHTML = `

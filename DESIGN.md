@@ -2,6 +2,16 @@
 
 The rules kunaldutt.co follows. Each one came from something that looked wrong on the live site. Check a change against this list before it ships, whoever makes it, person or AI.
 
+## Principles
+
+When a new page or idea isn't covered below, these decide it. The rules further down are how they work out in detail, and they can change. These shouldn't need to.
+
+1. **The work brings the colour.** The site is quiet, and each project colours its own page and nav.
+2. **One of everything.** One typeface, one shadow, one hover, one nav. A new thing starts from a part that exists.
+3. **Readable first.** Words reach 4.5:1 and icons and big titles 3:1, in light and dark mode, whatever is behind them.
+4. **Quiet comes from space and size.** Not from lines, boxes or faded text.
+5. **Glass is only for what floats.** The nav, its menu, and the one card over the circles on Work. Everything else is solid. If glass goes out of style, the material changes and the rest of the system stays.
+
 ## Shared values
 
 These live in one place each. Change them there, never per element.
@@ -35,6 +45,12 @@ These live in one place each. Change them there, never per element.
 11. **Writing.** No colons in the user's copy. Short sentences are fine. Keep the user's own words, change as little as possible, never invent facts, and skip the "not X, it's Y" turn of phrase.
 12. **Things on the nav's line move with the nav.** The back-to-top button copies the pill's size, its parts and its 32px from the bottom, and hides when the pill hides (`data-np-hidden`).
 13. **The pill is Ultra Blue, and a project tints it.** Main pages keep Kunal Ultra Blue. A project page's pill takes the project's hue at Ultra Blue's lightness and loudness (OKLCH 78.9%, chroma 0.121), so every pill is a relative of the main one. Never the screen's limit: Ultra Blue only stays soft because blue's most vivid point sits dark, and the same push turns greens and yellows neon. Dark mode shows it at 80%, like the Ultra Blue token. The engine is `assets/palette.js`, called by `case.js` with the page's `color` and `color_dark`. (Tried and dropped, December 27: a pill that wears the page's background. On pale pages it disappeared.)
+    **13b. Blend, the nav as glass** (`framer/NavPill.tsx`, the Look setting, off until Kunal turns it on). One piece of tinted glass with no chips inside. A page's nav is one of three:
+    - **Kunal Ultra Blue** on main pages, and wherever there is no project colour.
+    - **The project's hue** on a project page. Every part comes from that one hue at fixed lightness and chroma, so any colour reads the same.
+    - **Clear** with white icons, for a page that is its own artwork (rule 15). Set `"tone": "clear"` on the page in `data/nav.json`.
+
+    The glass is adaptive. `contrast()` and `brightness()` in the backdrop filter lift dark spots behind it (and quiet bright ones on clear glass) before the tint goes on. That lets the light mode tint be 70% and still reach 3:1 for icons over pure black, where a plain tint would need 84%. If you change the tint, check black, white and a photo again. People who ask their device for less transparency or more contrast get a solid nav. Try it on any page with `?nav=blend`, and `?nav=solid` to go back.
 14. **A page's colours come off when it goes.** Framer swaps pages in place, so anything a page sets on `<html>` or `<body>` (`--kd-page`, the pill's colour) is removed when the page's root leaves. See [docs/color-engine.md](docs/color-engine.md).
 15. **Faithful to the original.** A page that rebuilds an older piece (a paper, the 2023 Readymag page) follows how the original looked, and that look overrides dark mode. The Future of Art essay is black from top to bottom with white text, like the paper. Set it in Jost even where the original used Futura.
 16. **Other people's art.** Caption it with the title, year and artist, credit the copyright holder, and link to where the original lives. About 1600px on the long edge, sharp on a phone or a Mac and no bigger. Put it with the writing that discusses it. Strip location and camera data from every photo.

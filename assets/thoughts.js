@@ -59,6 +59,9 @@ body[data-framer-theme="dark"] .th-toc summary,body[framestack-theme="dark"] .th
 /* Slides away with the nav pill (NavPill sets data-np-hidden), same distance and easing. */
 .th-top{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 body[data-np-hidden] .th-top{transform:translateY(117px)}
+/* When the nav wears Blend (NavPill sets data-np-look and its --np-* values on body), this wears it too. */
+body[data-np-look="blend"] .th-top{background:var(--np-fill);box-shadow:var(--np-rim);-webkit-backdrop-filter:var(--np-bar);backdrop-filter:var(--np-bar)}
+body[data-np-look="blend"] .th-top span{background:none;box-shadow:none;color:var(--np-ink)}
 .th-top[hidden]{display:none}
 .th-top:focus-visible{outline:2px solid #466F9D;outline-offset:4px}
 `;

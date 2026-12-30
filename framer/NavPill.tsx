@@ -36,6 +36,35 @@ const on = { background: "transparent", color: BG }
 const offRound = { background: BG, color: PILL_ICON }
 const offWord = { background: CHIP, color: PILL_ICON }
 
+// ---- Blend: the glass look (DESIGN.md, "Blend"). One piece of tinted glass with no chips inside. ----
+// Every colour comes from one hue: --kd-pill-fill when the page has a project colour, Kunal Ultra Blue when it
+// doesn't. Lightness and chroma are fixed, so every hue reads the same. A page that is its own artwork
+// (tone "clear" in data/nav.json) gets clear glass with white icons instead.
+// Adaptive: contrast + brightness lift dark spots behind the glass before the tint goes on (and quiet bright
+// ones on clear glass), so it can stay see-through and still read over any photo. No script, works in Safari.
+const HUE = (l: number, c: number, a = 1) => `oklch(from var(--kd-pill-fill, color(display-p3 .541 .747 1)) ${l} ${c} h${a < 1 ? ` / ${a}` : ""})`
+const V = {
+    // Browsers without relative colours keep the page's own pill colour and Kunal's deep blue ink.
+    base: "--np-fill:var(--kd-pill-fill,#91C2EE);--np-ink:#044D7E;--np-text:#044D7E;--np-name:#044D7E;--np-panel:#DCECFD;--np-sheet:#DCECFD;--np-solid:#DCECFD;--np-field:rgba(255,255,255,.35);--np-bar:blur(9px) contrast(.45) brightness(1.38) saturate(220%);--np-soft:blur(16px) contrast(.45) brightness(1.38) saturate(220%);--np-rim:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);--np-scrim:rgba(31,41,55,.06);--np-knob:none",
+    light: `--np-fill:${HUE(0.789, 0.121, 0.7)};--np-ink:${HUE(0.405, 0.1)};--np-text:${HUE(0.405, 0.1)};--np-name:${HUE(0.405, 0.1)};--np-panel:${HUE(0.9, 0.05, 0.74)};--np-sheet:${HUE(0.915, 0.045, 0.78)};--np-solid:${HUE(0.93, 0.035)}`,
+    baseDark: "--np-ink:#0A0A0B;--np-text:#fff;--np-name:#91C2EE;--np-panel:#162A42;--np-sheet:#102032;--np-solid:#102032;--np-field:rgba(10,10,11,.15);--np-bar:blur(9px) saturate(140%);--np-soft:blur(16px) saturate(140%);--np-rim:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.4);--np-scrim:rgba(0,0,0,.2)",
+    dark: `--np-fill:${HUE(0.789, 0.121, 0.8)};--np-ink:#0A0A0B;--np-text:#fff;--np-name:${HUE(0.8, 0.09)};--np-panel:${HUE(0.27, 0.045, 0.78)};--np-sheet:${HUE(0.235, 0.04, 0.83)};--np-solid:${HUE(0.2, 0.035)}`,
+    clear: "--np-fill:rgba(64,64,64,.25);--np-ink:#fff;--np-text:#fff;--np-name:#fff;--np-panel:rgba(28,28,28,.66);--np-sheet:rgba(20,20,20,.72);--np-solid:#141414;--np-field:rgba(255,255,255,.12);--np-bar:blur(9px) contrast(.55) brightness(.6) saturate(0);--np-soft:blur(16px) saturate(0);--np-rim:inset 0 0 0 1px rgba(255,255,255,.26),0 6px 24px rgba(0,0,0,.4);--np-scrim:rgba(0,0,0,.2);--np-knob:grayscale(1)",
+}
+// The nav itself, and the page's body, so things that copy the pill (Thoughts' back to top) can use the same values.
+const blendSel = (body: string) => `${body} .np-b,${body}[data-np-look="blend"]`
+const DARK_SEL = `${blendSel('body[framestack-theme="dark"]')},${blendSel('body[data-framer-theme="dark"]')}`
+const DEVICE_SEL = blendSel('body:not([framestack-theme="light"]):not([data-framer-theme="light"])')
+const CLEAR_SEL = '.np-clear.np-clear.np-clear.np-clear,body[data-np-look][data-np-look][data-np-look="blend"][data-np-tone="clear"]'
+const REL = "@supports (color:oklch(from red l c h))"
+const BLEND_CSS = `.np-b,body[data-np-look="blend"]{${V.base}}${REL}{.np-b,body[data-np-look="blend"]{${V.light}}}
+${DARK_SEL}{${V.baseDark}}${REL}{${DARK_SEL}{${V.dark}}}
+@media (prefers-color-scheme:dark){${DEVICE_SEL}{${V.baseDark}}${REL}{${DEVICE_SEL}{${V.dark}}}}
+${CLEAR_SEL}{${V.clear}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.np-b .np-glass{background:linear-gradient(var(--np-fill),var(--np-fill)),var(--np-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.np-b .np-pane{background:var(--np-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.np-b .np-field::placeholder{color:currentColor;opacity:.75}`
+type Look = "solid" | "blend"
+
 // Geometry (matches the live pill): buttons 45, padding 4, so the pill is 53 with radius 26.5.
 const B = 45
 const PAD = 4
@@ -43,7 +72,7 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }
+type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; tone?: "clear"; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
 // FALLBACK:START (generated from data/nav.json by scripts/sync-nav-fallback.py, do not edit by hand)
@@ -62,6 +91,12 @@ const FALLBACK: Nav = {
         {
             "label": "About",
             "href": "/about"
+        },
+        {
+            "label": "Thoughts",
+            "href": "/thoughts",
+            "keywords": "writing essays papers blog",
+            "pieces": true
         },
         {
             "label": "Contact",
@@ -112,6 +147,11 @@ const FALLBACK: Nav = {
             "keywords": "bubble machine arduino"
         },
         {
+            "label": "Rainbow Sensing",
+            "href": "/rainbowsensing",
+            "keywords": "radar base electronics esp32 bubble"
+        },
+        {
             "label": "Snoopy",
             "href": "/snoopy",
             "keywords": "painting"
@@ -145,6 +185,79 @@ const FALLBACK: Nav = {
             "label": "Major Studio 1",
             "href": "/majorstudio1",
             "keywords": "parsons"
+        },
+        {
+            "label": "Ceramics",
+            "href": "/ceramics",
+            "keywords": "clay pottery wheel glaze college of marin summer"
+        },
+        {
+            "label": "Butterfly Manifesto",
+            "href": "/butterfly-manifesto",
+            "keywords": "paper milkweed servo manifesto"
+        },
+        {
+            "label": "How this site was made",
+            "href": "/colophon",
+            "keywords": "colophon jost futura optical spacing framer github claude",
+            "back": "/about",
+            "backLabel": "About",
+            "hidden": true
+        },
+        {
+            "label": "Intentional fatherhood",
+            "href": "/thoughts/intentional-fatherhood",
+            "keywords": "thoughts essay gay fathers fatherhood surrogacy adoption",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
+        },
+        {
+            "label": "School design in India",
+            "href": "/thoughts/school-design-india",
+            "keywords": "thoughts essay india schools architecture children",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
+        },
+        {
+            "label": "Designing for Children",
+            "href": "/thoughts/designing-for-children",
+            "keywords": "thoughts essay children child development human centered design",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
+        },
+        {
+            "label": "The future of art in the United States",
+            "href": "/thoughts/future",
+            "keywords": "thoughts essay mapplethorpe queer art",
+            "tone": "clear",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
+        },
+        {
+            "label": "Minimalism is a force for good",
+            "href": "/thoughts/minimalism",
+            "keywords": "thoughts essay asawa hesse chave minimalism",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
+        },
+        {
+            "label": "American Progress",
+            "href": "/thoughts/american-progress",
+            "keywords": "thoughts essay american progress gast manifest destiny columbia mask of elegance",
+            "back": "/thoughts",
+            "backLabel": "Thoughts",
+            "hidden": true,
+            "searchable": false
         }
     ]
 }
@@ -255,6 +368,7 @@ interface Props {
     desktopFrom: number
     previewPath: string
     intro?: boolean
+    look?: Look
     style?: CSSProperties
 }
 
@@ -308,6 +422,17 @@ export default function NavPill(props: Props) {
     }
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     useFont()
+    // Which look: the Look setting, unless this visit asked to try one (add ?nav=blend or ?nav=solid to any address).
+    const [look, setLook] = useState<Look>(props.look || "solid")
+    useEffect(() => {
+        let tried: string | null = null
+        try {
+            tried = new URLSearchParams(window.location.search).get("nav") || sessionStorage.getItem("np-look")
+            if (tried === "blend" || tried === "solid") sessionStorage.setItem("np-look", tried)
+        } catch (e) {}
+        setLook(tried === "blend" || tried === "solid" ? tried : props.look || "solid")
+    }, [props.look])
+    const blend = look === "blend"
 
     const [mounted, setMounted] = useState(false)
     // Some pages place the shared nav more than once (one per layout). Only one pill may show:
@@ -396,6 +521,13 @@ export default function NavPill(props: Props) {
     const section = nav.sections.find((s) => s.href && clean(s.href) === path)
     // Pages that live inside a section (e.g. CV under Contact) show their own label.
     const child = section ? undefined : nav.sections.flatMap((s) => s.children || []).find((c) => isAt(c, path))
+    const clear = blend && !!project && project.tone === "clear"
+    useEffect(() => {
+        if (!blend || !owner || isCanvas) return
+        document.body.setAttribute("data-np-look", "blend")
+        if (clear) document.body.setAttribute("data-np-tone", "clear")
+        return () => { document.body.removeAttribute("data-np-look"); document.body.removeAttribute("data-np-tone") }
+    }, [blend, clear, owner])
     const pageLabel = section ? section.label : child ? child.label : path.replace(/^\//, "").replace(/[-_]/g, " ")
     useEffect(() => {
         let gone = false
@@ -732,12 +864,14 @@ export default function NavPill(props: Props) {
     }
 
     const dark = theme === "dark"
-    const ink = dark ? "#F2F1ED" : "color(display-p3 .27451 .435294 .615686)" // Dark Blue #466F9D in P3 ("dark blue v3", the "I'm a Designer" tile), not black
+    const ink = blend ? "var(--np-text)" : dark ? "#F2F1ED" : "color(display-p3 .27451 .435294 .615686)" // Dark Blue #466F9D in P3 ("dark blue v3", the "I'm a Designer" tile), not black
     // The site's own page background tokens (Framer: 3f01bec1), not a separate cream.
     const sheetBg = dark ? "#121212" : "#F5F5F5"
     // 5% see-through with a light blur, so the page shows faintly behind the menu instead of being smeared flat.
     const panelBg = dark ? "rgba(30,35,42,.95)" : "rgba(255,255,255,.95)"
-    const fieldBg = dark ? "#262B33" : "#FFFFFF"
+    const fieldBg = blend ? "var(--np-field)" : dark ? "#262B33" : "#FFFFFF"
+    const nameInk = blend ? "var(--np-name)" : NAME_BLUE
+    const dotInk = blend ? "currentColor" : dark ? "#91C2EE" : BLUE
 
     // While the phone menu is open, paint the page and Safari's bars the sheet colour,
     // so the project's own colour doesn't show above and below the menu.
@@ -745,9 +879,18 @@ export default function NavPill(props: Props) {
         if (!open || wide) return
         const html = document.documentElement
         const body = document.body
+        // On glass, Safari's bars take the solid version of the menu's own tint.
+        let paint = sheetBg
+        if (blend && rootEl.current) {
+            const probe = document.createElement("i")
+            probe.style.color = "var(--np-solid)"
+            rootEl.current.appendChild(probe)
+            paint = getComputedStyle(probe).color
+            probe.remove()
+        }
         const prev = [html.style.backgroundColor, body.style.backgroundColor]
-        html.style.backgroundColor = sheetBg
-        body.style.backgroundColor = sheetBg
+        html.style.backgroundColor = paint
+        if (!blend) body.style.backgroundColor = paint
         let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
         const created = !meta
         if (!meta) {
@@ -756,14 +899,14 @@ export default function NavPill(props: Props) {
             document.head.appendChild(meta)
         }
         const prevMeta = meta.content
-        meta.content = sheetBg
+        meta.content = paint
         return () => {
             html.style.backgroundColor = prev[0]
             body.style.backgroundColor = prev[1]
             if (created) meta!.remove()
             else meta!.content = prevMeta
         }
-    }, [open, wide, sheetBg])
+    }, [open, wide, sheetBg, blend, clear, dark])
 
     const srOnly: CSSProperties = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }
     const q = query.trim().toLowerCase()
@@ -777,16 +920,18 @@ export default function NavPill(props: Props) {
 
     const font: CSSProperties = { fontFamily: '"Jost KD", Futura, Jost, sans-serif', fontFeatureSettings: '"ss01"' }
     const btnBase: CSSProperties = { ...font, border: 0, padding: 0, margin: 0, cursor: "pointer", font: "inherit", color: "inherit", background: "none" }
-    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, boxShadow: RING, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", ...offRound }
-    const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 35, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord }
+    // Blend: no chips. Icons and words sit straight on the glass.
+    const bare: CSSProperties | null = blend ? { background: "transparent", color: "var(--np-ink)", boxShadow: "none" } : null
+    const chip: CSSProperties = { ...btnBase, width: B, height: B, borderRadius: R_BTN, boxShadow: RING, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", ...offRound, ...bare }
+    const word: CSSProperties = { ...btnBase, height: B, padding: "0 12px", borderRadius: R_BTN, boxShadow: RING, fontSize: 35, fontWeight: 400, lineHeight: 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, textDecoration: "none", flex: "none", ...offWord, ...bare, ...(blend ? { padding: "0 8px" } : null) }
 
 
     // Matches the live switch: Card/Background track, white knob, filled sun or moon.
     const KNOB = B - PAD * 2
     const TRACK = 81
     const themeSwitch = (
-        <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: TRACK, height: B, borderRadius: R_BTN, background: CHIP, boxShadow: "0 2px 8px rgba(0,0,0,.1)", flex: "none" }}>
-            <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
+        <button type="button" className="np-chip np-btn" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={dark} style={{ ...btnBase, position: "relative", width: TRACK, height: B, borderRadius: R_BTN, background: blend ? "var(--np-field)" : CHIP, boxShadow: blend ? "none" : "0 2px 8px rgba(0,0,0,.1)", marginRight: blend ? 4 : 0, flex: "none" }}>
+            <span style={{ position: "absolute", top: PAD, left: dark ? TRACK - PAD - KNOB : PAD, width: KNOB, height: KNOB, borderRadius: KNOB / 2, background: "#fff", filter: blend ? "var(--np-knob)" : undefined, boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", alignItems: "center", justifyContent: "center", transition: "left .2s cubic-bezier(.4,1.2,.6,1)" }}>
                 {dark ? <Icon d={P.moon} size={22} color="#466F9D" /> : <Icon d={P.sun} size={25} color="#E3BA59" />}
             </span>
         </button>
@@ -810,13 +955,13 @@ export default function NavPill(props: Props) {
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const pill = (
-        <div ref={pillEl} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, transition: "background-color .25s", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...font }}>
+        <div ref={pillEl} className={blend ? "np-glass" : undefined} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, transition: "background-color .25s", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...(blend ? { background: "var(--np-fill)", boxShadow: "var(--np-rim)", WebkitBackdropFilter: "var(--np-bar)", backdropFilter: "var(--np-bar)" } : null), ...font }}>
             {open ? (
                 <>
                     {!searching ? themeSwitch : null}
                     {/* One dynamic pill: the "search" button stretches into the field itself.
                         The input is always mounted so the tap can focus it at once (on phones the keyboard rises). */}
-                    <div style={{ ...word, position: "relative", cursor: "text", padding: searching ? "0 4px 0 14px" : "0 14px 0 12px", flex: searching ? "1 1 auto" : "none", minWidth: 0, gap: searching ? 10 : 8, ...(searching ? { background: fieldBg, color: ink } : offWord) }}>
+                    <div style={{ ...word, position: "relative", cursor: "text", padding: searching ? "0 4px 0 14px" : "0 14px 0 12px", flex: searching ? "1 1 auto" : "none", minWidth: 0, gap: searching ? 10 : 8, ...(searching ? { background: fieldBg, color: blend ? "var(--np-ink)" : ink } : blend ? null : offWord), ...(blend && searching ? { boxShadow: "inset 0 0 0 1px currentColor" } : null) }}>
                             {!searching ? <button type="button" className="np-btn" aria-label="Search" onClick={() => { field.current && field.current.focus({ preventScroll: true }); setSearching(true); setQuery("") }} style={{ ...btnBase, position: "absolute", inset: 0, borderRadius: R_BTN, zIndex: 1 }} /> : null}
                             <span style={{ display: "flex", opacity: searching ? 0.6 : 1 }}><Icon d={P.search} size={searching ? 20 : 26} /></span>
                             {!searching ? <span aria-hidden="true">search</span> : null}
@@ -834,19 +979,19 @@ export default function NavPill(props: Props) {
                 </A>
             ) : (
                 <>
-                    <A href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound) }}>
+                    <A href="/" className="np-chip np-btn" aria-label="Home" aria-current={isHome ? "page" : undefined} style={{ ...chip, ...(isHome ? on : offRound), ...bare }}>
                         <Icon d={P.house} size={32} />
                     </A>
                     {stage < 2 ? null : isHome ? (
                         <A href={workHref} className={`np-chip np-btn${props.intro ? " np-in" : ""}`} style={word}>{sp("work", 400, 0, true)}</A>
                     ) : (
-                        <button type="button" className={`np-chip np-btn${props.intro ? " np-in" : ""}`} onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on }}>
+                        <button type="button" className={`np-chip np-btn${props.intro ? " np-in" : ""}`} onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on, ...bare }}>
                             {sp(pageLabel.toLowerCase(), 400, 0, true)}
                         </button>
                     )}
                 </>
             )}
-            {stage < 1 && !open && !project ? null : <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound) }}>
+            {stage < 1 && !open && !project ? null : <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound), ...bare }}>
                 <Icon d={open ? P.x : P.list} size={26} />
             </button>}
         </div>
@@ -866,7 +1011,7 @@ export default function NavPill(props: Props) {
                             style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, minHeight: 48, fontSize: size, lineHeight: 1.15, fontWeight: 500, letterSpacing: "-0.02em", textAlign: "left", color: ink, textDecoration: "none", textTransform: isPage(i) ? "lowercase" : undefined }}
                         >
                             {sp(isPage(i) ? i.label.toLowerCase() : i.label, 500, -0.02)}
-                            {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} /> : null}
+                            {current ? <span style={{ flex: "none", width: 8, height: 8, borderRadius: 4, background: dotInk }} /> : null}
                         </Link>
                         {isOpen && i.children ? (
                             <ul style={{ listStyle: "none", margin: "4px 0 8px", padding: 0, display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
@@ -887,9 +1032,9 @@ export default function NavPill(props: Props) {
     )
 
     const name = wide ? (
-        <p style={{ margin: 0, lineHeight: 1, color: NAME_BLUE, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
+        <p style={{ margin: 0, lineHeight: 1, color: nameInk, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
     ) : (
-        <p style={{ margin: 0, color: NAME_BLUE, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
+        <p style={{ margin: 0, color: nameInk, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
             <span style={srOnly}>Kunal Dutt</span>
             <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>{nameWord("Kunal")}</span>
             <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>{nameWord("Dutt")}</span>
@@ -902,8 +1047,8 @@ export default function NavPill(props: Props) {
 
     // Desktop: a wide panel above the pill. Name | pages (contact opens in place, like on phones) | every project.
     // Radii stay concentric: panel 34.5 = search field 26.5 + 8 inset.
-    const muted: CSSProperties = { fontSize: 14, fontWeight: 500, letterSpacing: 0, textTransform: "lowercase", opacity: 0.55, margin: "0 0 12px" }
-    const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dark ? "#91C2EE" : BLUE }} />
+    const muted: CSSProperties = { fontSize: 14, fontWeight: 500, letterSpacing: 0, textTransform: "lowercase", opacity: blend ? 1 : 0.55, margin: "0 0 12px" }
+    const dot = <span style={{ flex: "none", width: 7, height: 7, borderRadius: 4, background: dotInk }} />
     const row = (i: Item, size: number, weight: number, minH: number, lower = false) => (
         <li key={i.label + (i.href || "")}>
             <Link href={i.href} className="np-link" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: minH, fontSize: size, fontWeight: weight, lineHeight: 1.15, letterSpacing: size > 24 ? "-0.02em" : 0, color: ink, textDecoration: "none", textTransform: lower || isPage(i) ? "lowercase" : undefined }}>
@@ -919,7 +1064,7 @@ export default function NavPill(props: Props) {
     const deskPanel = (
         <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1.05fr) minmax(160px, .8fr) minmax(280px, 1.5fr)", columnGap: 48, padding: "28px 28px 20px" }}>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
-                <p style={{ margin: 0, color: NAME_BLUE, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
+                <p style={{ margin: 0, color: nameInk, fontSize: 68, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
                     <span style={srOnly}>Kunal Dutt</span>
                     <span aria-hidden="true" style={{ display: "block" }}>{nameWord("Kunal")}</span>
                     <span aria-hidden="true" style={{ display: "block" }}>{nameWord("Dutt")}</span>
@@ -978,16 +1123,16 @@ export default function NavPill(props: Props) {
 
     const overlay = !open ? null : wide ? (
         <>
-            <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
-            <nav aria-label="Site menu" className="np-pop" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: panelBg, color: ink, backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+            <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: blend ? "var(--np-scrim)" : dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
+            <nav aria-label="Site menu" className="np-pop np-pane" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: blend ? "var(--np-panel)" : panelBg, color: ink, backdropFilter: blend ? "var(--np-soft)" : "blur(6px)", WebkitBackdropFilter: blend ? "var(--np-soft)" : "blur(6px)", boxShadow: blend ? "var(--np-rim)" : "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
                 {deskPanel}
             </nav>
         </>
     ) : (
         <>
             {/* Backdrop larger than the screen so a panned page never peeks out above the keyboard */}
-            <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, top: "-100vh", bottom: "-100vh", background: sheetBg, zIndex: 2147482999 }} />
-            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: sheetBg, color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, top: "-100vh", bottom: "-100vh", background: blend ? (kb ? "var(--np-solid)" : "transparent") : sheetBg, zIndex: 2147482999 }} />
+            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet np-pane" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: blend ? (kb ? "var(--np-solid)" : "var(--np-sheet)") : sheetBg, ...(blend && !kb ? { WebkitBackdropFilter: "var(--np-soft)", backdropFilter: "var(--np-soft)" } : null), color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
                 <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
@@ -995,11 +1140,14 @@ export default function NavPill(props: Props) {
         </>
     )
 
+    const blendClass = blend ? `np-b${clear ? " np-clear" : ""}` : undefined
+    const blendStyle = blend ? <style dangerouslySetInnerHTML={{ __html: BLEND_CSS }} /> : null
     // In the Framer canvas, draw the pill in place so it can be positioned.
     if (!isCanvas && mounted && !owner) return <div style={{ ...style, pointerEvents: "none" }} />
     if (isCanvas || !mounted) {
         return (
-            <div style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none", opacity: props.intro && !isCanvas ? 0 : undefined }}>
+            <div className={blendClass} style={{ ...style, display: "flex", justifyContent: "center", alignItems: "center", pointerEvents: "none", opacity: props.intro && !isCanvas ? 0 : undefined }}>
+                {blendStyle}
                 {pill}
             </div>
         )
@@ -1007,7 +1155,8 @@ export default function NavPill(props: Props) {
     return (
         <div style={{ ...style, pointerEvents: "none" }}>
             {createPortal(
-                <div ref={rootEl} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
+                <div ref={rootEl} className={blendClass} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
+                    {blendStyle}
                     {pillBar}
                     {overlay}
                     <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>
@@ -1023,5 +1172,6 @@ addPropertyControls(NavPill, {
     nameWeight: { type: ControlType.Number, title: "Name weight", defaultValue: 200, min: 100, max: 400, step: 10 },
     desktopFrom: { type: ControlType.Number, title: "Desktop from", defaultValue: 900, min: 600, max: 1400, step: 10, unit: "px" },
     previewPath: { type: ControlType.String, title: "Preview as", defaultValue: "", placeholder: "e.g. /presidio (test pages only)" },
+    look: { type: ControlType.Enum, title: "Look", options: ["solid", "blend"], optionTitles: ["Today", "Blend"], defaultValue: "solid", displaySegmentedControl: true },
     intro: { type: ControlType.Boolean, title: "Intro", defaultValue: false, enabledTitle: "Once per visit", disabledTitle: "Off" },
 })

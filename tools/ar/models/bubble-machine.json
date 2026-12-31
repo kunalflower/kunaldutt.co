@@ -1,0 +1,21 @@
+{
+  "title": "Rainbow Bubbles",
+  "turn": 90,
+  "seconds": 68,
+  "moving": {
+    "body": { "axis": [0, 0, 1], "pivot": [0, 0, 0], "turns": 1,
+      "parts": ["^Turntable \\(rotating\\)", "^Frame \\+ shell \\(rotating\\)", "^Wand \\+ blower \\(rotating\\)", "^Panel hardware \\(rotating\\)", "Turntable drive \\(rotating\\)", "^Ring top v16", "^Bottom drum", "^REFERENCE - Rainbow maker"] },
+    "wand": { "on": "body", "axis": [1, 0, 0], "pivot": [-5.8, -0.015, 15.04], "turns": 8, "parts": ["Wand quick-release"] }
+  },
+  "speeds": { "of": "wand", "rpm": { "Float": 7, "Flurry": 11, "Storm": 15, "Stop": 0, "Drift": 3 } },
+  "parts": { "Bottom plate (clear 3 mm)": "Blue acrylic", "Top plate (clear 3 mm)": "Blue acrylic" },
+  "look": { "Blue acrylic": { "color": [70, 140, 225], "alpha": 0.6 } },
+  "engraving": { "svg": "assets/motifs/base-ring-1f.svg", "z": -2.612, "rotate": -60, "color": [214, 228, 243] },
+  "same": {
+    "Aluminum - Satin": ["Steel - Satin"],
+    "Clear acrylic": ["Acrylic (Clear)"],
+    "Plastic - Matte (Black)": ["Paint - Enamel Glossy (Black)", "Opaque(25,31,36)", "Opaque(56,59,59)"],
+    "Plastic - Matte (White)": ["Opaque(240,240,222)", "Opaque(212,235,242)"],
+    "Plastic - Translucent Matte (Gray)": ["Opaque(204,204,191)", "Opaque(191,194,186)", "Opaque(191,196,196)"]
+  }
+}

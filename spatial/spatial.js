@@ -13,7 +13,7 @@ const WORLDS = [
     { t: "Rainbow Maker", s: "Coming soon", soon: true },
   ]},
   { name: "Spaces & objects", color: "#2E9D6B", blurb: "Things you can stand inside, walk around or hold.", items: [
-    { t: "Please Look Inside", s: "A bus stop, Design & Equity", href: "/pleaselookinside", model: "bus-stop" },
+    { t: "Please Look Inside", s: "A bus stop, Design & Equity", href: "/pleaselookinside", model: "bus-stop", walkIn: "bus-stop/bus-stop-walk-in.usdz", light: "bus-stop/light.hdr" },
     { t: "A World of Circles", s: "Art & The Brain", model: "world-of-circles", note: "No page yet" },
     { t: "Sensory Garden", s: "AbilityFirst, Biomimicry", href: "/sensorygarden", img: CASES + "ability-first/table-after.jpg" },
     { t: "Translucent Horizons", s: "Painting, layered acrylic", href: "/translucenthorizons", img: CASES + "translucent-horizons/finished.jpg" },
@@ -37,6 +37,8 @@ const WORLDS = [
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const spatial = CSS.supports("spatial: portal");
 const models = "HTMLModelElement" in window;
+// Safari on visionOS 27 can surround the visitor with a <model>. Everywhere else this is false and the button is never made.
+const immersive = !!document.immersiveEnabled && models && "requestImmersive" in HTMLModelElement.prototype;
 document.documentElement.classList.toggle("has-spatial", spatial);
 
 function media(it) {
@@ -53,8 +55,10 @@ function card(it) {
   const attrs = whole ? ` href="${SITE + it.href}"` : "";
   const room = it.model && spatial && "requestVolumetricScene" in Element.prototype
     ? `<button class="sp-room" type="button" data-room>Bring into your room</button>` : it.model ? arButtonHTML(it.model, "sp-room") : "";
+  const walk = it.walkIn && immersive
+    ? `<button class="sp-room sp-walk" type="button" data-walk="${esc(it.walkIn)}" data-light="${esc(it.light)}">Step inside</button>` : "";
   const badge = it.soon ? `<span class="sp-badge">Soon</span>` : it.note ? `<span class="sp-badge">${esc(it.note)}</span>` : "";
-  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}<div class="sp-meta"><h3>${it.href && !whole ? `<a href="${SITE + it.href}">${esc(it.t)}</a>` : esc(it.t)}</h3><p>${esc(it.s)}</p>${it.moods ? moodsHTML(it.model, it.t) : ""}</div></${tag}>`;
+  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}${walk}<div class="sp-meta"><h3>${it.href && !whole ? `<a href="${SITE + it.href}">${esc(it.t)}</a>` : esc(it.t)}</h3><p>${esc(it.s)}</p>${it.moods ? moodsHTML(it.model, it.t) : ""}</div></${tag}>`;
 }
 
 document.getElementById("sp-worlds").innerHTML = WORLDS.map(w =>
@@ -71,12 +75,39 @@ document.addEventListener("click", e => {
   try { portal.requestVolumetricScene(); } catch (err) { console.warn("Volumetric scene not available", err); }
 });
 
+// "Step inside": the scene surrounds the visitor at real size. The model stays display:none, so it only downloads on the tap.
+// Safari wants requestImmersive() straight from the tap, so nothing is awaited before it. The Digital Crown also leaves,
+// so the label follows immersivechange, never the tap.
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-walk]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.model && document.immersiveElement === b.model) {
+    // Without an exit method, taking the model off the page closes the scene, as it does for fullscreen.
+    if (document.exitImmersive) await document.exitImmersive();
+    else { b.model.remove(); b.model = null; b.textContent = "Step inside"; }
+    return;
+  }
+  if (!b.model) {
+    const m = b.model = document.createElement("model");
+    m.style.display = "none";
+    m.setAttribute("environmentmap", new URL(b.dataset.light, import.meta.url).href);
+    m.src = new URL(b.dataset.walk, import.meta.url).href;
+    m.addEventListener("immersivechange", () => { b.textContent = document.immersiveElement === m ? "Step out" : "Step inside"; });
+    document.body.append(m);
+  }
+  b.disabled = true; b.textContent = "Opening";
+  try { await b.model.requestImmersive(); b.textContent = "Step out"; }
+  catch (err) { b.textContent = "Step inside"; console.warn("Could not open the scene", err); }
+  finally { b.disabled = false; }
+});
+
 // The world you reach comes forward.
 const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("near", e.isIntersecting)), { rootMargin: "-30% 0px -30% 0px" });
 document.querySelectorAll(".sp-world").forEach(s => io.observe(s));
 
 const st = document.getElementById("sp-status");
 const [label, dot] = spatial ? ["Spatial CSS is on: the worlds have real depth, and the 3D models sit in portals.", "#2E9D6B"]
+  : immersive ? ["You can step inside Please Look Inside. With Spatial CSS Portals turned on, the whole page gains depth too.", "#2E9D6B"]
   : models ? ["This browser shows the 3D models. On Vision Pro with Spatial CSS Portals turned on, the whole page gains depth.", "#2A62B8"]
   : ["This browser shows the 3D models. Open it in Safari on a Vision Pro, with Spatial CSS Portals turned on, to see it in real depth.", "#C8641E"];
 st.textContent = label; st.style.setProperty("--dot", dot);

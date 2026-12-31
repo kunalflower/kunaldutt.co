@@ -35,3 +35,5 @@ Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz
 ## The bus stop
 
 `python3 tools/ar/bus_stop.py` builds it, then take the poster as in step 3. The acrylic and the bench use the sizes from Kunal's CAD. The bench was never printed, so it isn't in the photos. The flowers and the printed board follow the photos on /pleaselookinside, and their pictures are in `bus-stop/`.
+
+After a rebuild, run `python3 scripts/spatial/bus-stop-scene.py` too. It makes the walk-in scene for Vision Pro from the same USDZ.

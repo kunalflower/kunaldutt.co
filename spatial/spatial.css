@@ -42,6 +42,7 @@ body{overflow-x:hidden}
 .sp-meta .m3d-moods{margin-top:12px}
 .sp-badge{position:absolute;top:12px;left:12px;font:500 .75rem/1 Jost,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--c)}
 .sp-room{position:absolute;z-index:1;top:10px;right:10px;border:0;cursor:pointer;font:500 .8rem/1 Jost,sans-serif;padding:8px 12px;border-radius:999px;background:var(--c);color:#fff}
+.sp-room:not([hidden]) + .sp-walk{top:50px}
 .sp-card.soon{opacity:.7}
 
 /* 2. depth, for browsers without spatial CSS */
@@ -57,14 +58,14 @@ body{overflow-x:hidden}
 
 /* 3. spatial CSS (WebKit proposal). Unknown properties are dropped by other browsers, so this block is safe everywhere. */
 @supports (spatial: portal){
-  /* the page itself has depth: the pill floats in front of the glass */
+  /* the page itself has depth: the pill floats in front of the glass (inset-back pushes from the back, towards you) */
   html{spatial:page}
-  .sp-pill{position:spatial-absolute;inset-front:1.5cm}
+  .sp-pill{position:spatial-absolute;inset-back:1.5cm}
   /* the world you are in comes forward, the card you are on comes further */
   .sp-world{spatial:page;front-limit:0;transition:front-limit .9s var(--sp-ease)}
   .sp-world.near{front-limit:1.2cm}
-  .sp-card{spatial:page;inset-front:0;transition:inset-front .5s var(--sp-ease)}
-  .sp-world.near .sp-card:is(:hover,:focus-visible){inset-front:1cm}
+  .sp-card{spatial:page;inset-back:0;transition:inset-back .5s var(--sp-ease)}
+  .sp-world.near .sp-card:is(:hover,:focus-visible){inset-back:1cm}
   /* each model card is a window into a small room */
   .sp-media.model{spatial:portal;portal-action:orbit}
   .sp-media.model model{transition:transform .8s var(--sp-ease)}

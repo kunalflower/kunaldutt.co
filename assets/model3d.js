@@ -11,6 +11,9 @@ const VIEWS = { "bus-stop": { "camera-orbit": "-24deg 74deg 78%", exposure: ".9"
 export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
 // The moods from data/bubbles.json, with their wand speeds in rpm. The model's own animation turns the wand at CLIP_RPM.
 const MOODS = { Drift: 3, Float: 7, Flurry: 11, Storm: 15 };
+// Apple's AR viewer can't hear the page's buttons, so these open a second USDZ with speed buttons built in.
+const AR_FILE = new Set(["bubble-machine"]);
+const arFile = src => `${src}${AR_FILE.has(src.split("/").pop()) ? "-ar" : ""}.usdz`;
 const CLIP_RPM = 60 * 8 / 68; // 8 wand turns in 68 seconds, from tools/ar/models/bubble-machine.json
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -52,7 +55,7 @@ function wireMoods(bar, run) {
 function openQuickLook(src) {
   // Quick Look only opens straight into AR when the link holds one image and nothing else.
   const a = document.createElement("a");
-  a.rel = "ar"; a.href = src + ".usdz";
+  a.rel = "ar"; a.href = arFile(src);
   a.append(new Image());
   a.click();
 }
@@ -62,7 +65,7 @@ async function show(box, button, moods) {
   const src = box.dataset.m3d;
   await import(VIEWER);
   const v = document.createElement("model-viewer");
-  const set = { ...viewOf(src.split("/").pop()), src: src + ".glb", "ios-src": src + ".usdz", alt: box.dataset.label, "camera-controls": "", "disable-zoom": "", "touch-action": "pan-y",
+  const set = { ...viewOf(src.split("/").pop()), src: src + ".glb", "ios-src": arFile(src), alt: box.dataset.label, "camera-controls": "", "disable-zoom": "", "touch-action": "pan-y",
     "interaction-prompt": "none", ar: "", "ar-modes": "webxr scene-viewer quick-look" };
   for (const [k, value] of Object.entries(set)) v.setAttribute(k, value);
   v.innerHTML = '<span slot="ar-button"></span><span slot="progress-bar"></span>'; // our own button and poster instead

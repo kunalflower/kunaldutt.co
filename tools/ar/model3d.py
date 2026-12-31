@@ -37,6 +37,21 @@ def crease_normals(v, f, degrees=32):
     return v[corners[first]], out[first], inverse.reshape(-1, 3)
 
 
+def polygon_mesh(shape):
+    """A flat shapely shape as (points in 2D, triangles facing the viewer). Holes stay open."""
+    import trimesh
+    flat, faces = [], []
+    for piece in getattr(shape, "geoms", [shape]):
+        v, f = trimesh.creation.triangulate_polygon(piece, engine="earcut")
+        faces.append(f + sum(map(len, flat)))
+        flat.append(v)
+    flat, faces = np.vstack(flat), np.vstack(faces)
+    a, b, c = (flat[faces[:, i]] for i in range(3))
+    away = (b - a)[:, 0] * (c - a)[:, 1] < (b - a)[:, 1] * (c - a)[:, 0]
+    faces[away] = faces[away][:, ::-1]
+    return flat, faces
+
+
 def merge(parts):
     """Joins parts that share a material, so the browser makes few draw calls."""
     groups = {}
@@ -181,6 +196,7 @@ def write_usdz(path, parts, mats, title, rig=None, seconds=0):
             mesh.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(p["f"]), 3, np.int32)))
             mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(p["f"].ravel().astype(np.int32)))
             mesh.CreateSubdivisionSchemeAttr("none")
+            mesh.CreateDoubleSidedAttr(bool(mats[p["mat"]].get("double")))
             mesh.CreateExtentAttr([Gf.Vec3f(*map(float, v.min(0))), Gf.Vec3f(*map(float, v.max(0)))])
             if p.get("uv") is not None:  # USD measures pictures from the bottom, glTF from the top
                 UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", tokens.TexCoord2fArray, UsdGeom.Tokens.vertex).Set(

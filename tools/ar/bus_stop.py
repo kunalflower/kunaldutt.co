@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Please Look Inside bus stop: spatial/models/bus-stop.usdz and .glb.  python3 tools/ar/bus_stop.py
 
-The acrylic is Kunal's CAD, part by part (without its bench, which the finished piece doesn't have). The board and the
+The acrylic and the bench are Kunal's CAD, part by part. The bench isn't in the photos: it was never printed. The board and the
 lantana follow the photos on /pleaselookinside: bus-stop/board.jpg is the printed board, flattened from those photos, and
 bus-stop/plants.jpg holds real leaves from them, plus petals, bark and plywood. Real size: the acrylic is 25.4 cm tall.
 Work is in centimetres with Y up and the open front facing +Z; the files are written in metres.
@@ -21,6 +21,7 @@ MATS = {
     "board": {"color": (1, 1, 1), "alpha": 1, "metallic": 0, "roughness": .85, "tex": (HERE / "bus-stop/board.jpg").read_bytes()},
     "plants": {"color": (1, 1, 1), "alpha": 1, "metallic": 0, "roughness": .6, "tex": (HERE / "bus-stop/plants.jpg").read_bytes()},
     "white acrylic": {"color": (.88, .9, .9), "alpha": 1, "metallic": 0, "roughness": .18},
+    "printed bench": {"color": (.66, .68, .67), "alpha": 1, "metallic": 0, "roughness": .5},
     "clear acrylic": {"color": (.66, .80, .80), "alpha": .12, "metallic": 0, "roughness": .04},
     "acrylic edge": {"color": (.42, .60, .60), "alpha": .42, "metallic": 0, "roughness": .1},
 }
@@ -93,6 +94,43 @@ box("rim right", (11.75, 24.78, -7.09), (12.07, RIM, 7.10))
 box("rim left", (-12.06, 24.78, -7.09), (-11.75, RIM, 7.10))
 box("rim back", (-12.07, 24.78, -7.42), (12.07, RIM, -7.10))
 box("rim front", (-12.07, 24.78, 7.11), (12.07, RIM, 7.42))
+
+# The bench, in the back left corner: one L-shaped profile (z, y) run from x0 to x1, with a curve where the seat meets the back.
+def bench(x0=-11.746, x1=.319, back=-7.103, rest=-6.595, front=-2.023, seat=4.493, top=8.128, r=.476, soft=.09):
+    seat, prof = seat - .254, []                                       # the CAD floats it .254 above the ground; it stands here
+
+    def arc(cz, cy, rad, a0, a1, steps, sign=1):
+        for a in np.radians(np.linspace(a0, a1, steps)):
+            prof.append((cz + rad * np.cos(a), cy + rad * np.sin(a), sign * np.cos(a), sign * np.sin(a)))
+    prof.append((front, 0, 1, 0))
+    arc(front - soft, seat - soft, soft, 0, 90, 5)
+    arc(rest + r, seat + r, r, 270, 180, 11, -1)
+    arc(rest - soft, top - soft, soft, 0, 90, 5)
+    arc(back + soft, top - soft, soft, 90, 180, 5)
+    prof.append((back, 0, -1, 0))
+    prof = np.array(prof)
+    m, v, n, f = len(prof), [], [], []
+
+    def tri(a, b, c):
+        flip = np.dot(np.cross(np.subtract(v[b], v[a]), np.subtract(v[c], v[a])), n[a] + n[b] + n[c]) < 0
+        f.append((a, c, b) if flip else (a, b, c))
+    rows = [(x0, soft, -1), (x0 + soft * .3, soft * .3, -.7071), (x0 + soft, 0, 0), (x1 - soft, 0, 0), (x1 - soft * .3, soft * .3, .7071), (x1, soft, 1)]
+    for x, inset, nx in rows:
+        for z, y, nz, ny in prof:
+            v.append((x, y - ny * inset, z - nz * inset))
+            n.append(np.array([nx, ny * np.sqrt(1 - nx * nx), nz * np.sqrt(1 - nx * nx)]))
+    for k in range(len(rows) - 1):
+        for i in range(m - 1):
+            a, b = k * m + i, (k + 1) * m + i
+            tri(a, a + 1, b + 1); tri(a, b + 1, b)
+    for k, x, s in ((0, x0, -1), (len(rows) - 1, x1, 1)):              # the ends, fanned from a point that sees the whole profile
+        v.append((x, 1, back + .2)); n.append(np.array([s, 0, 0]))
+        for i in range(m):
+            tri(len(v) - 1, k * m + i, k * m + (i + 1) % m)
+    add("bench", "printed bench", v, n, f)
+
+
+bench()
 
 # ---------------------------------------------------------------- board
 W, T, D = BOARD

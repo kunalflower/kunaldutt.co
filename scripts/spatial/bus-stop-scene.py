@@ -5,11 +5,12 @@
   python3 scripts/spatial/bus-stop-scene.py
 
 The model is about 25 cm tall, so it is taken as a 1:10 scale model and enlarged ten times.
-That puts the seat 42 cm off the ground, which is how a real one sits.
+That puts the seat 42 cm off the board, which is how a real one sits, and the visitor stands on the printed board.
+Run tools/ar/bus_stop.py first if the bus stop itself changed.
 Safari puts the scene's origin at the visitor's feet, in real metres, Y up, looking down -Z.
 STAND and TURN place the visitor. Change them here, not in the page, then rebuild.
 """
-import pathlib, tempfile
+import pathlib, tempfile, zipfile
 import numpy as np
 from PIL import Image
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils
@@ -18,8 +19,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SRC = ROOT / "spatial/models/bus-stop.usdz"
 OUT = ROOT / "spatial/bus-stop"
 SCALE = 10
-FLOOR = -1.27           # the foot of the walls in the enlarged model (there is no floor slab, the ground is the floor)
-STAND = (1.0, 0.5)      # where the visitor stands, in metres: just under the open front edge, facing in
+BOARD = .07             # the printed board's thickness, enlarged. Its top is the visitor's floor
+FOOT = (.11, -.025)     # the middle of the acrylic on the board, enlarged: SHIFT in tools/ar/bus_stop.py
+STAND = (1.0, 0.5)      # where the visitor stands, in metres forward and right of FOOT: just under the open front edge, facing in
 TURN = 25               # degrees the bus stop turns, so the seat sits beside Safari's window and not behind it
 ZENITH, HORIZON, GROUND = (0x8F, 0xB4, 0xDC), (0xF1, 0xE9, 0xF3), (0xB4, 0xA9, 0xC0)  # the last is the project page's lilac
 
@@ -37,7 +39,7 @@ def sky():
     Image.fromarray(img.clip(0, 255).astype("uint8")).save(work / "sky.png")
 
 def ground(radius, footprint):
-    """Lilac floor that fades into the horizon, with a soft shadow where the bus stop stands."""
+    """Lilac floor that fades into the horizon, with a soft shadow round the board."""
     n = 1024
     g = np.linspace(-radius, radius, n)
     x, z = np.meshgrid(g, g)
@@ -67,14 +69,6 @@ def unlit(stage, path, png):
     mat.CreateSurfaceOutput().ConnectToSource(s.CreateOutput("surface", Sdf.ValueTypeNames.Token))
     return mat
 
-def solid(stage, path, opacity, roughness):
-    mat = UsdShade.Material.Define(stage, path)
-    s = UsdShade.Shader.Define(stage, path + "/surface"); s.CreateIdAttr("UsdPreviewSurface")
-    for k, t, v in (("diffuseColor", "Color3f", (1, 1, 1)), ("roughness", "Float", roughness), ("metallic", "Float", 0), ("opacity", "Float", opacity), ("ior", "Float", 1.45)):
-        s.CreateInput(k, getattr(Sdf.ValueTypeNames, t)).Set(v)
-    mat.CreateSurfaceOutput().ConnectToSource(s.CreateOutput("surface", Sdf.ValueTypeNames.Token))
-    return mat
-
 def mesh(stage, path, pts, counts, idx, mat, st=None, normals=None, double=False):
     m = UsdGeom.Mesh.Define(stage, path)
     m.CreatePointsAttr([Gf.Vec3f(*map(float, p)) for p in pts]); m.CreateFaceVertexCountsAttr(counts); m.CreateFaceVertexIndicesAttr(idx)
@@ -99,24 +93,18 @@ def grid(fn, rows, cols):
 
 a = np.radians(TURN)
 turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
-# The model is Z up with its back wall at -X. Y up with the back wall ahead (-Z) is (y, z, x).
-def place(p):
-    x, y, z = np.asarray(p, float).T * SCALE
-    return (np.stack([y - STAND[1], z - FLOOR, x - STAND[0]], 1)) @ turn.T
-def place_dir(n):
-    x, y, z = np.asarray(n, float).T
-    return np.stack([y, z, x], 1) @ turn.T
+# The model is Y up with its open front at +Z, so its back wall is already ahead of the visitor.
+move = np.array([-FOOT[0] - STAND[1], -BOARD, -FOOT[1] - STAND[0]])
 
 sky()
-c = place([[0, 0, 0]])[0]
-ground(24, (c[0], c[2], 1.21, .74, a))
+c = turn @ move
+ground(24, (c[0], c[2], 2.65, 1.565, a))
 
 layer = work / "bus-stop.usdc"
 stage = Usd.Stage.CreateNew(str(layer))
 UsdGeom.SetStageMetersPerUnit(stage, 1); UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
 stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/Scene").GetPrim())
-skym, groundm = unlit(stage, "/Scene/SkyMat", str(work / "sky.png")), unlit(stage, "/Scene/GroundMat", str(work / "ground.png"))
-frosted, white = solid(stage, "/Scene/Frosted", .75, .25), solid(stage, "/Scene/White", 1, .45)
+skym, groundm = unlit(stage, "/Scene/SkyMat", "./sky.png"), unlit(stage, "/Scene/GroundMat", "./ground.png")
 
 R = 40
 def dome(u, v):
@@ -126,15 +114,15 @@ mesh(stage, "/Scene/Sky", *grid(dome, 32, 64)[:3], skym, st=grid(dome, 32, 64)[3
 def disc(u, v):
     r, ph = 24 * u, v * 2 * np.pi
     x, z = r * np.cos(ph), r * np.sin(ph)
-    return (x, 0, z), (x / 48 + .5, .5 - z / 48)
+    return (x, -BOARD, z), (x / 48 + .5, .5 - z / 48)
 mesh(stage, "/Scene/Ground", *grid(disc, 12, 64)[:3], groundm, st=grid(disc, 12, 64)[3], double=True)
 
-src = Usd.Stage.Open(str(SRC))
-for n, mat in ((0, frosted), (1, white)):
-    m = UsdGeom.Mesh(src.GetPrimAtPath(f"/root/mesh_{n}"))
-    nrm = place_dir(m.GetNormalsAttr().Get())
-    mesh(stage, f"/Scene/BusStop{n}", place(m.GetPointsAttr().Get()), m.GetFaceVertexCountsAttr().Get(), m.GetFaceVertexIndicesAttr().Get(), mat,
-         normals=([Gf.Vec3f(*map(float, v)) for v in nrm], m.GetNormalsInterpolation()), double=True)
+# The bus stop goes in whole, with its own materials and pictures, then is turned, moved and enlarged.
+zipfile.ZipFile(SRC).extractall(work)
+src = Usd.Stage.Open(str(work / "model.usdc"))
+assert Sdf.CopySpec(src.GetRootLayer(), src.GetDefaultPrim().GetPath(), stage.GetRootLayer(), "/Scene/BusStop")
+x = UsdGeom.Xformable(stage.GetPrimAtPath("/Scene/BusStop"))
+x.AddRotateYOp().Set(TURN); x.AddTranslateOp().Set(Gf.Vec3d(*map(float, move))); x.AddScaleOp().Set(Gf.Vec3f(SCALE))
 stage.GetRootLayer().Save()
 OUT.mkdir(exist_ok=True)
 assert UsdUtils.CreateNewUsdzPackage(str(layer), str(OUT / "bus-stop-walk-in.usdz"))

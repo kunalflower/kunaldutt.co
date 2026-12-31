@@ -16,7 +16,6 @@ LEAN = 40  # degrees back from upright, to face someone looking down
 SCENE = """#usda 1.0
 (
     defaultPrim = "Root"
-    endTimeCode = %d
     framesPerSecond = 24
     metersPerUnit = 1
     playbackMode = "loop"
@@ -96,6 +95,27 @@ def pill():
     return v, d, np.vstack([faces, faces[:, ::-1] + n, side])
 
 
+def lay_out_speeds(machine, speeds, seconds):
+    """Repeats the machine's animation once per speed, one after another, and returns {word: (start, length) in seconds}.
+
+    Apple's own animationSpeed can't loop: it changes how fast the clip runs but not when it starts again.
+    """
+    runs, at = {}, 0
+    for word in sorted((w for w in speeds if speeds[w]), key=lambda w: abs(speeds[w] - 1)):  # nearest the real pace first
+        frames = round(seconds * 24 / speeds[word])
+        runs[word] = (at, frames)
+        at += frames
+    for attribute in [a for p in machine.GetStage().Traverse() if p.GetPath().HasPrefix(machine.GetPath()) for a in p.GetAttributes() if a.GetNumTimeSamples()]:
+        old = [(t, attribute.Get(t)) for t in attribute.GetTimeSamples()]
+        turn = old[-1][1] - old[0][1]  # whole turns, so carrying on from there looks the same as starting again
+        attribute.Clear()
+        for i, (start, frames) in enumerate(runs.values()):
+            for t, value in old:
+                attribute.Set(value + turn * i, start + t * frames / (seconds * 24))
+    machine.GetStage().SetEndTimeCode(at)
+    return {word: (start / 24, frames / 24) for word, (start, frames) in runs.items()}
+
+
 def add_buttons(src, out, speeds, seconds, radius):
     """speeds is {word: 1 for the animation as made, 0 to stop}. radius is how far the buttons stand from the middle."""
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
@@ -106,12 +126,13 @@ def add_buttons(src, out, speeds, seconds, radius):
         old = Sdf.Layer.FindOrOpen(path)
         layer = os.path.join(tmp, "model.usdc")
         text = Sdf.Layer.CreateAnonymous(".usda")
-        text.ImportFromString(SCENE % (seconds * 24))
+        text.ImportFromString(SCENE)
         stage = Usd.Stage.Open(text)
         base = "/Root/Scenes/Scene"
         machine = base + "/Machine"
         Sdf.CopySpec(old, "/" + old.defaultPrim, stage.GetRootLayer(), machine)
         stage.GetPrimAtPath(machine).ClearMetadata("kind")
+        runs = lay_out_speeds(stage.GetPrimAtPath(machine), speeds, seconds)
 
         def material(name, rgb, rough):
             made = UsdShade.Material.Define(stage, f"{base}/Buttons/{name}")
@@ -157,14 +178,17 @@ def add_buttons(src, out, speeds, seconds, radius):
             mesh(here + "/Word", np.c_[flat, np.full(len(flat), THICK / 2 + 0.001)], np.tile([0, 0, 1], (len(flat), 1)), f, ink)
             prim(here + "/Touch", "RealityKitComponent", info_id=("Token", "RealityKit.InputTarget"),
                  allowsDirectInput=("Bool", True), allowsIndirectInput=("Bool", True))
-            tap, speed = f"{base}/Behaviors/{word}", speeds[word]
+            tap = f"{base}/Behaviors/{word}"
+            # There is no stop action, so Stop plays a moment too short to see. It is exclusive, which ends the others.
+            start, length = runs.get(word, (0, 0.02))
             stage.DefinePrim(base + "/Behaviors", "Scope")
             prim(tap, "Preliminary_Behavior", {"triggers": [tap + "/Tap"], "actions": [tap + "/Loop"]}, exclusive=("Bool", True))
             prim(tap + "/Tap", "Preliminary_Trigger", {"affectedObjects": [here]}, info_id=("Token", "TapGesture"))
             prim(tap + "/Loop", "Preliminary_Action", {"actions": [tap + "/Loop/Run"]}, info_id=("Token", "Group"), type=("Token", "serial"),
-                 loops=("Bool", bool(speed)), performCount=("Int", 0 if speed else 1))
-            # There is no stop action, so Stop plays a moment too short to see. It is exclusive, which ends the others.
-            prim(tap + "/Loop/Run", "Preliminary_Action", {"affectedObjects": [machine]}, info_id=("Token", "StartAnimation"), start=("Double", 0.0),
-                 duration=("Double", seconds / speed if speed else 0.02), animationSpeed=("Double", speed or 1.0), multiplePerformOperation=("Token", "allow"))
+                 loops=("Bool", word in runs), performCount=("Int", 0 if word in runs else 1))
+            # Without reversed and reverses, iPhone ignores the tap.
+            prim(tap + "/Loop/Run", "Preliminary_Action", {"affectedObjects": [machine]}, info_id=("Token", "StartAnimation"), start=("Double", start),
+                 duration=("Double", length), animationSpeed=("Double", 1.0), reversed=("Bool", False), reverses=("Bool", False),
+                 multiplePerformOperation=("Token", "allow"))
         stage.GetRootLayer().Export(layer)
         UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(layer), str(out))

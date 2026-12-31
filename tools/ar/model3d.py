@@ -1,0 +1,135 @@
+"""Shared mesh helpers: smooth normals with hard creases, a GLB writer and a USDZ writer.
+
+A part is a dict: name, v (n,3 metres, Y up), n (n,3), f (m,3), uv (n,2) or None, mat (material name).
+A material is a dict: color (linear RGB), alpha, metallic, roughness, and optionally tex (PNG or JPEG bytes).
+"""
+import json, struct
+import numpy as np
+
+
+def srgb_to_linear(c):
+    c = np.asarray(c, float)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def crease_normals(v, f, degrees=32):
+    """Splits vertices where faces meet at more than `degrees`, so round parts look round and edges stay crisp."""
+    e = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    length = np.linalg.norm(e, axis=1)
+    f, e, length = f[length > 0], e[length > 0], length[length > 0]
+    unit = e / length[:, None]
+    corners = f.ravel()
+    face_of = np.repeat(np.arange(len(f)), 3)
+    order = np.argsort(corners, kind="stable")
+    starts = np.flatnonzero(np.r_[True, np.diff(corners[order]) > 0])
+    out = np.empty((len(corners), 3))
+    limit = np.cos(np.radians(degrees))
+    for group in np.split(order, starts[1:]):
+        faces = face_of[group]
+        near = (unit[faces] @ unit[faces].T) >= limit
+        total = near @ e[faces]
+        size = np.linalg.norm(total, axis=1, keepdims=True)
+        out[group] = np.where(size > 0, total / np.where(size > 0, size, 1), unit[faces])
+    rows = np.c_[corners, np.round(out * 500)].astype(np.int64)
+    _, first, inverse = np.unique(rows, axis=0, return_index=True, return_inverse=True)
+    return v[corners[first]], out[first], inverse.reshape(-1, 3)
+
+
+def merge(parts):
+    """Joins parts that share a material, so the browser makes few draw calls."""
+    groups = {}
+    for p in parts:
+        groups.setdefault((p["name"], p["mat"], p.get("uv") is None), []).append(p)
+    out = []
+    for (name, mat, plain), ps in groups.items():
+        offsets = np.cumsum([0] + [len(p["v"]) for p in ps[:-1]])
+        out.append({"name": name, "mat": mat, "v": np.vstack([p["v"] for p in ps]), "n": np.vstack([p["n"] for p in ps]),
+                    "f": np.vstack([p["f"] + o for p, o in zip(ps, offsets)]),
+                    "uv": None if plain else np.vstack([p["uv"] for p in ps])})
+    return out
+
+
+def write_glb(path, parts, mats):
+    """Plain glTF 2.0 with no extensions, so Android's Scene Viewer and every web viewer can open it."""
+    blob, views, accessors, images, textures = bytearray(), [], [], [], []
+
+    def view(data, target=None):
+        while len(blob) % 4:
+            blob.append(0)
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), **({"target": target} if target else {})})
+        blob.extend(data)
+        return len(views) - 1
+
+    def accessor(a, kind, component, target, bounds=False):
+        accessors.append({"bufferView": view(a.tobytes(), target), "componentType": component, "count": a.size if kind == "SCALAR" else len(a), "type": kind,
+                          **({"min": a.min(0).tolist(), "max": a.max(0).tolist()} if bounds else {})})
+        return len(accessors) - 1
+
+    names, materials = list(mats), []
+    for name in names:
+        m = mats[name]
+        pbr = {"baseColorFactor": [*map(float, m["color"]), float(m["alpha"])], "metallicFactor": float(m["metallic"]), "roughnessFactor": float(m["roughness"])}
+        if m.get("tex"):
+            images.append({"bufferView": view(m["tex"]), "mimeType": "image/png" if m["tex"][:4] == b"\x89PNG" else "image/jpeg"})
+            textures.append({"source": len(images) - 1})
+            pbr["baseColorTexture"] = {"index": len(textures) - 1}
+        materials.append({"name": name, "pbrMetallicRoughness": pbr, **({"alphaMode": "BLEND"} if m["alpha"] < 1 else {}), **({"doubleSided": True} if m.get("double") else {})})
+    meshes = []
+    for p in parts:
+        attributes = {"POSITION": accessor(p["v"].astype("<f4"), "VEC3", 5126, 34962, True), "NORMAL": accessor(p["n"].astype("<f4"), "VEC3", 5126, 34962)}
+        if p.get("uv") is not None:
+            attributes["TEXCOORD_0"] = accessor(p["uv"].astype("<f4"), "VEC2", 5126, 34962)
+        short = len(p["v"]) < 65535
+        index = accessor(p["f"].ravel().astype("<u2" if short else "<u4"), "SCALAR", 5123 if short else 5125, 34963)
+        meshes.append({"name": p["name"], "primitives": [{"attributes": attributes, "indices": index, "material": names.index(p["mat"])}]})
+    while len(blob) % 4:
+        blob.append(0)
+    doc = {"asset": {"version": "2.0", "generator": "kunaldutt.co tools/ar"}, "scene": 0, "scenes": [{"nodes": list(range(len(meshes)))}],
+           "nodes": [{"name": m["name"], "mesh": i} for i, m in enumerate(meshes)], "meshes": meshes, "materials": materials,
+           "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
+    if images:
+        doc.update(images=images, textures=textures)
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    with open(path, "wb") as out:
+        out.write(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(blob)))
+        out.write(struct.pack("<I4s", len(text), b"JSON") + text)
+        out.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)
+
+
+def write_usdz(path, parts, mats, title):
+    """Metres and Y up, the units AR Quick Look and Safari's <model> expect."""
+    import os, re, tempfile
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
+    safe = lambda s: re.sub(r"\W+", "_", s).strip("_") or "part"
+    with tempfile.TemporaryDirectory() as tmp:
+        layer = os.path.join(tmp, "model.usdc")
+        stage = Usd.Stage.CreateNew(layer)
+        UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
+        UsdGeom.SetStageMetersPerUnit(stage, 1)
+        root = UsdGeom.Xform.Define(stage, "/" + safe(title))
+        stage.SetDefaultPrim(root.GetPrim())
+        Usd.ModelAPI(root).SetKind("component")
+        made = {}
+        for i, (name, m) in enumerate(mats.items()):
+            base = f"{root.GetPath()}/Materials/{safe(name)}_{i}"
+            material, shader = UsdShade.Material.Define(stage, base), UsdShade.Shader.Define(stage, base + "/Surface")
+            shader.CreateIdAttr("UsdPreviewSurface")
+            for key, kind, value in (("diffuseColor", Sdf.ValueTypeNames.Color3f, Gf.Vec3f(*map(float, m["color"]))), ("opacity", Sdf.ValueTypeNames.Float, float(m["alpha"])),
+                                     ("metallic", Sdf.ValueTypeNames.Float, float(m["metallic"])), ("roughness", Sdf.ValueTypeNames.Float, float(m["roughness"]))):
+                shader.CreateInput(key, kind).Set(value)
+            material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+            made[name] = material
+        for i, p in enumerate(parts):
+            mesh = UsdGeom.Mesh.Define(stage, f"{root.GetPath()}/Geometry/{safe(p['name'])}_{i}")
+            v = p["v"].astype(np.float32)
+            mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(v))
+            mesh.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(p["n"].astype(np.float32)))
+            mesh.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
+            mesh.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(p["f"]), 3, np.int32)))
+            mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(p["f"].ravel().astype(np.int32)))
+            mesh.CreateSubdivisionSchemeAttr("none")
+            mesh.CreateExtentAttr([Gf.Vec3f(*map(float, v.min(0))), Gf.Vec3f(*map(float, v.max(0)))])
+            UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(made[p["mat"]])
+        stage.Save()
+        UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(layer), str(path))

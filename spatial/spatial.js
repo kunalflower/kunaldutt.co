@@ -1,12 +1,13 @@
 // Spatial kunaldutt.co: builds the worlds, picks the layer the browser can do, and brings the world you reach forward.
+import { arButtonHTML, modelHTML, watchModels } from "../assets/model3d.js";
+
 const SITE = "https://kunaldutt.co";
 const CASES = new URL("../cases/", import.meta.url).href;
-const M = new URL("models/", import.meta.url).href;
 
 // The worlds from the work inventory (kunaldutt-site-docs/work-inventory.md).
 const WORLDS = [
   { name: "Bubbles", color: "#2A62B8", blurb: "Machines that make bubbles, and everything they needed to work.", items: [
-    { t: "Rainbow Bubbles", s: "Major Studio 1, 2026", href: "/rainbowbubbles", img: CASES + "rainbow-bubbles/cover.jpg" },
+    { t: "Rainbow Bubbles", s: "Major Studio 1, 2026", href: "/rainbowbubbles", model: "bubble-machine" },
     { t: "Baby Bubbles", s: "The seven-day prototype", href: "/babybubbles", model: "bubble-box" },
     { t: "Rainbow Sensing", s: "The base, the radars, the fit", href: "/rainbowsensing", img: new URL("../sensing/plate.jpg", import.meta.url).href },
     { t: "Rainbow Maker", s: "Coming soon", soon: true },
@@ -40,26 +41,27 @@ document.documentElement.classList.toggle("has-spatial", spatial);
 
 function media(it) {
   if (it.model) {
-    const poster = `<img src="${M + it.model}.jpg" alt="${esc(it.t)}, 3D model" loading="lazy">`;
-    // <model> shows the USDZ in Safari 27; elsewhere the browser ignores the tag and shows the poster inside it.
-    return `<div class="sp-media model"><model ${spatial ? "" : 'stagemode="orbit"'} aria-label="${esc(it.t)}, 3D model"><source src="${M + it.model}.usdz" type="model/vnd.usdz+zip">${poster}</model></div>`;
+    return `<div class="sp-media model">${modelHTML(it.model, it.t, { orbit: !spatial })}</div>`;
   }
   if (it.img) return `<div class="sp-media"><img src="${esc(it.img)}" alt="" loading="lazy"></div>`;
   return `<div class="sp-media"><span class="sp-tile">${esc(it.t)}</span></div>`;
 }
 
 function card(it) {
-  const tag = it.href ? "a" : "div";
-  const attrs = it.href ? ` href="${SITE + it.href}"` : "";
+  // A model card links from its title, not the whole card, so turning the model never opens the page.
+  const whole = it.href && !it.model, tag = whole ? "a" : "div";
+  const attrs = whole ? ` href="${SITE + it.href}"` : "";
   const room = it.model && spatial && "requestVolumetricScene" in Element.prototype
-    ? `<button class="sp-room" type="button" data-room>Bring into your room</button>` : "";
+    ? `<button class="sp-room" type="button" data-room>Bring into your room</button>` : it.model ? arButtonHTML(it.model, "sp-room") : "";
   const badge = it.soon ? `<span class="sp-badge">Soon</span>` : it.note ? `<span class="sp-badge">${esc(it.note)}</span>` : "";
-  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}<div class="sp-meta"><h3>${esc(it.t)}</h3><p>${esc(it.s)}</p></div></${tag}>`;
+  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}<div class="sp-meta"><h3>${it.href && !whole ? `<a href="${SITE + it.href}">${esc(it.t)}</a>` : esc(it.t)}</h3><p>${esc(it.s)}</p></div></${tag}>`;
 }
 
 document.getElementById("sp-worlds").innerHTML = WORLDS.map(w =>
   `<section class="sp-world" style="--c:${w.color}" aria-label="${esc(w.name)}"><h2>${esc(w.name)}</h2><p>${esc(w.blurb)}</p><div class="sp-row">${w.items.map(card).join("")}</div></section>`
 ).join("");
+
+watchModels();
 
 // "Bring into your room": pulls a portal's model out into a connected volumetric scene (needs a tap).
 document.addEventListener("click", e => {
@@ -76,5 +78,5 @@ document.querySelectorAll(".sp-world").forEach(s => io.observe(s));
 const st = document.getElementById("sp-status");
 const [label, dot] = spatial ? ["Spatial CSS is on: the worlds have real depth, and the 3D models sit in portals.", "#2E9D6B"]
   : models ? ["This browser shows the 3D models. On Vision Pro with Spatial CSS Portals turned on, the whole page gains depth.", "#2A62B8"]
-  : ["This browser shows a light 3D version. Open it in Safari on a Vision Pro, with Spatial CSS Portals turned on, to see it in real depth.", "#C8641E"];
+  : ["This browser shows the 3D models. Open it in Safari on a Vision Pro, with Spatial CSS Portals turned on, to see it in real depth.", "#C8641E"];
 st.textContent = label; st.style.setProperty("--dot", dot);

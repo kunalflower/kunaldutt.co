@@ -1,0 +1,25 @@
+# Fusion 360 to 3D and AR on the site
+
+Each model is three files in `spatial/models/`, all with the same name.
+
+| File | Who sees it |
+| --- | --- |
+| `<name>.usdz` | Safari 27 on iPhone, iPad and Mac, Vision Pro, and AR Quick Look |
+| `<name>.glb` | Chrome, Firefox, Edge, older Safari, and AR on Android |
+| `<name>.jpg` | Everyone, while the model loads, and browsers with no 3D |
+
+`assets/model3d.js` picks the right one. On a page, put `modelHTML("bubble-machine", "Rainbow Bubbles")` in the markup and call `watchModels()` once.
+
+## Add a model from Fusion
+
+You need `pip install usd-core numpy` and `npm i meshoptimizer playwright` (in this folder, `node_modules` is ignored).
+
+1. Open the design in Fusion and show only what visitors should see. Set `NAME` in `fusion_export.py` and run it in Fusion. It reads the design and never changes it.
+2. `python3 tools/ar/build.py ~/tmp/kunaldutt-ar-export/<name>.json <name> "Title" 90` makes the USDZ and GLB at real size, standing on the floor. The number turns the front towards the visitor.
+3. `python3 -m http.server` in the site root, then `node tools/ar/poster.mjs http://localhost:8000 <name>` takes the poster.
+
+Curves stay within 0.1 mm of the design (0.2 mm on parts under 2 cm). Fusion's appearances become the colours. Clear acrylic becomes see-through.
+
+Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz` makes the GLB.
+
+`assets/vendor/model-viewer-4.4.0.min.js` is Google's model-viewer (Apache 2.0), kept here so the page loads nothing from other sites.

@@ -50,3 +50,9 @@ The page's buttons can't reach into Apple's AR viewer. `speeds` in the JSON make
 Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz` makes the GLB.
 
 `assets/vendor/model-viewer-4.4.0.min.js` is Google's model-viewer (Apache 2.0), kept here so the page loads nothing from other sites.
+
+## The bus stop
+
+`python3 tools/ar/bus_stop.py` builds it. For the poster, run `python3 -m http.server` in the site root and `node tools/ar/poster.mjs http://localhost:8000 bus-stop`. The acrylic and the bench use the sizes from Kunal's CAD. The bench was never printed, so it isn't in the photos. The flowers and the printed board follow the photos on /pleaselookinside, and their pictures are in `bus-stop/`.
+
+After a rebuild, run `python3 scripts/spatial/bus-stop-scene.py` too. It makes the walk-in scene for Vision Pro from the same USDZ.

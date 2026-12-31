@@ -1,6 +1,8 @@
 // 3D models in any browser. Each model is three files in spatial/models/: <name>.usdz, <name>.glb and <name>.jpg.
 // Safari 27 and Vision Pro get Apple's <model> with the USDZ. Every other browser gets Google's model-viewer with the GLB.
 // The poster shows first, and stays if neither works. How to add a model: tools/ar/README.md.
+import MODEL_INFO from "./models3d.js";
+
 const MODELS = new URL("../spatial/models/", import.meta.url).href;
 const VIEWER = new URL("vendor/model-viewer-4.4.0.min.js", import.meta.url).href;
 const native = "HTMLModelElement" in window;
@@ -9,12 +11,11 @@ const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.
 const VIEWS = { "bus-stop": { "camera-orbit": "-24deg 74deg 78%", exposure: ".9" } };
 export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
-// The moods from data/bubbles.json, with their wand speeds in rpm. The model's own animation turns the wand at CLIP_RPM.
-const MOODS = { Drift: 3, Float: 7, Flurry: 11, Storm: 15 };
-// Apple's AR viewer can't hear the page's buttons, so these open a second USDZ, where tapping the model changes its speed.
-const AR_FILE = new Set(["bubble-machine"]);
-const arFile = src => `${src}${AR_FILE.has(src.split("/").pop()) ? "-ar" : ""}.usdz`;
-const CLIP_RPM = 60 * 8 / 68; // 8 wand turns in 68 seconds, from tools/ar/models/bubble-machine.json
+// What tools/ar/make.py wrote about each model that moves: its speeds, where 1 is the animation as made, and whether it
+// has an AR file. Apple's AR viewer can't hear the page's buttons, so in that file tapping the model changes its speed.
+const infoOf = src => MODEL_INFO[src.split("/").pop()] || {};
+for (const [name, { view }] of Object.entries(MODEL_INFO)) if (view) VIEWS[name] = view;
+const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS. */
@@ -33,8 +34,8 @@ export function arButtonHTML(name, className) {
 
 /** Mood buttons for a model that moves. Nothing moves until someone taps one, and they wait until the model is ready. */
 export function moodsHTML(name, label) {
-  return `<div class="m3d-moods" role="group" aria-label="${esc(label)}, speed" data-m3d-moods="${MODELS + esc(name)}">${[...Object.keys(MOODS), "Stop"].map(m =>
-    `<button type="button" disabled aria-pressed="${m === "Stop"}">${m}</button>`).join("")}</div>`;
+  return `<div class="m3d-moods" role="group" aria-label="${esc(label)}, speed" data-m3d-moods="${MODELS + esc(name)}">${[...Object.keys(infoOf(name).speeds), "Stop"].map(m =>
+    `<button type="button" disabled aria-pressed="${m === "Stop"}">${m}</button>`).join("")}</div>${quickLook && infoOf(name).ar ? `<p class="m3d-hint">In your room, tap it to change its speed.</p>` : ""}`;
 }
 
 const find = (root, key, src) => [...root.querySelectorAll(`[data-${key}]`)].find(el => el.getAttribute(`data-${key}`) === src);
@@ -42,11 +43,12 @@ const find = (root, key, src) => [...root.querySelectorAll(`[data-${key}]`)].fin
 // `run` takes a speed, where 1 is the clip as made and 0 is stopped.
 function wireMoods(bar, run) {
   if (!bar) return;
+  const { speeds } = infoOf(bar.dataset.m3dMoods);
   const buttons = [...bar.children];
   buttons.forEach(b => {
     b.disabled = false;
     b.addEventListener("click", () => {
-      run((MOODS[b.textContent] || 0) / CLIP_RPM);
+      run(speeds[b.textContent] || 0);
       buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
     });
   });

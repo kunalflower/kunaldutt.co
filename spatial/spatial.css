@@ -40,6 +40,7 @@ body{overflow-x:hidden}
 .sp-meta h3 a{color:inherit;text-decoration:none}
 .sp-meta p{font:400 .95rem/1.4 Jost,sans-serif;color:var(--soft);margin:4px 0 0}
 .sp-meta .m3d-moods{margin-top:12px}
+.sp-meta .m3d-hint{font-size:.85rem;margin-top:10px}
 .sp-badge{position:absolute;top:12px;left:12px;font:500 .75rem/1 Jost,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--c)}
 .sp-room{position:absolute;z-index:1;top:10px;right:10px;border:0;cursor:pointer;font:500 .8rem/1 Jost,sans-serif;padding:8px 12px;border-radius:999px;background:var(--c);color:#fff}
 .sp-room:not([hidden]) + .sp-walk{top:50px}

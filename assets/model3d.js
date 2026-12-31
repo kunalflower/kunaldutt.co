@@ -7,7 +7,7 @@ const native = "HTMLModelElement" in window;
 // AR Quick Look: iPhone, iPad and Vision Pro. Macs answer false.
 const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.
-const VIEWS = { "bus-stop": { "camera-orbit": "150deg 72deg auto", exposure: ".75" } };
+const VIEWS = { "bus-stop": { "camera-orbit": "-24deg 74deg 78%", exposure: ".9" } };
 export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

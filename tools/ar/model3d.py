@@ -101,6 +101,7 @@ def write_usdz(path, parts, mats, title):
     """Metres and Y up, the units AR Quick Look and Safari's <model> expect."""
     import os, re, tempfile
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
+    tokens = Sdf.ValueTypeNames
     safe = lambda s: re.sub(r"\W+", "_", s).strip("_") or "part"
     with tempfile.TemporaryDirectory() as tmp:
         layer = os.path.join(tmp, "model.usdc")
@@ -118,6 +119,20 @@ def write_usdz(path, parts, mats, title):
             for key, kind, value in (("diffuseColor", Sdf.ValueTypeNames.Color3f, Gf.Vec3f(*map(float, m["color"]))), ("opacity", Sdf.ValueTypeNames.Float, float(m["alpha"])),
                                      ("metallic", Sdf.ValueTypeNames.Float, float(m["metallic"])), ("roughness", Sdf.ValueTypeNames.Float, float(m["roughness"]))):
                 shader.CreateInput(key, kind).Set(value)
+            if m.get("tex"):
+                picture = f"{safe(name)}.{'png' if m['tex'][:4] == bytes([137]) + b'PNG' else 'jpg'}"
+                with open(os.path.join(tmp, picture), "wb") as f:
+                    f.write(m["tex"])
+                st, image = UsdShade.Shader.Define(stage, base + "/UV"), UsdShade.Shader.Define(stage, base + "/Picture")
+                st.CreateIdAttr("UsdPrimvarReader_float2")
+                st.CreateInput("varname", tokens.String).Set("st")
+                image.CreateIdAttr("UsdUVTexture")
+                image.CreateInput("file", tokens.Asset).Set("./" + picture)
+                image.CreateInput("sourceColorSpace", tokens.Token).Set("sRGB")
+                for wrap in ("wrapS", "wrapT"):
+                    image.CreateInput(wrap, tokens.Token).Set("repeat")
+                image.CreateInput("st", tokens.Float2).ConnectToSource(st.CreateOutput("result", tokens.Float2))
+                shader.GetInput("diffuseColor").ConnectToSource(image.CreateOutput("rgb", tokens.Float3))
             material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
             made[name] = material
         for i, p in enumerate(parts):
@@ -130,6 +145,9 @@ def write_usdz(path, parts, mats, title):
             mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(p["f"].ravel().astype(np.int32)))
             mesh.CreateSubdivisionSchemeAttr("none")
             mesh.CreateExtentAttr([Gf.Vec3f(*map(float, v.min(0))), Gf.Vec3f(*map(float, v.max(0)))])
+            if p.get("uv") is not None:  # USD measures pictures from the bottom, glTF from the top
+                UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", tokens.TexCoord2fArray, UsdGeom.Tokens.vertex).Set(
+                    Vt.Vec2fArray.FromNumpy((p["uv"] * [1, -1] + [0, 1]).astype(np.float32)))
             UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(made[p["mat"]])
         stage.Save()
         UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(layer), str(path))

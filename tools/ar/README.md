@@ -23,3 +23,7 @@ Curves stay within 0.1 mm of the design (0.2 mm on parts under 2 cm). Fusion's a
 Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz` makes the GLB.
 
 `assets/vendor/model-viewer-4.4.0.min.js` is Google's model-viewer (Apache 2.0), kept here so the page loads nothing from other sites.
+
+## The bus stop
+
+`python3 tools/ar/bus_stop.py` builds it, then take the poster as in step 3. The acrylic uses the sizes from Kunal's CAD. The flowers and the printed board follow the photos on /pleaselookinside, and their pictures are in `bus-stop/`.

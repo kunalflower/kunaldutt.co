@@ -1,5 +1,5 @@
 // Spatial kunaldutt.co: builds the worlds, picks the layer the browser can do, and brings the world you reach forward.
-import { arButtonHTML, modelHTML, watchModels } from "../assets/model3d.js";
+import { arButtonHTML, modelHTML, moodsHTML, watchModels } from "../assets/model3d.js";
 
 const SITE = "https://kunaldutt.co";
 const CASES = new URL("../cases/", import.meta.url).href;
@@ -7,7 +7,7 @@ const CASES = new URL("../cases/", import.meta.url).href;
 // The worlds from the work inventory (kunaldutt-site-docs/work-inventory.md).
 const WORLDS = [
   { name: "Bubbles", color: "#2A62B8", blurb: "Machines that make bubbles, and everything they needed to work.", items: [
-    { t: "Rainbow Bubbles", s: "Major Studio 1, 2026", href: "/rainbowbubbles", model: "bubble-machine" },
+    { t: "Rainbow Bubbles", s: "Major Studio 1, 2026", href: "/rainbowbubbles", model: "bubble-machine", moods: true },
     { t: "Baby Bubbles", s: "The seven-day prototype", href: "/babybubbles", model: "bubble-box" },
     { t: "Rainbow Sensing", s: "The base, the radars, the fit", href: "/rainbowsensing", img: new URL("../sensing/plate.jpg", import.meta.url).href },
     { t: "Rainbow Maker", s: "Coming soon", soon: true },
@@ -54,7 +54,7 @@ function card(it) {
   const room = it.model && spatial && "requestVolumetricScene" in Element.prototype
     ? `<button class="sp-room" type="button" data-room>Bring into your room</button>` : it.model ? arButtonHTML(it.model, "sp-room") : "";
   const badge = it.soon ? `<span class="sp-badge">Soon</span>` : it.note ? `<span class="sp-badge">${esc(it.note)}</span>` : "";
-  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}<div class="sp-meta"><h3>${it.href && !whole ? `<a href="${SITE + it.href}">${esc(it.t)}</a>` : esc(it.t)}</h3><p>${esc(it.s)}</p></div></${tag}>`;
+  return `<${tag} class="sp-card${it.soon ? " soon" : ""}"${attrs}>${media(it)}${badge}${room}<div class="sp-meta"><h3>${it.href && !whole ? `<a href="${SITE + it.href}">${esc(it.t)}</a>` : esc(it.t)}</h3><p>${esc(it.s)}</p>${it.moods ? moodsHTML(it.model, it.t) : ""}</div></${tag}>`;
 }
 
 document.getElementById("sp-worlds").innerHTML = WORLDS.map(w =>

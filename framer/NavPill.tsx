@@ -15,6 +15,7 @@ const OPTICAL_URL = "https://kunalflower.github.io/kunaldutt.co/assets/optical.j
 const PALETTE_URL = "https://kunalflower.github.io/kunaldutt.co/assets/palette.js?v=20261227b"
 const WORK_URL = "https://kunalflower.github.io/kunaldutt.co/data/work.json"
 const NAME_TRACK = -0.07 // tracking on top of the optical spacing, in em
+const NAME_GAP = 0.28 // between Kunal and Dutt when they share a line, in em
 type Spaced = { c: string; em: number }[]
 const THEME_ATTR = "framestack-theme"
 const SIGNAL = "framestack-theme-changed"
@@ -480,6 +481,7 @@ export default function NavPill(props: Props) {
     const [wide, setWide] = useState(false)
     const [nameSize, setNameSize] = useState(72)
     const [nameShift, setNameShift] = useState<number[]>([0, 0])
+    const [nameFlat, setNameFlat] = useState(false) // "Kunal Dutt" on one line, when two don't fit
     const [peek, setPeek] = useState<string | null>(null)
     useEffect(() => { if (!open) setPeek(null) }, [open]) // the menu always reopens on Work
     // Leaving Thoughts for another page swaps back to Work only after a beat, so moving the mouse
@@ -702,19 +704,23 @@ export default function NavPill(props: Props) {
                 const last = edges(text[text.length - 1])
                 const lsb = first.left
                 const rsb = last.adv - last.right
-                return { ink: adv + NAME_TRACK * -100 - lsb - rsb, lsb } // undoes the trailing tracking
+                return { ink: adv + NAME_TRACK * -100 - lsb - rsb, lsb, rsb } // undoes the trailing tracking
             })
             const widest = Math.max(inks[0].ink, inks[1].ink)
-            // The links always win: the name gets only the height they leave (two lines at 0.86).
+            // The links always win: the name gets only the height they leave (0.86 a line).
             let room = Infinity
             const sheet = sheetEl.current
             const listH = listEl.current ? listEl.current.scrollHeight : 0
             if (sheet && listH) {
                 const cs = getComputedStyle(sheet)
-                room = (sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 20 - listH) / 1.72
+                room = (sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 20 - listH)
             }
-            let size = Math.min((box * 100) / widest, window.innerHeight * 0.26, room)
-            if (size < 44) size = 0 // too little room (phone on its side): drop the name, keep the links
+            let size = Math.min((box * 100) / widest, window.innerHeight * 0.26, room / 1.72)
+            // Two lines would be too small (a small phone, or a longer menu): put the name on one line.
+            const flat = size < 44
+            if (flat) size = Math.min((box * 100) / (inks[0].ink + inks[0].rsb + (NAME_TRACK + NAME_GAP) * 100 + inks[1].ink), room / 0.86)
+            if (size < 44) size = 0 // still too little room (phone on its side): drop the name, keep the links
+            setNameFlat(flat)
             setNameSize(Math.floor(size * 10) / 10)
             setNameShift(inks.map((i) => -(i.lsb * size) / 100))
         }
@@ -1049,10 +1055,10 @@ export default function NavPill(props: Props) {
     const name = wide ? (
         <p style={{ margin: 0, lineHeight: 1, color: nameInk, fontSize: 30, fontWeight: 600, letterSpacing: "-0.01em" }}>Kunal Dutt</p>
     ) : (
-        <p style={{ margin: 0, color: nameInk, fontSize: nameSize, lineHeight: 0.86, fontWeight: nameWeight, ...nameType }}>
+        <p style={{ margin: 0, color: nameInk, fontSize: nameSize || 72, lineHeight: 0.86, fontWeight: nameWeight, ...nameType, ...(nameFlat ? { display: "flex", gap: `${NAME_GAP}em` } : null) }}>
             <span style={srOnly}>Kunal Dutt</span>
-            <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[0] }}>{nameWord("Kunal")}</span>
-            <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", fontSize: nameSize, marginLeft: nameShift[1] }}>{nameWord("Dutt")}</span>
+            <span ref={nameEl} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", flex: "none", fontSize: nameSize || 72, marginLeft: nameShift[0] }}>{nameWord("Kunal")}</span>
+            <span ref={nameEl2} aria-hidden="true" style={{ display: "table", whiteSpace: "nowrap", flex: "none", fontSize: nameSize || 72, marginLeft: nameShift[1] }}>{nameWord("Dutt")}</span>
         </p>
     )
 

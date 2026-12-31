@@ -99,6 +99,11 @@ const FALLBACK: Nav = {
             "pieces": true
         },
         {
+            "label": "Play",
+            "href": "https://kunalblue.com/",
+            "keywords": "kunal blue experiments sketches"
+        },
+        {
             "label": "Contact",
             "keywords": "email linkedin cv resume",
             "children": [
@@ -299,6 +304,8 @@ const pageSurface = (): string | undefined => {
 }
 const isAt = (i: Item, path: string) => (!!i.href && clean(i.href) === path) || (i.aliases || []).some((a) => clean(a) === path)
 const isInternal = (href?: string) => !!href && href.startsWith("/")
+// Play is Kunal's other site. It opens in this tab, and framer/handoff.html turns the pill into the way there.
+const isPortal = (href?: string) => !!href && href.startsWith("https://kunalblue.com/")
 // Internal links go through Framer's Link, so pages change in place (with the site's page fade) instead of reloading.
 function A(props: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
     return isInternal(props.href) ? (
@@ -391,7 +398,7 @@ interface Props {
 // Defined once, outside the menu, so redraws (like the hover swap) never rebuild every link.
 const Link = (p: { href?: string; children: React.ReactNode; style: CSSProperties; className?: string; label?: string; onClick?: () => void }) =>
     p.href ? (
-        <A href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) ? undefined : "noopener"}>
+        <A href={p.href} aria-label={p.label} className={p.className} style={p.style} onClick={p.onClick} target={isInternal(p.href) || isPortal(p.href) || p.href.startsWith("mailto:") ? undefined : "_blank"} rel={isInternal(p.href) || isPortal(p.href) ? undefined : "noopener"}>
             {p.children}
         </A>
     ) : (
@@ -947,6 +954,8 @@ export default function NavPill(props: Props) {
         // Internal: click the rendered result link so Framer changes the page in place.
         const a = isInternal(href) && scrollEl.current ? (scrollEl.current.querySelector(`a[href="${CSS.escape(href)}"]`) as HTMLAnchorElement | null) : null
         if (a) return a.click()
+        const portal = isPortal(href) && rootEl.current ? (rootEl.current.querySelector(`a[href="${CSS.escape(href)}"]`) as HTMLAnchorElement | null) : null
+        if (portal) return portal.click()
         if (isInternal(href) || href.startsWith("mailto:")) window.location.href = href
         else window.open(href, "_blank", "noopener")
     }
@@ -1048,7 +1057,7 @@ export default function NavPill(props: Props) {
     )
 
     const pillBar = (
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kbGap + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
+        <div className="np-live" style={{ position: "fixed", left: 0, right: 0, bottom: kb ? kbGap + 10 : BOTTOM, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 2147483001, transform: hidden ? `translateY(${BOTTOM + B + 40}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1), bottom .25s cubic-bezier(.2,.8,.2,1)" }}>{pill}</div>
     )
 
     // Desktop: a wide panel above the pill. Name | pages (contact opens in place, like on phones) | every project.

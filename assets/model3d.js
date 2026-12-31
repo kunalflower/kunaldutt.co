@@ -10,10 +10,11 @@ const native = "HTMLModelElement" in window;
 const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.
 const VIEWS = { "bus-stop": { "camera-orbit": "-24deg 74deg 78%", exposure: ".9" } };
-export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name], ...infoOf(name).view });
+export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
 // What tools/ar/make.py wrote about each model that moves: its speeds, where 1 is the animation as made, and whether it
 // has an AR file. Apple's AR viewer can't hear the page's buttons, so in that file tapping the model changes its speed.
 const infoOf = src => MODEL_INFO[src.split("/").pop()] || {};
+for (const [name, { view }] of Object.entries(MODEL_INFO)) if (view) VIEWS[name] = view;
 const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

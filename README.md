@@ -1,18 +1,60 @@
 # kunaldutt.co
 
-Kunal Dutt's website, moving here from Framer one page at a time. Served by GitHub Pages.
+The code, words and photos behind [kunaldutt.co](https://kunaldutt.co), Kunal Dutt's website. It's moving here from Framer one page at a time.
 
-- `resume/` is the paged web CV (zoom, paper size, print to PDF).
-- `cases/<slug>/` holds a case study: `index.md` (words, with photo lines) and its photos, rendered by `assets/case.js`. Framer shows it with the KunalCase component (`framer/KunalCase.tsx`). First one: `cases/ability-first/`, on /sensorygarden.
-- `bubbles/` is the Rainbow Bubbles page (`data/bubbles.json`, rendered by `assets/bubbles.js`). Built to move to bubbles.kunaldutt.co later.
-- `about/` is the About page. Its content is `data/about.json` (schools oldest to newest, each with a `courses` field); `assets/about.js` renders it, for this page and for Framer.
-- `data/cv.json` holds the CV content. Edit it and push; the GitHub page and the Framer `/resume` page both read it.
-- `index.html` redirects to the CV until the homepage moves over.
-- `framer/KunalCV.tsx` is a copy of the Framer code component behind kunaldutt.co/resume. It fetches `data/cv.json`.
-- `fonts/Jost-VF.woff2` is the original Jost (OFL, see `fonts/OFL.txt`). Google Fonts' Jost drops the ss01 single-story "a", so the site serves its own copy.
-- `data/type.json` is the type scale (Minor third, rem, fluid with `clamp()`). Pages turn it into CSS variables like `--h1` and classes like `.t-h1`.
-- `data/home.json` lists the homepage tiles in order. `mockup/` renders them, plus a type specimen. It's a mockup only; the live homepage is still on Framer.
-- `projects/` builds one page per markdown file in `imports/claude-duet/portfolio-markdown/projects/`, listed in `data/projects.json`. Photos live in that folder's `images/`. `assets/site.js` has the shared loaders (type tokens, frontmatter, markdown).
+- Design rules: [DESIGN.md](DESIGN.md)
+- Colour engine: [docs/color-engine.md](docs/color-engine.md)
+- Plans and notes: the private `kunaldutt-site-docs` repository
+
+## How it publishes
+
+Framer serves kunaldutt.co. The menu, About, the CV, the case studies and Thoughts run on files from this repository, which GitHub Pages serves from `main` at `kunalflower.github.io/kunaldutt.co`.
+
+**A merge to `main` can change the live site, with no Framer publish.** Work on a branch and open a pull request.
+
+## What the live site loads
+
+Framer finds these by their exact path. Don't move or rename them without changing the matching component in `framer/` and publishing Framer.
+
+| Path | What it is | Framer component |
+| --- | --- | --- |
+| `assets/about.js` | Renders About from `data/about.json` | `KunalAbout.tsx` |
+| `assets/case.js` | Renders a case study from `cases/<slug>/index.md` and the photos beside it | `KunalCase.tsx` |
+| `assets/thoughts.js` | Renders the Thoughts list from `data/thoughts.json`, and the essays | `KunalWriting.tsx` |
+| `assets/optical.js` | Optical letter spacing | `NavPill.tsx`, `OpticalText.tsx`, `OpticalOverride.tsx` |
+| `assets/palette.js` | The colour engine | `NavPill.tsx` |
+| `data/nav.json`, `data/work.json` | The menu, and each project's colours | `NavPill.tsx` |
+| `data/cv.json`, `cv/Kunal-Dutt-CV.pdf` | The CV and its PDF | `KunalCV.tsx` |
+| `fonts/Jost-VF.woff2` | The original Jost. Google Fonts' copy drops the single-storey "a" (ss01) | `NavPill.tsx`, `KunalCV.tsx`, `OpticalText.tsx` |
+
+Those scripts load the rest of `assets/`, `data/type.json` (the type scale) and the scenes in `thoughts/`. `bubbles/` is live too: the Baby Bubbles card on Work links straight to it.
+
+## Everything else
+
+| Folder | What it is |
+| --- | --- |
+| `about/`, `resume/`, `bubbles/`, `sensing/` | Pages served by GitHub Pages: About, the paged web CV, Baby Bubbles, Rainbow Sensing |
+| `spatial/` | Experiment: the site as a set of 3D worlds, with models for Vision Pro |
+| `mockup/` | Tests: the homepage grid from `data/home.json`, a type trial and a dark mode check |
+| `projects/`, `imports/` | Prototype project pages, and the markdown drafts they're built from (`data/projects.json`) |
+| `framer/` | Copies of the Framer code components |
+| `backups/framer/` | Copies of the content stored in Framer. [What's covered](backups/framer/README.md) |
+| `archive/2023/` | The 2023 site, kept as it was |
+| `scripts/`, `tools/` | Checks and helpers, below, and the type playground |
+
+`index.html` sends visitors to the CV until the homepage moves over.
+
+## Common edits
+
+| To change | Edit | Then |
+| --- | --- | --- |
+| The CV | `data/cv.json` | `sh scripts/cv-pdf.sh` remakes the PDF (on a Mac with Chrome) |
+| About | `data/about.json` | |
+| A case study | `cases/<slug>/index.md` | `python3 scripts/check-copy.py` |
+| The menu | `data/nav.json` | `python3 scripts/sync-nav-fallback.py`, then copy `framer/NavPill.tsx` to Framer |
+| A project's colours | `data/work.json`, and the front matter in `cases/<slug>/index.md` | `node scripts/contrast.mjs` |
+
+The copy check also runs on GitHub on every push.
 
 ## Motif: the engraved ring
 
@@ -26,5 +68,3 @@ Rules for new versions of the ring (on the site or on a plate):
 - Space each phrase with the optical spacing engine (`assets/optical.js`, `assets/optical/jost.json`)
   before bending it onto the circle, not with even tracking.
 - Keep a version per change; never overwrite an earlier set.
-
-Design rules (chevrons not arrows, one hover, one shadow, navy text, type roles, alignment): see [DESIGN.md](DESIGN.md).

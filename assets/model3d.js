@@ -7,7 +7,7 @@ const native = "HTMLModelElement" in window;
 // AR Quick Look: iPhone, iPad and Vision Pro. Macs answer false.
 const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.
-const VIEWS = { "bus-stop": { "camera-orbit": "150deg 72deg auto", exposure: ".75" } };
+const VIEWS = { "bus-stop": { "camera-orbit": "-24deg 74deg 78%", exposure: ".9" } };
 export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
 // The moods from data/bubbles.json, with their wand speeds in rpm. The model's own animation turns the wand at CLIP_RPM.
 const MOODS = { Drift: 3, Float: 7, Flurry: 11, Storm: 15 };
@@ -34,7 +34,7 @@ export function arButtonHTML(name, className) {
 /** Mood buttons for a model that moves. Nothing moves until someone taps one, and they wait until the model is ready. */
 export function moodsHTML(name, label) {
   return `<div class="m3d-moods" role="group" aria-label="${esc(label)}, speed" data-m3d-moods="${MODELS + esc(name)}">${[...Object.keys(MOODS), "Stop"].map(m =>
-    `<button type="button" disabled aria-pressed="${m === "Stop"}">${m}</button>`).join("")}</div>`;
+    `<button type="button" disabled aria-pressed="${m === "Stop"}">${m}</button>`).join("")}</div>${quickLook && AR_FILE.has(name) ? `<p class="m3d-hint">In your room, tap the machine to change its speed.</p>` : ""}`;
 }
 
 const find = (root, key, src) => [...root.querySelectorAll(`[data-${key}]`)].find(el => el.getAttribute(`data-${key}`) === src);

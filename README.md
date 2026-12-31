@@ -24,6 +24,7 @@ Framer finds these by their exact path. Don't move or rename them without changi
 | `assets/optical.js` | Optical letter spacing | `NavPill.tsx`, `OpticalText.tsx`, `OpticalOverride.tsx` |
 | `assets/palette.js` | The colour engine | `NavPill.tsx` |
 | `data/nav.json`, `data/work.json` | The menu, and each project's colours | `NavPill.tsx` |
+| `data/work-page.json`, `work/covers/` | The new Work page, list and gallery (not live yet) | `KunalWork.tsx` |
 | `data/cv.json`, `cv/Kunal-Dutt-CV.pdf` | The CV and its PDF | `KunalCV.tsx` |
 | `fonts/Jost-VF.woff2` | The original Jost. Google Fonts' copy drops the single-storey "a" (ss01) | `NavPill.tsx`, `KunalCV.tsx`, `OpticalText.tsx` |
 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>work · Kunal Dutt</title>
+<meta name="description" content="Design and art projects by Kunal Dutt.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main id="work"></main>
+<noscript><p style="padding:24px">This page needs JavaScript. The projects are also on <a href="https://kunaldutt.co/work">kunaldutt.co</a>.</p></noscript>
+<script type="module">
+import { mountWork } from "../assets/work.js";
+mountWork(document.getElementById("work")).catch(e => {
+  document.getElementById("work").innerHTML = '<p style="padding:24px">Could not load the Work page. <a href="https://kunaldutt.co/work">See it on kunaldutt.co</a>.</p>';
+  console.error(e);
+});
+</script>
+</body>
+</html>

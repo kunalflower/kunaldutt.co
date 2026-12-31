@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Fusion export to spatial/models/<name>.glb and <name>.usdz. See README.md.
+"""Fusion export to spatial/models/<name>.glb and <name>.usdz, using tools/ar/models/<name>.json. See README.md.
 
-python3 tools/ar/build.py path/to/export.json bubble-machine "Rainbow Bubbles" 90
-The last number turns the model, in degrees, so its front faces the visitor.
+python3 tools/ar/build.py path/to/export.json bubble-machine
 """
 import json, pathlib, re, subprocess, sys, tempfile
 import numpy as np
@@ -29,7 +28,10 @@ def material(props):
     return {"color": rgb("opaque_albedo"), "alpha": 1, "metallic": 0, "roughness": 0.55}
 
 
-def main(src, name, title, turn=0):
+def main(src, name):
+    plan = json.loads((HERE / "models" / f"{name}.json").read_text())
+    title, turn, moving = plan["title"], plan.get("turn", 0), plan.get("moving", {})
+    same = {old: new for new, olds in plan.get("same", {}).items() for old in olds}
     src = pathlib.Path(src)
     d, raw = json.loads(src.read_text()), np.memmap(src.with_suffix(".bin"), np.uint8, "r")
     with tempfile.TemporaryDirectory() as tmp:
@@ -51,26 +53,33 @@ def main(src, name, title, turn=0):
     mats, parts = {}, []
     c, s = np.cos(np.radians(float(turn))), np.sin(np.radians(float(turn)))
     spin = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
+    turned = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) @ spin  # Fusion is Z up
     for b in d["bodies"]:
+        b["app"] = same.get(b["app"], b["app"])
         v = np.frombuffer(raw, "<f4", b["nv"] * 3, b["off"]).reshape(-1, 3).astype(float)
         f = np.frombuffer(raw, "<u4", b["nf"] * 3, b["off"] + b["nv"] * 12).reshape(-1, 3)
         if not len(f):
             continue
-        v = v[:, [0, 2, 1]] * [0.01, 0.01, -0.01] @ spin  # Fusion is centimetres and Z up
+        v = v @ turned * 0.01  # and centimetres
         mats.setdefault(b["app"], material(d["apps"][b["app"]]))
         v, n, f = crease_normals(v, f)
         # Clear parts stay separate, so the browser can sort them back to front.
-        parts.append({"name": b["name"] if mats[b["app"]]["alpha"] < 1 else b["app"], "v": v, "n": n, "f": f, "mat": b["app"]})
+        parts.append({"name": b["name"] if mats[b["app"]]["alpha"] < 1 else b["app"], "v": v, "n": n, "f": f, "mat": b["app"],
+                      "group": next((g for g in reversed(moving) if any(re.search(p, b["path"]) for p in moving[g]["parts"])), None)})
     parts = merge(parts)
     every = np.vstack([p["v"] for p in parts])
     low, high = every.min(0), every.max(0)
-    shift = np.array([(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2])  # stand it on the floor, centred
+    # Stand it on the floor, centred. A model that turns is centred on the design's own middle, or it would wobble.
+    shift = np.array([0, low[1], 0]) if moving else np.array([(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2])
     for p in parts:
         p["v"] = p["v"] - shift
-    write_glb(OUT / f"{name}.glb", parts, mats)
-    write_usdz(OUT / f"{name}.usdz", parts, mats, title)
+    rig = {g: {"on": m.get("on"), "turns": m["turns"], "pivot": np.array(m["pivot"]) @ turned * 0.01 - shift,
+               "axis": np.round(np.array(m["axis"]) @ turned, 6)} for g, m in moving.items()}
+    seconds = plan.get("seconds", 10)
+    write_glb(OUT / f"{name}.glb", parts, mats, rig, seconds)
+    write_usdz(OUT / f"{name}.usdz", parts, mats, title, rig, seconds)
     size = (high - low) * 100
     print(f"{len(parts)} parts, {sum(len(p['f']) for p in parts)} triangles, {size[0]:.1f} x {size[1]:.1f} x {size[2]:.1f} cm")
 
 
-main(*sys.argv[1:5])
+main(*sys.argv[1:3])

@@ -1,6 +1,8 @@
 """Shared mesh helpers: smooth normals with hard creases, a GLB writer and a USDZ writer.
 
-A part is a dict: name, v (n,3 metres, Y up), n (n,3), f (m,3), uv (n,2) or None, mat (material name).
+A part is a dict: name, v (n,3 metres, Y up), n (n,3), f (m,3), uv (n,2) or None, mat (material name),
+and optionally group (the moving group it rides on).
+A rig is {group: {on: parent group or None, pivot (metres), axis (unit), turns (whole, per loop)}}, parents first.
 A material is a dict: color (linear RGB), alpha, metallic, roughness, and optionally tex (PNG or JPEG bytes).
 """
 import json, struct
@@ -39,17 +41,17 @@ def merge(parts):
     """Joins parts that share a material, so the browser makes few draw calls."""
     groups = {}
     for p in parts:
-        groups.setdefault((p["name"], p["mat"], p.get("uv") is None), []).append(p)
+        groups.setdefault((p["name"], p["mat"], p.get("uv") is None, p.get("group")), []).append(p)
     out = []
-    for (name, mat, plain), ps in groups.items():
+    for (name, mat, plain, group), ps in groups.items():
         offsets = np.cumsum([0] + [len(p["v"]) for p in ps[:-1]])
-        out.append({"name": name, "mat": mat, "v": np.vstack([p["v"] for p in ps]), "n": np.vstack([p["n"] for p in ps]),
+        out.append({"name": name, "mat": mat, "group": group, "v": np.vstack([p["v"] for p in ps]), "n": np.vstack([p["n"] for p in ps]),
                     "f": np.vstack([p["f"] + o for p, o in zip(ps, offsets)]),
                     "uv": None if plain else np.vstack([p["uv"] for p in ps])})
     return out
 
 
-def write_glb(path, parts, mats):
+def write_glb(path, parts, mats, rig=None, seconds=0):
     """Plain glTF 2.0 with no extensions, so Android's Scene Viewer and every web viewer can open it."""
     blob, views, accessors, images, textures = bytearray(), [], [], [], []
 
@@ -82,11 +84,31 @@ def write_glb(path, parts, mats):
         short = len(p["v"]) < 65535
         index = accessor(p["f"].ravel().astype("<u2" if short else "<u4"), "SCALAR", 5123 if short else 5125, 34963)
         meshes.append({"name": p["name"], "primitives": [{"attributes": attributes, "indices": index, "material": names.index(p["mat"])}]})
+    rig = rig or {}
+    nodes = [{"name": m["name"], "mesh": i} for i, m in enumerate(meshes)]
+    at = {g: len(nodes) + i for i, g in enumerate(rig)}
+    here = lambda g: rig[g]["pivot"] if g else np.zeros(3)
+    for p, node in zip(parts, nodes):
+        if p.get("group"):
+            node["translation"] = (-here(p["group"])).tolist()
+    samplers, channels = [], []
+    for g, r in rig.items():
+        nodes.append({"name": g, "translation": (here(g) - here(r["on"])).tolist(),
+                      "children": [i for i, p in enumerate(parts) if p.get("group") == g] + [at[k] for k in rig if rig[k]["on"] == g]})
+        steps = np.arange(r["turns"] * 4 + 1)  # quarter turns, so each step has one shortest way round
+        half = steps * np.pi / 4
+        times = accessor((steps / steps[-1] * seconds).astype("<f4")[:, None], "SCALAR", 5126, None, True)
+        spins = accessor(np.c_[np.sin(half)[:, None] * r["axis"], np.cos(half)].astype("<f4"), "VEC4", 5126, None)
+        samplers.append({"input": times, "output": spins, "interpolation": "LINEAR"})
+        channels.append({"sampler": len(samplers) - 1, "target": {"node": at[g], "path": "rotation"}})
+    ridden = {c for n in nodes for c in n.get("children", [])}
     while len(blob) % 4:
         blob.append(0)
-    doc = {"asset": {"version": "2.0", "generator": "kunaldutt.co tools/ar"}, "scene": 0, "scenes": [{"nodes": list(range(len(meshes)))}],
-           "nodes": [{"name": m["name"], "mesh": i} for i, m in enumerate(meshes)], "meshes": meshes, "materials": materials,
+    doc = {"asset": {"version": "2.0", "generator": "kunaldutt.co tools/ar"}, "scene": 0, "scenes": [{"nodes": [i for i in range(len(nodes)) if i not in ridden]}],
+           "nodes": nodes, "meshes": meshes, "materials": materials,
            "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
+    if channels:
+        doc["animations"] = [{"name": "Run", "samplers": samplers, "channels": channels}]
     if images:
         doc.update(images=images, textures=textures)
     text = json.dumps(doc, separators=(",", ":")).encode()
@@ -97,7 +119,7 @@ def write_glb(path, parts, mats):
         out.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)
 
 
-def write_usdz(path, parts, mats, title):
+def write_usdz(path, parts, mats, title, rig=None, seconds=0):
     """Metres and Y up, the units AR Quick Look and Safari's <model> expect."""
     import os, re, tempfile
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils, Vt
@@ -120,9 +142,24 @@ def write_usdz(path, parts, mats, title):
                 shader.CreateInput(key, kind).Set(value)
             material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
             made[name] = material
+        rig, where = rig or {}, {None: f"{root.GetPath()}/Geometry"}
+        UsdGeom.Xform.Define(stage, where[None])
+        here = lambda g: rig[g]["pivot"] if g else np.zeros(3)
+        if rig:
+            stage.SetTimeCodesPerSecond(24)
+            stage.SetFramesPerSecond(24)
+            stage.SetStartTimeCode(0)
+            stage.SetEndTimeCode(seconds * 24)
+        for g, r in rig.items():
+            where[g] = f"{where[r['on']]}/{g}"
+            xform = UsdGeom.Xform.Define(stage, where[g])
+            xform.AddTranslateOp().Set(Gf.Vec3d(*map(float, here(g) - here(r["on"]))))
+            spin = xform.AddRotateXYZOp()
+            for frame in range(0, seconds * 24 + 1, 4):  # small steps, so no player can take a short cut
+                spin.Set(Gf.Vec3f(*map(float, r["axis"] * 360 * r["turns"] * frame / (seconds * 24))), frame)
         for i, p in enumerate(parts):
-            mesh = UsdGeom.Mesh.Define(stage, f"{root.GetPath()}/Geometry/{safe(p['name'])}_{i}")
-            v = p["v"].astype(np.float32)
+            mesh = UsdGeom.Mesh.Define(stage, f"{where[p.get('group')]}/{safe(p['name'])}_{i}")
+            v = (p["v"] - here(p.get("group"))).astype(np.float32)
             mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(v))
             mesh.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(p["n"].astype(np.float32)))
             mesh.SetNormalsInterpolation(UsdGeom.Tokens.vertex)

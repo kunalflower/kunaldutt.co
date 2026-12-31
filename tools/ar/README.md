@@ -15,10 +15,15 @@ Each model is three files in `spatial/models/`, all with the same name.
 You need `pip install usd-core numpy` and `npm i meshoptimizer playwright` (in this folder, `node_modules` is ignored).
 
 1. Open the design in Fusion and show only what visitors should see. Set `NAME` in `fusion_export.py` and run it in Fusion. It reads the design and never changes it.
-2. `python3 tools/ar/build.py ~/tmp/kunaldutt-ar-export/<name>.json <name> "Title" 90` makes the USDZ and GLB at real size, standing on the floor. The number turns the front towards the visitor.
-3. `python3 -m http.server` in the site root, then `node tools/ar/poster.mjs http://localhost:8000 <name>` takes the poster.
+2. Write `tools/ar/models/<name>.json`. It needs a `title`, and `turn` in degrees to face the front towards the visitor. `same` merges look-alike materials, because Google's AR viewer wants 10 or fewer.
+3. `python3 tools/ar/build.py ~/tmp/kunaldutt-ar-export/<name>.json <name>` makes the USDZ and GLB at real size, standing on the floor.
+4. `python3 -m http.server` in the site root, then `node tools/ar/poster.mjs http://localhost:8000 <name>` takes the poster.
 
 Curves stay within 0.1 mm of the design (0.2 mm on parts under 2 cm). Fusion's appearances become the colours. Clear acrylic becomes see-through.
+
+## Make it move
+
+`moving` in the model's JSON lists the groups that turn. Each has an `axis` and `pivot` in Fusion's own centimetres, whole `turns` per loop, and the `parts` that ride on it, matched against Fusion's component paths. All groups share one loop of `seconds`, because Safari's `<model>` plays a single animation. `moodsHTML()` adds the buttons. AR viewers play the loop as made, at 1x.
 
 Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz` makes the GLB.
 

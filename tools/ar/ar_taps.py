@@ -6,15 +6,11 @@ Apple's rules for this: https://developer.apple.com/documentation/usd/actions-an
 import os, pathlib, tempfile, zipfile
 import numpy as np
 
-# playbackMode and sceneName are Apple's own words. The model runs by itself, round and round, until someone taps it.
+# sceneName is Apple's own word.
 SCENE = """#usda 1.0
 (
     defaultPrim = "Root"
-    framesPerSecond = 24
     metersPerUnit = 1
-    playbackMode = "loop"
-    startTimeCode = 0
-    timeCodesPerSecond = 24
     upAxis = "Y"
 )
 def Xform "Root"
@@ -40,25 +36,19 @@ def Xform "Root"
 """
 
 
-def lay_out_speeds(machine, speeds, seconds):
-    """Repeats the machine's animation once per speed, one after another, and returns {word: (start, length) in seconds}.
-
-    Apple's own animationSpeed can't loop: it changes how fast the clip runs but not when it starts again.
-    """
-    runs, at = {}, 0
-    for word in (w for w in speeds if speeds[w]):  # the first is the one it opens at
-        frames = round(seconds * 24 / speeds[word])
-        runs[word] = (at, frames)
-        at += frames
-    for attribute in [a for p in machine.GetStage().Traverse() if p.GetPath().HasPrefix(machine.GetPath()) for a in p.GetAttributes() if a.GetNumTimeSamples()]:
-        old = [(t, attribute.Get(t)) for t in attribute.GetTimeSamples()]
-        turn = old[-1][1] - old[0][1]  # whole turns, so carrying on from there looks the same as starting again
-        attribute.Clear()
-        for i, (start, frames) in enumerate(runs.values()):
-            for t, value in old:
-                attribute.Set(value + turn * i, start + t * frames / (seconds * 24))
-    machine.GetStage().SetEndTimeCode(at)
-    return {word: (start / 24, frames / 24) for word, (start, frames) in runs.items()}
+def take_out_animation(machine):
+    """Stops the model's own animation and returns what it did, as (path, axis, whole turns). A file with an animation
+    makes Apple's viewer show a video player along the bottom, so here Spin actions do the turning instead."""
+    found = []
+    for p in machine.GetStage().Traverse():
+        for a in p.GetAttributes():
+            if p.GetPath().HasPrefix(machine.GetPath()) and a.GetNumTimeSamples():
+                turn = np.array(a.Get(a.GetTimeSamples()[-1])) / 360
+                a.Clear()
+                a.Set((0, 0, 0))
+                turns = np.abs(turn).max()
+                found.append((str(p.GetPath()), tuple(map(float, turn / turns)), float(turns)))
+    return found
 
 
 def shell(radius, height, sides=48):
@@ -87,7 +77,7 @@ def add_taps(src, out, speeds, seconds, radius, height):
         machine = base + "/Machine"
         Sdf.CopySpec(old, "/" + old.defaultPrim, stage.GetRootLayer(), machine)
         stage.GetPrimAtPath(machine).ClearMetadata("kind")
-        runs = lay_out_speeds(stage.GetPrimAtPath(machine), speeds, seconds)
+        spins = take_out_animation(stage.GetPrimAtPath(machine))
 
         def prim(where, kind, rels=(), **values):
             p = stage.DefinePrim(where, kind)
@@ -96,6 +86,17 @@ def add_taps(src, out, speeds, seconds, radius, height):
                 p.CreateAttribute(name.replace("info_id", "info:id"), getattr(Sdf.ValueTypeNames, type_), False, fixed).Set(value)
             for name, targets in dict(rels).items():
                 p.CreateRelationship(name, False).SetTargets([Sdf.Path(t) for t in targets])
+
+        def run(where, speed):
+            """Every part goes round and round. There is no stop action, so Stop is a turn of nothing. A tap is exclusive, which ends the rest."""
+            each = [f"{where}/Turn_{i}" for i in range(len(spins))]
+            prim(where, "Preliminary_Action", {"actions": each}, info_id=("Token", "Group"), type=("Token", "parallel"), loops=("Bool", False), performCount=("Int", 1))
+            for group, (path, axis, turns) in zip(each, spins):
+                prim(group, "Preliminary_Action", {"actions": [group + "/Spin"]}, info_id=("Token", "Group"), type=("Token", "serial"),
+                     loops=("Bool", speed > 0), performCount=("Int", 0 if speed else 1))
+                prim(group + "/Spin", "Preliminary_Action", {"affectedObjects": [path]}, info_id=("Token", "Spin"), axis=("Vector3d", axis),
+                     revolutions=("Double", 1.0 if speed else 0.0), duration=("Double", seconds / turns / speed if speed else 0.02),
+                     multiplePerformOperation=("Token", "allow"))
 
         UsdGeom.Xform.Define(stage, base + "/Taps")
         unseen = UsdShade.Material.Define(stage, base + "/Taps/Unseen")
@@ -130,13 +131,11 @@ def add_taps(src, out, speeds, seconds, radius, height):
             prim(tap + "/Do/Next", "Preliminary_Action", {"affectedObjects": [shells[w] for w in words[:-1]] if last else [shells[word]]},
                  info_id=("Token", "Visibility"), type=("Token", "show" if last else "hide"), duration=("Double", 0.0), style=("Token", "basic"),
                  motionType=("Token", "none"), moveDistance=("Double", 0.0), easeType=("Token", "none"), multiplePerformOperation=("Token", "allow"))
-            # There is no stop action, so Stop plays a moment too short to see. It is exclusive, which ends the others.
-            start, length = runs.get(word, (0, 0.02))
-            prim(tap + "/Do/Loop", "Preliminary_Action", {"actions": [tap + "/Do/Loop/Run"]}, info_id=("Token", "Group"), type=("Token", "serial"),
-                 loops=("Bool", word in runs), performCount=("Int", 0 if word in runs else 1))
-            # Without reversed and reverses, iPhone ignores the tap.
-            prim(tap + "/Do/Loop/Run", "Preliminary_Action", {"affectedObjects": [machine]}, info_id=("Token", "StartAnimation"), start=("Double", start),
-                 duration=("Double", length), animationSpeed=("Double", 1.0), reversed=("Bool", False), reverses=("Bool", False),
-                 multiplePerformOperation=("Token", "allow"))
+            run(tap + "/Do/Loop", speeds[word])
+        # It starts by itself, as soon as it opens.
+        go = base + "/Behaviors/Start"
+        prim(go, "Preliminary_Behavior", {"triggers": [go + "/Enter"], "actions": [go + "/Loop"]}, exclusive=("Bool", True))
+        prim(go + "/Enter", "Preliminary_Trigger", info_id=("Token", "SceneTransition"), type=("Token", "enter"))
+        run(go + "/Loop", speeds[words[-1]])
         stage.GetRootLayer().Export(layer)
         UsdUtils.CreateNewUsdzPackage(Sdf.AssetPath(layer), str(out))

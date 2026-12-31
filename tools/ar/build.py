@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fusion export to spatial/models/<name>.glb and <name>.usdz, using tools/ar/models/<name>.json. See README.md.
+"""Fusion export to the USDZ and GLB in spatial/models/, using tools/ar/models/<name>.json. make.py runs this. See README.md.
 
 python3 tools/ar/build.py path/to/export.json bubble-machine
 """

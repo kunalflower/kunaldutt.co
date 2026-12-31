@@ -47,7 +47,8 @@ def take_out_animation(machine):
                 a.Clear()
                 a.Set((0, 0, 0))
                 turns = np.abs(turn).max()
-                found.append((str(p.GetPath()), tuple(map(float, turn / turns)), float(turns)))
+                # Spin goes clockwise about its axis, the other way from an animation.
+                found.append((str(p.GetPath()), tuple(map(float, -turn / turns)), float(turns)))
     return found
 
 

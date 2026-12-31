@@ -11,7 +11,7 @@ const VIEWS = { "bus-stop": { "camera-orbit": "150deg 72deg auto", exposure: ".7
 export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-intensity": ".6", "environment-image": "neutral", ...VIEWS[name] });
 // The moods from data/bubbles.json, with their wand speeds in rpm. The model's own animation turns the wand at CLIP_RPM.
 const MOODS = { Drift: 3, Float: 7, Flurry: 11, Storm: 15 };
-// Apple's AR viewer can't hear the page's buttons, so these open a second USDZ with speed buttons built in.
+// Apple's AR viewer can't hear the page's buttons, so these open a second USDZ, where tapping the model changes its speed.
 const AR_FILE = new Set(["bubble-machine"]);
 const arFile = src => `${src}${AR_FILE.has(src.split("/").pop()) ? "-ar" : ""}.usdz`;
 const CLIP_RPM = 60 * 8 / 68; // 8 wand turns in 68 seconds, from tools/ar/models/bubble-machine.json

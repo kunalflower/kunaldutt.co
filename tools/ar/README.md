@@ -26,7 +26,7 @@ Curves stay within 0.1 mm of the design (0.2 mm on parts under 2 cm). Fusion's a
 
 `moving` in the model's JSON lists the groups that turn. Each has an `axis` and `pivot` in Fusion's own centimetres, whole `turns` per loop, and the `parts` that ride on it, matched against Fusion's component paths. All groups share one loop of `seconds`, because Safari's `<model>` plays a single animation. `moodsHTML()` adds the buttons. Android's Scene Viewer plays the loop as made, at 1x.
 
-The page's buttons can't reach into Apple's AR viewer. `speeds` in the JSON makes `<name>-ar.usdz`, where each tap on the model moves it to the next speed in the list (`ar_taps.py`). It opens at the first. Add the name to `AR_FILE` in `assets/model3d.js` and the AR button opens it.
+The page's buttons can't reach into Apple's AR viewer. `speeds` in the JSON makes `<name>-ar.usdz`, where each tap on the model moves it to the next speed in the list (`ar_taps.py`). It opens at the first. That file has no animation of its own, because Apple's viewer puts a video player under any animation of 10 seconds or more. Add the name to `AR_FILE` in `assets/model3d.js` and the AR button opens it.
 
 Already have a USDZ? `python3 tools/ar/usdz_to_glb.py spatial/models/<name>.usdz` makes the GLB.
 

@@ -109,10 +109,10 @@ def main(src, name):
     write_glb(OUT / f"{name}.glb", parts, mats, rig, seconds)
     write_usdz(OUT / f"{name}.usdz", parts, mats, title, rig, seconds)
     if "speeds" in plan:
-        from ar_buttons import add_buttons
+        from ar_taps import add_taps
         made = 60 * moving[plan["speeds"]["of"]]["turns"] / seconds  # rpm in the animation as made
         speeds = {word: rpm / made for word, rpm in plan["speeds"]["rpm"].items()}
-        add_buttons(OUT / f"{name}.usdz", OUT / f"{name}-ar.usdz", speeds, seconds, max(high[2] - shift[2], high[0] - shift[0]) + 0.045)
+        add_taps(OUT / f"{name}.usdz", OUT / f"{name}-ar.usdz", speeds, seconds, np.abs(np.r_[low, high][[0, 2, 3, 5]]).max(), high[1] - low[1])
     size = (high - low) * 100
     print(f"{len(parts)} parts, {sum(len(p['f']) for p in parts)} triangles, {size[0]:.1f} x {size[1]:.1f} x {size[2]:.1f} cm")
 

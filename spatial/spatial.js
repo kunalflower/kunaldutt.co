@@ -13,7 +13,7 @@ const WORLDS = [
   ]},
   { name: "Spaces & objects", color: "#2E9D6B", blurb: "Things you can stand inside, walk around or hold.", items: [
     { t: "Please Look Inside", s: "A bus stop, Design & Equity", href: "/pleaselookinside", model: "bus-stop" },
-    { t: "A World of Circles", s: "Art & The Brain", model: "world-of-circles", note: "No page yet" },
+    { t: "A World of Circles", s: "Independent study with Mita", model: "world-of-circles", note: "No page yet" },
     { t: "Sensory Garden", s: "AbilityFirst, Biomimicry", href: "/sensorygarden", img: CASES + "ability-first/table-after.jpg" },
     { t: "Translucent Horizons", s: "Painting, layered acrylic", href: "/translucenthorizons", img: CASES + "translucent-horizons/finished.jpg" },
     { t: "Presidio", s: "Acrylic painting", href: "/presidi" },

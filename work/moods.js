@@ -1,5 +1,8 @@
+import { headset } from "../assets/model3d.js?v=20270101y";
+
 // For the test page only: compares ways to draw the gallery, until one of each is picked.
 export function mountMoods() {
+  const start = headset ? "full" : "calm";
   document.head.append(Object.assign(document.createElement("style"), { textContent: `
 .ms[hidden]{display:none}
 .ms{position:absolute;top:12px;right:max(16px,calc(50% - 584px));display:flex;gap:8px;font:500 14px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01";color:#466F9D}
@@ -20,11 +23,11 @@ body[framestack-theme="dark"] .ms{color:#91C2EE}
 body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
   const bar = Object.assign(document.createElement("div"), { className: "ms" });
   bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["rows", "List", ["cards", "capsules"]]].map(([key, label, names]) =>
-    `<div role="group" aria-label="${label}">${names.map((n, i) => `<button type="button" data-${key}="${n}" aria-pressed="${!i}">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div>`).join("");
+    `<div role="group" aria-label="${label}">${names.map((n, i) => `<button type="button" data-${key}="${n}" aria-pressed="${n === start || (key !== "mood" && !i)}">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div>`).join("");
   // How solid the bubbles are. Calm and Full each remember their own number.
   const solid = { calm: 45, full: 100 };
-  let mood = "calm";
-  bar.firstChild.insertAdjacentHTML("afterend", `<label>Bubbles <input type="range" min="0" max="100" step="5" value="45" aria-label="Bubble opacity"><output>45%</output></label>`);
+  let mood = start;
+  bar.firstChild.insertAdjacentHTML("afterend", `<label>Bubbles <input type="range" min="0" max="100" step="5" value="${solid[mood]}" aria-label="Bubble opacity"><output>${solid[mood]}%</output></label>`);
   const slider = bar.querySelector("input"), say = bar.querySelector("output");
   const set = () => { say.textContent = `${slider.value = solid[mood]}%`; document.documentElement.style.setProperty(`--bubbles-${mood}`, solid[mood] / 100); };
   slider.addEventListener("input", () => { solid[mood] = +slider.value; set(); });

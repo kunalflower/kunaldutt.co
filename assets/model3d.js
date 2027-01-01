@@ -22,12 +22,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
     `still` is a picture to use in place of the usual poster. `clear` asks for a model you can see through to the page
-    behind, which Apple's <model> can't do, so it uses model-viewer everywhere. */
-export function modelHTML(name, label, { orbit = true, still, clear = false } = {}) {
+    behind, which Apple's <model> can't do, so it uses model-viewer everywhere. `vision` shows Vision Pro the copy made for
+    it, <name>-vision.usdz, under an even studio light (tools/ar/vision.py). */
+export function modelHTML(name, label, { orbit = true, still, clear = false, vision = false } = {}) {
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
-    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}.usdz" type="model/vnd.usdz+zip">${poster}</model>`
+    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"${vision && headset ? ` environmentmap="${MODELS}studio.hdr"` : ""}><source src="${src}${vision && headset ? "-vision" : ""}.usdz" type="model/vnd.usdz+zip">${poster}</model>`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }
 

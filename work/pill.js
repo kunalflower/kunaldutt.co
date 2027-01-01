@@ -19,6 +19,7 @@ const CSS = `
 .pd.on .pd-find{opacity:1;visibility:visible}
 .pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none}}
+.wk-vision .pd{zoom:2} /* twice the size on Vision Pro, asked for by Kunal; the real menu needs the same */
 `;
 export function mountPill() {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));

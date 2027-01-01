@@ -7,9 +7,9 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101u";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101u";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
+import { bubbles } from "./work-bubbles.js?v=20270101y";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101y";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -27,6 +27,9 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-head,.wk-list,.wk-none{width:min(1168px,100% - 32px);margin-inline:auto}
 .wk-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:30px}
 .wk-h{font:var(--title);font-size:90px;line-height:1;letter-spacing:-.04em;font-weight:400;color:${BLUE};margin:0 0 -8px;white-space:pre-line}
+
+.wk-vision .wk-h{font-size:clamp(90px,14vw,180px)} /* Vision Pro only, where Kunal wants the title and the menu pill twice the size */
+.wk-vision .wk-view{zoom:2}
 
 /* The view button, a round piece of the menu pill at the bottom left. It slips away as you scroll down. */
 .wk-view{position:fixed;z-index:2147483000;left:max(16px,env(safe-area-inset-left));bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;
@@ -206,7 +209,7 @@ function row(p) {
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: !headset }) + arButtonHTML(p.model, "wk-ar", CUBE);
+const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: !headset, vision: true }) + arButtonHTML(p.model, "wk-ar", CUBE);
 
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
@@ -251,10 +254,12 @@ function cornerOf(file, fit) {
 }
 
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
-let mood = "calm";
+let mood = headset ? "full" : "calm"; // Kunal liked the full bubbles best on Vision Pro
 // How far apart a capsule's two circles are. The model stands partly in front of the photo. Vision Pro's own models can't
 // be see-through, so there the circles only touch.
 const MEET = headset ? 1 : .68;
+// A window on Vision Pro has room to spare, so there the projects are far larger. ?vision shows that layout anywhere.
+const GRAND = headset || new URLSearchParams(location.search).has("vision");
 // The list as "cards", Kunal's own, or as horizontal capsules.
 let rows = false;
 
@@ -267,7 +272,7 @@ function lay(list, salt = 0) {
   const kinds = things.map(li => +(li.dataset.kind || 1));
   list.classList.toggle("calm", mood === "calm");
   list.classList.toggle("cover", !headset);
-  const g = bubbles(w, kinds, rand, { calm: mood === "calm", meet: MEET }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  const g = bubbles(w, kinds, rand, { calm: mood === "calm", meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -354,6 +359,7 @@ export function renderWork(root, d) {
     st.textContent = `@font-face{font-family:"Jost KD";src:url("${ROOT}fonts/Jost-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}` + followDevice(CSS);
     document.head.appendChild(st);
   }
+  document.documentElement.classList.toggle("wk-vision", GRAND);
   root.innerHTML = `
   <div class="wk">
     <header class="wk-head">

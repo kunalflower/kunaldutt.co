@@ -31,10 +31,10 @@ function gather(kinds, round) {
 }
 
 // Splits the clusters into rows wherever that keeps everything closest to the size wanted. On a phone each has its own.
-function share(clusters, wide, room, gap, want, phone) {
+function share(clusters, wide, room, gap, want, phone, grand) {
   const size = cols => (room - gap * (cols.length - 1)) / cols.reduce((a, c) => a + wide(c), 0), best = [{ cost: 0 }], n = clusters.length, rows = [];
   for (let j = 1; j <= n; j++) for (let i = j - 1; i >= (phone ? j - 1 : 0); i--) {
-    const cols = clusters.slice(i, j).flat(), s = size(cols), cost = best[i].cost + Math.log(s / want) ** 2 + (!phone && j - i < 2 ? 1 : 0);
+    const cols = clusters.slice(i, j).flat(), s = size(cols), cost = best[i].cost + Math.log(s / want) ** 2 + (!phone && (grand && clusters.slice(i, j).some(c => c.cap !== undefined) ? j - i > 1 : j - i < 2) ? 1 : 0);
     if (!best[j] || cost < best[j].cost) best[j] = { cost, i, cols, size: cols.length > 1 ? Math.min(s, want * 1.2) : s };
   }
   for (let j = n; j; j = best[j].i) rows.unshift(best[j]);
@@ -51,10 +51,11 @@ function clears(a, b, gap, name) {
 }
 
 /** `kinds` says what each thing is: 2 a capsule, 1 a project, 0 a small piece. `calm` leaves out the small dots and gives
-    the rest more air; the projects stay where they are. `meet` is how far apart a capsule's two circles are, 1 is touching.
+    the rest more air; the projects stay where they are. `grand` is for
+    Vision Pro, where a capsule can have a whole row and the sizes differ more. `meet` is how far apart a capsule's two circles are, 1 is touching.
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, kinds, rand, { calm, meet }, outline, label) {
-  const phone = w <= 640, side = Math.max(8, Math.min(24, w * .018)), gap = Math.max(12, Math.min(28, w * .018)), want = Math.max(230, Math.min(430, w * .27)), unit = phone ? w * .5 : want;
+export function bubbles(w, kinds, rand, { calm, meet, grand }, outline, label) {
+  const phone = w <= 640, side = Math.max(8, Math.min(24, w * .018)), gap = Math.max(12, Math.min(28, w * .018)), want = grand && !phone ? Math.min(760, w * .42) : Math.max(230, Math.min(430, w * .27)), unit = phone ? w * .5 : want;
   // Capsules and round photos are the full size. A flat or cut-out picture is heavier for its size, so it is drawn smaller.
   const ext = kinds.map((k, i) => {
     const own = outline(i, 1, k > 1 ? meet : 0), span = (l, q) => { const v = l.map(p => p[q]); return [-Math.min(...v), Math.max(...v) - Math.min(...v)]; }, plain = own.every(([x, y]) => Math.abs(Math.hypot(x, y) - .5) < .001);
@@ -64,7 +65,7 @@ export function bubbles(w, kinds, rand, { calm, meet }, outline, label) {
   const wide = col => Math.max(...col.map(([i, k]) => ext[i].w * k));
   const solid = [], between = unit * .17;
   let from = 0, turn = 0;
-  for (const { cols, size } of share(gather(kinds, ext.map(e => e.plain)), wide, w - 2 * side, gap, phone ? w * .6 : want, phone)) {
+  for (const { cols, size } of share(gather(kinds, ext.map(e => e.plain)), wide, w - 2 * side, gap, phone ? w * .6 : want, phone, grand)) {
     const above = solid.filter(Boolean), row = [], free = cols.length > 1 ? (w - 2 * side - cols.reduce((a, c) => a + wide(c) * size, 0)) / (cols.length - 1) : 0;
     const tall = Math.max(...cols.flat().map(([i, k]) => ext[i].h * k * size));
     let x = side;

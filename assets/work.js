@@ -111,7 +111,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-say i{position:absolute;left:0;bottom:-.25em;font-style:normal;line-height:1;transform-origin:50% calc(100% - .25em);font-feature-settings:"ss01"}
 @media (prefers-reduced-motion:reduce){.wk-gallery li>:first-child,.wk-say{transition:none}}
 /* The same glass as the menu. */
-.wk-ar{padding:0;border:0;border-radius:50%;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 1px 4px rgba(0,0,0,.1);color:#044D7E;cursor:pointer;display:grid;place-items:center}
+.wk-ar{padding:0;border:0;border-radius:50%;background:var(--np-fill,rgba(145,194,238,.8));-webkit-backdrop-filter:var(--np-bar,blur(9px));backdrop-filter:var(--np-bar,blur(9px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 1px 4px rgba(0,0,0,.1);color:var(--np-ink,#044D7E);cursor:pointer;display:grid;place-items:center}
 .wk-ar[hidden]{display:none}
 .wk-film{position:relative;height:100%;aspect-ratio:1}
 .wk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity 620ms ease;pointer-events:none}

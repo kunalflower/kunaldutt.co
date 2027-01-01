@@ -1,0 +1,183 @@
+{
+  "course": "2D Design",
+  "instructor": "Mark Allen",
+  "note": "First draft selection from existing PNG exports. Source paths are relative to the private course folder. Pixel data and color profiles are preserved. Text and EXIF metadata chunks are omitted. No editable originals are included.",
+  "files": [
+    {
+      "file": "arthropod-01.png",
+      "source": "6a typographic poster/typographic poster-01.png",
+      "sourceModified": "2025-10-02T10:14:13.000Z",
+      "sourceSha256": "82ef5644513c77f6fa255e6446813f92ad1d50a3a11db4a2a4e7b3973c045a30",
+      "sha256": "82ef5644513c77f6fa255e6446813f92ad1d50a3a11db4a2a4e7b3973c045a30",
+      "width": 612,
+      "height": 792,
+      "bytes": 42812,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "arthropod-02.png",
+      "source": "6a typographic poster/typographic poster-02.png",
+      "sourceModified": "2025-10-02T10:14:13.000Z",
+      "sourceSha256": "4dac1d6cdbed7aa8bee1a24a45a9f3c027fa2fb0c0a7bf6de165f57a079993f9",
+      "sha256": "4dac1d6cdbed7aa8bee1a24a45a9f3c027fa2fb0c0a7bf6de165f57a079993f9",
+      "width": 612,
+      "height": 792,
+      "bytes": 44145,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "arthropod-03.png",
+      "source": "6a typographic poster/typographic poster-03.png",
+      "sourceModified": "2025-10-02T10:14:13.000Z",
+      "sourceSha256": "8f9fc76822568738cc41091943eff7422228309cd5f178cb644db24d4533667b",
+      "sha256": "8f9fc76822568738cc41091943eff7422228309cd5f178cb644db24d4533667b",
+      "width": 612,
+      "height": 792,
+      "bytes": 33671,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "letterforms-01.png",
+      "source": "2a compositon 2/composition two-01.png",
+      "sourceModified": "2025-09-03T23:09:13.000Z",
+      "sourceSha256": "096efc8826641b98c3935531ac3243c34e8b4c6cc215ea050a22efc6c1cb4bef",
+      "sha256": "096efc8826641b98c3935531ac3243c34e8b4c6cc215ea050a22efc6c1cb4bef",
+      "width": 612,
+      "height": 792,
+      "bytes": 39634,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "letterforms-02.png",
+      "source": "2a compositon 2/composition two-02.png",
+      "sourceModified": "2025-09-03T23:09:13.000Z",
+      "sourceSha256": "ef6ad0ace52277f3addac09b367f12cfadfb4dd22c6977cda63e4c349f60fd39",
+      "sha256": "ef6ad0ace52277f3addac09b367f12cfadfb4dd22c6977cda63e4c349f60fd39",
+      "width": 612,
+      "height": 792,
+      "bytes": 17265,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "letterforms-03.png",
+      "source": "2a compositon 2/composition two-03.png",
+      "sourceModified": "2025-09-03T23:09:13.000Z",
+      "sourceSha256": "4a30f467e2b67ee63fc9092750a40e61d54c83e762da106e8359d465865be5bd",
+      "sha256": "4a30f467e2b67ee63fc9092750a40e61d54c83e762da106e8359d465865be5bd",
+      "width": 612,
+      "height": 792,
+      "bytes": 26515,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "composition-01.png",
+      "source": "2b composition 3/composition 3-01.png",
+      "sourceModified": "2025-09-06T23:43:17.000Z",
+      "sourceSha256": "207d9448ab1367948dd810338cb5631c39e9369e006d2fd9e4b8e03aa7ae2884",
+      "sha256": "207d9448ab1367948dd810338cb5631c39e9369e006d2fd9e4b8e03aa7ae2884",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 93697,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "composition-02.png",
+      "source": "2b composition 3/composition 3-02.png",
+      "sourceModified": "2025-09-06T23:43:17.000Z",
+      "sourceSha256": "b795c318dd3f9eb747f9c3f8c47fdf626b1f596a312dd723e5007e3accaeb20c",
+      "sha256": "b795c318dd3f9eb747f9c3f8c47fdf626b1f596a312dd723e5007e3accaeb20c",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 92183,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "composition-03.png",
+      "source": "2b composition 3/composition 3-03.png",
+      "sourceModified": "2025-09-06T23:43:17.000Z",
+      "sourceSha256": "4647d30e26532f982f12577e913bcb116d36def3f0f7d16ccc2c9a4c4228c1dc",
+      "sha256": "4647d30e26532f982f12577e913bcb116d36def3f0f7d16ccc2c9a4c4228c1dc",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 134713,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-01.png",
+      "source": "3a color one/Color one-01.png",
+      "sourceModified": "2025-09-11T02:35:42.000Z",
+      "sourceSha256": "427636a5b99411d1670269e0227b7faee471666cf02f4a09baf0dc6c0983f70d",
+      "sha256": "427636a5b99411d1670269e0227b7faee471666cf02f4a09baf0dc6c0983f70d",
+      "width": 612,
+      "height": 792,
+      "bytes": 121248,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-02.png",
+      "source": "3a color one/Color one-02.png",
+      "sourceModified": "2025-09-11T02:35:42.000Z",
+      "sourceSha256": "d442f452aefcc3922dc9280989554c616627df95149498d0d8c1af092518a3dd",
+      "sha256": "d442f452aefcc3922dc9280989554c616627df95149498d0d8c1af092518a3dd",
+      "width": 612,
+      "height": 792,
+      "bytes": 44766,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-03.png",
+      "source": "3a color one/Color one-03.png",
+      "sourceModified": "2025-09-11T02:35:42.000Z",
+      "sourceSha256": "2dcac6b6fb5a4a2843fca2df5c62333efc4bd275a2adfc60cedb74adfa3755d7",
+      "sha256": "2dcac6b6fb5a4a2843fca2df5c62333efc4bd275a2adfc60cedb74adfa3755d7",
+      "width": 612,
+      "height": 792,
+      "bytes": 35678,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "pattern-01.png",
+      "source": "4b pattern/pattern 3-01.png",
+      "sourceModified": "2025-09-23T05:55:52.000Z",
+      "sourceSha256": "e8b63600104d83c7286c54aa605ae74d6c14a590cdddf921808243e1e4e5e014",
+      "sha256": "e8b63600104d83c7286c54aa605ae74d6c14a590cdddf921808243e1e4e5e014",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 193901,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "pattern-02.png",
+      "source": "4b pattern/pattern 3-08.png",
+      "sourceModified": "2025-09-23T05:55:52.000Z",
+      "sourceSha256": "a3c8698587455732ea87f7979f616324a1026253277b2431026a8cd7b757fb56",
+      "sha256": "a3c8698587455732ea87f7979f616324a1026253277b2431026a8cd7b757fb56",
+      "width": 450,
+      "height": 450,
+      "bytes": 62514,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "dots-01.png",
+      "source": "5a dots/modular_dots-02.png",
+      "sourceModified": "2025-09-23T18:43:35.000Z",
+      "sourceSha256": "9731eb3873f107b6b2e9d23dc2b16a0fb10448e307f6153abadb3cd5ecdc00ea",
+      "sha256": "9731eb3873f107b6b2e9d23dc2b16a0fb10448e307f6153abadb3cd5ecdc00ea",
+      "width": 648,
+      "height": 288,
+      "bytes": 20047,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "dots-02.png",
+      "source": "5a dots/modular_dots-03.png",
+      "sourceModified": "2025-09-23T18:43:35.000Z",
+      "sourceSha256": "ebd4c223fb10d3fc8f256f9a3512893db6cdbb13fd9e104aface99c6d05246ee",
+      "sha256": "ebd4c223fb10d3fc8f256f9a3512893db6cdbb13fd9e104aface99c6d05246ee",
+      "width": 648,
+      "height": 288,
+      "bytes": 19612,
+      "removedMetadataChunks": []
+    }
+  ]
+}

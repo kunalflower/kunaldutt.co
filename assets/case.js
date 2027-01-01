@@ -77,6 +77,8 @@ body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[
 body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme="dark"] .cs[data-ink] .cs-story h2{color:var(--cs-cd)}
 .cs-figs.whole{display:flex;align-items:flex-start}.cs-figs.whole figure{flex:1 1 0;min-width:0}
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
+/* Study galleries keep each artboard readable on a phone. Other case pages keep their existing rows. */
+@media (max-width:640px){.cs.gallery .cs-figs.whole{flex-direction:column;gap:20px}.cs.gallery .cs-figs.whole figure{flex:none!important;width:100%}}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
 /* Dark mode links: the project colour the engine checked on the dark page (--cs-ld), DESIGN.md rule 19. */
@@ -155,7 +157,7 @@ export function renderCase(root, src, base) {
   const dk = darkRoles({ color: d.color, colorDark: d.color_dark, ink: d.ink, inkDark: d.ink_dark });
   const vars = [d.color && `--cs-c:${esc(d.color)};--cs-cd:${esc(dk.heading)};--cs-ld:${esc(dk.link)}`, d.ink && `--cs-i:${esc(d.ink)};--cs-id:${esc(dk.text)}`].filter(Boolean).join(";");
   const ink = (d.color ? " data-ink" : "") + (d.ink ? " data-body" : "") + (vars ? ` style="${vars}"` : "");
-  root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
+  root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}${d.layout === "gallery" ? " gallery" : ""}"${ink}>
   ${Array.isArray(d.bloom) && d.bloom.length ? `<div class="cs-head"><div>` : ""}
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}

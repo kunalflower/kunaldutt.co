@@ -68,9 +68,10 @@ function nudge(solid, w, height, gap) {
   }
 }
 
-/** `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, cells, rand, outline, label) {
-  const base = seat(w, cells, rand), { size, step, gap, things, height } = base, most = size * .24, least = size * .045, cell = Math.max(5, size / 30);
+/** `calm` leaves out the small dots and gives the rest more air; the projects stay where they are.
+    `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
+export function bubbles(w, cells, rand, calm, outline, label) {
+  const base = seat(w, cells, rand), { size, step, gap, things, height } = base, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
   const solid = things.map((t, i) => {
     const line = outline(i, size, step), half = cells[i] > 1 ? step / 2 : 0, name = label(i, size), reach = Math.max(...line.map(([x, y]) => Math.hypot(x, y)));
     return { x: t.x + half, y: t.y, line, name, half, reach, round: line.every(([x, y]) => reach - Math.hypot(x, y) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
@@ -84,8 +85,8 @@ export function bubbles(w, cells, rand, outline, label) {
     let room = Math.min(most, y, height - y);
     for (const s of solid) {
       const dx = x - s.x, dy = y - s.y;
-      if (Math.hypot(dx, dy) - s.far - gap > room) continue;
-      room = Math.min(room, (s.round ? Math.hypot(dx, dy) - s.reach : away(dx, dy, s.line)) - gap, Math.hypot(Math.max(0, Math.abs(dx) - s.name.w / 2), Math.max(0, s.name.y - s.name.h - dy, dy - s.name.y)) - gap / 2);
+      if (Math.hypot(dx, dy) - s.far - clear > room) continue;
+      room = Math.min(room, (s.round ? Math.hypot(dx, dy) - s.reach : away(dx, dy, s.line)) - clear, Math.hypot(Math.max(0, Math.abs(dx) - s.name.w / 2), Math.max(0, s.name.y - s.name.h - dy, dy - s.name.y)) - gap / 2);
       if (room <= least) break;
     }
     if (room > least) points.push({ x, y, room, luck: 1 - rand() * .22 });
@@ -96,7 +97,7 @@ export function bubbles(w, cells, rand, outline, label) {
     for (const p of left) if (p.room * p.luck > b.room * b.luck) b = p;
     const { x, y, room: r } = b;
     dots.push({ x, y, r });
-    left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - gap)) > least);
+    left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - air)) > least);
   }
   return { ...base, dots };
 }

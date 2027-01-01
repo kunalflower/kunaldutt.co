@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101b";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101b";
+import { bubbles } from "./work-bubbles.js?v=20270101c";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101c";
 import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -66,6 +66,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
+.wk-gallery.calm .wk-dot{opacity:.45}
 .wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
@@ -206,6 +207,9 @@ function cornerOf(file, fit) {
   return line.length && tip > (x + y) * .88 ? `;--right:${(53.5 - x * 100).toFixed(1)}%;--foot:${(53.5 - y * 100).toFixed(1)}%` : "";
 }
 
+// "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
+let mood = "calm";
+
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
   const w = list.clientWidth;
@@ -213,7 +217,8 @@ function lay(list, salt = 0) {
   const rand = mulberry(salt + 11), things = [...list.querySelectorAll("li")];
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const cells = things.map(li => +li.dataset.cells || 1);
-  const g = bubbles(w, cells, rand, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  list.classList.toggle("calm", mood === "calm");
+  const g = bubbles(w, cells, rand, mood === "calm", (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -314,7 +319,9 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
-  const stop = () => { removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  const remood = e => { mood = e.detail; gallery.hidden || lay(gallery, salt); };
+  addEventListener("kd-work-mood", remood);
+  const stop = () => { removeEventListener("kd-work-mood", remood); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
   addEventListener("kd-page-query", find);
   const show = view => {

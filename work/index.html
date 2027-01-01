@@ -14,6 +14,8 @@
 import { mountWork } from "../assets/work.js";
 import { mountPill } from "./pill.js"; // a stand-in: the real menu is framer/NavPill.tsx
 mountPill();
+import { mountMoods } from "./moods.js"; // compares two sets of bubbles until one is picked
+mountMoods();
 addEventListener("kd-pill-word", () => scrollTo({ top: 0, behavior: "smooth" }));
 mountWork(document.getElementById("work")).catch(e => {
   document.getElementById("work").innerHTML = '<p style="padding:24px">Could not load the Work page. <a href="https://kunaldutt.co/work">See it on kunaldutt.co</a>.</p>';

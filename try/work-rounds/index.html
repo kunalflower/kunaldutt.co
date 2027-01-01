@@ -26,7 +26,7 @@ body .wk-3d .wk-ar{--b:clamp(22px,14%,32px);--at:calc(14.65% - .1464*var(--b) + 
 import { mountPill } from "./work/pill.js";
 mountPill();
 // Each round keeps its own copy of the code. To save another, add its files and a line here.
-const ROUNDS = [["Even", "r1", "kd-work-grid", "even"], ["Square", "r1", "kd-work-grid", "square"], ["Bubbles", "r2", "kd-work-mood", "full"], ["Calm", "r2", "kd-work-mood", "calm"], ["Melt", "r3", "kd-work-mood", { mood: "calm", pill: "tint" }], ["Pappus", "r3", "kd-work-mood", { mood: "calm", pill: "pappus" }], ["Over", "r4", "kd-work-mood", { mood: "calm", pill: "over" }], ["Dark", "r4", "kd-work-mood", { mood: "calm", pill: "dark" }], ["Close", "r5", "kd-work-mood", { mood: "calm", pill: "close" }], ["Cover", "r5", "kd-work-mood", { mood: "calm", pill: "cover" }], ["Edge", "r5", "kd-work-mood", { mood: "calm", pill: "edge" }], ["Capsule list", "r5", "kd-work-mood", { rows: "capsules" }]];
+const ROUNDS = [["Even", "r1", "kd-work-grid", "even"], ["Square", "r1", "kd-work-grid", "square"], ["Bubbles", "r2", "kd-work-mood", "full"], ["Calm", "r2", "kd-work-mood", "calm"], ["Melt", "r3", "kd-work-mood", { mood: "calm", pill: "tint" }], ["Pappus", "r3", "kd-work-mood", { mood: "calm", pill: "pappus" }], ["Over", "r4", "kd-work-mood", { mood: "calm", pill: "over" }], ["Dark", "r4", "kd-work-mood", { mood: "calm", pill: "dark" }], ["Close", "r5", "kd-work-mood", { mood: "calm", pill: "close" }], ["Cover", "r5", "kd-work-mood", { mood: "calm", pill: "cover" }], ["Edge", "r5", "kd-work-mood", { mood: "calm", pill: "edge" }], ["Glass", "r6", "kd-work-mood", { mood: "glass" }], ["Capsule list", "r5", "kd-work-mood", { rows: "capsules" }]];
 const bar = document.querySelector(".sr");
 bar.innerHTML = ROUNDS.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join("");
 let now = null, turn = 0;
@@ -34,7 +34,7 @@ async function open(i) {
   const [, round, event, detail] = ROUNDS[i], mine = ++turn;
   bar.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
   if (round !== now) {
-    const { mountWork } = await import(`./assets/${round}-work.js?v=20270102f`);
+    const { mountWork } = await import(`./assets/${round}-work.js?v=20270103b`);
     if (mine !== turn) return;
     document.getElementById("wk-css")?.remove();
     const m = Object.assign(document.createElement("main"), { id: "work" });

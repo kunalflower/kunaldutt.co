@@ -40,6 +40,8 @@ const CSS = `
 .cs-figs.n2{grid-template-columns:1fr 1fr}.cs-figs.n3{grid-template-columns:repeat(3,1fr)}
 .cs-figs.n2 img,.cs-figs.n3 img{aspect-ratio:3/4;object-fit:cover}
 .cs-figs figure{margin:0}
+/* Posters and sheets keep their square corners, with a soft shadow. */
+.cs.gallery .cs-figs{gap:24px}.cs.gallery .cs-figs img{border-radius:0;box-shadow:2px 4px 14px rgba(0,0,0,.16)}
 @media (max-width:1100px){.cs-figs{margin-left:0;margin-right:0}}
 @media (max-width:640px){.cs-figs.n3{grid-template-columns:1fr 1fr}.cs-figs.n3 figure:first-child{grid-column:span 2}.cs-figs.n3 figure:first-child img{aspect-ratio:4/3}}
 .cs[data-ink] .cs-title{color:var(--cs-c)}

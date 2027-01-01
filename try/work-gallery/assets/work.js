@@ -106,6 +106,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-3d model-viewer:active{cursor:grabbing}
 /* 14.6% is where a circle's edge meets its diagonal, so the buttons sit just inside the curve. */
 .wk-orb .wk-go,.wk-ar{position:absolute;right:14.6%;bottom:14.6%;width:clamp(22px,14%,32px);height:auto;aspect-ratio:1;transform:translate(35%,35%)}
+.paper img{filter:drop-shadow(2px 4px 7px rgba(0,0,0,.2))} /* posters are sheets of paper, square corners and a soft shadow */
 .wk-orb.cornered .wk-go{right:var(--right);bottom:var(--foot);transform:none} /* tucked into the corner of a square picture, see cornerOf */
 /* A name on the ring (ring-label.js). The work draws in to make room, then lifts as the name straightens under it. */
 .wk-gallery li>:first-child{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
@@ -186,6 +187,8 @@ function colours(p) {
   return `--t:${p.color};--w:${p.color};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
 }
 
+const paper = p => p.pieces && p.fit ? " paper" : "";
+
 function card(p, i) {
   const load = i < 3 ? "eager" : "lazy";
   const img = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="${load}" decoding="async">`;
@@ -194,7 +197,7 @@ function card(p, i) {
     ? `<picture>${p.phone ? `<source media="(max-width:640px)" srcset="${src(p.phone)}">` : ""}${img(p.cover, p.alt)}</picture>`
     : `<div class="wk-pic${p.second ? " two" : ""}">${img(p.cover, p.alt)}${p.second ? img(p.second, "") : ""}</div>`;
   const tag = p.link ? "a" : "div";
-  return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
+  return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}${paper(p)}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
 }
 
 // The same projects as horizontal capsules, the words on the left and the gallery's circles in the round end on the right.
@@ -206,7 +209,7 @@ function row(p) {
   // The project's colour, deepened where small words in it would be too pale to read on white.
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: CARD.light, target: AA.large })};--w:${readableText(p.color, { on: CARD.light })};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
   const tag = p.link ? "a" : "div";
-  return `<li><${tag} class="wk-row"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${ink}"><span class="wk-says"><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></span><span class="wk-art">${art}</span>${p.link ? GO_RIM : ""}</${tag}></li>`;
+  return `<li><${tag} class="wk-row"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${ink}"><span class="wk-says"><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></span><span class="wk-art${paper(p)}">${art}</span>${p.link ? GO_RIM : ""}</${tag}></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files
@@ -223,7 +226,7 @@ function orb(p) {
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
   if (p.pieces) return p.pieces.map((f, i) => {
     const fit = p.fit || LOOSE, corner = p.fit ? cornerOf(f, fit) : "";
-    return `<li data-kind="0"${name} data-outline="${esc(f)}" data-fit="${fit}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb ${corner && "cornered"}" style="--fit:${fit}${corner}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}${corner && p.link ? GO_RIM : ""}</${tag}></li>`;
+    return `<li data-kind="0"${name} data-outline="${esc(f)}" data-fit="${fit}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb ${corner && "cornered"}${paper(p)}" style="--fit:${fit}${corner}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}${corner && p.link ? GO_RIM : ""}</${tag}></li>`;
   });
   return [`<li${name}${p.shape ? "" : ` data-outline="${esc(p.gallery || p.cover)}" data-fit="${esc(p.fit || "")}"`}>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }

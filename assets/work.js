@@ -233,6 +233,8 @@ function mix(projects) {
 
 // The dots' colours and how often each comes up, and the random generator, from the live footer (ConfettiTile v9 in Framer).
 const DOTS = [["#91C2EE", 6], ["#466F9D", 3], ["#A7BDB1", 4], ["#AAC2DC", 3], ["#E4C3D7", 3], ["#E6C1F7", 2], ["#E3BA59", 2], ["#E94A4E", 1]].flatMap(([c, k]) => Array(k).fill(c));
+// Beside a small piece (ceramics, posters) a big dark blue or red bubble takes over, so there those two come only on small ones.
+const STRONG = ["#466F9D", "#E94A4E"], SOFT = DOTS.filter(c => !STRONG.includes(c));
 const mulberry = a => () => { a = (a + 0x6d2b79f5) | 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // The outline of a thing in the gallery, in px round its centre. A capsule or a circle is worked out, a loose picture has
@@ -279,7 +281,13 @@ function lay(list, salt = 0) {
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > g.dots.length) bed.lastChild.remove();
   while (bed.children.length < g.dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.setProperty("--c", DOTS[Math.floor(rand() * DOTS.length)]); });
+  const small = g.things.filter((t, i) => !kinds[i]);
+  g.dots.forEach((o, i) => {
+    const el = bed.children[i], soft = small.some(t => o.r > t.size * .17 && Math.hypot(o.x - t.x, o.y - t.y) - o.r < t.size * 1.1), from = soft ? SOFT : DOTS;
+    place(el, o.x, o.y, o.r * 2);
+    el.classList.toggle("soft", soft);
+    el.style.setProperty("--c", from[Math.floor(rand() * from.length)]);
+  });
   list.style.height = `${Math.ceil(g.height)}px`;
 }
 
@@ -347,7 +355,7 @@ function dance(list) {
   (function tick() {
     if (!list.isConnected) return;
     const dots = list.querySelectorAll(".wk-dot");
-    if (!list.hidden && !document.hidden && dots.length) for (let k = Math.random() < .35 ? 2 : 1; k--;) pick(dots).style.setProperty("--c", pick(DOTS));
+    if (!list.hidden && !document.hidden && dots.length) for (let k = Math.random() < .35 ? 2 : 1; k--;) { const d = pick(dots); d.style.setProperty("--c", pick(d.classList.contains("soft") ? SOFT : DOTS)); }
     setTimeout(tick, 700 + Math.random() * 800);
   })();
 }
@@ -376,10 +384,10 @@ export function renderWork(root, d) {
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
   let offered = null, salt = 0, quiet = null;
-  const offer = () => {
+  const offer = again => {
     if (!root.isConnected) return stop();
     const want = !list.hidden && scrollY > 160;
-    if (want !== offered) dispatchEvent(new CustomEvent("kd-page-search", { detail: { on: offered = want, label: "Search the work" } }));
+    if (want !== offered || again === true) dispatchEvent(new CustomEvent("kd-page-search", { detail: { on: offered = want, label: "Search the work" } }));
   };
   const find = e => {
     const words = String(e.detail || "").toLowerCase().split(/\s+/).filter(Boolean);
@@ -400,14 +408,17 @@ export function renderWork(root, d) {
     e.detail === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
     try { history.replaceState(history.state, "", u); } catch (e) { /* a sandboxed preview can't change its address */ }
   };
-  const stop = () => { removeEventListener("kd-page-view", pick); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  const views = () => dispatchEvent(new CustomEvent("kd-page-views", { detail: { views: VIEWS, now: list.hidden ? "gallery" : "list" } }));
+  const tell = () => { if (!root.isConnected) return stop(); views(); offer(true); }; // a pill that comes after the page asks for both (kd-page-ask)
+  const stop = () => { removeEventListener("kd-page-ask", tell); removeEventListener("kd-page-view", pick); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
   addEventListener("kd-page-query", find);
   addEventListener("kd-page-view", pick);
+  addEventListener("kd-page-ask", tell);
   const show = view => {
     list.hidden = view !== "list";
     gallery.hidden = view !== "gallery";
-    dispatchEvent(new CustomEvent("kd-page-views", { detail: { views: VIEWS, now: view } }));
+    views();
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.

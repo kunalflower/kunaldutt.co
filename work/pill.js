@@ -69,7 +69,8 @@ export function mountPill() {
   const update = () => pill.classList.toggle("on", wanted || !!field.value || document.activeElement === field);
   const send = () => dispatchEvent(new CustomEvent("kd-page-query", { detail: field.value }));
   addEventListener("kd-page-search", e => {
-    wanted = e.detail.on;
+    wanted = !!e.detail?.on;
+    if (!e.detail) { field.value = ""; return update(); }
     field.placeholder = matchMedia("(max-width:640px)").matches ? "Search" : e.detail.label;
     field.setAttribute("aria-label", e.detail.label);
     update();

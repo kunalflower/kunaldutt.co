@@ -19,7 +19,12 @@ export default function KunalWork({ src = SRC, style }: Props) {
         import(/* @vite-ignore */ src + (src.includes("?") ? "&" : "?") + "v=" + Math.floor(Date.now() / 60000))
             .then((m) => !gone && el.current && m.mountWork(el.current))
             .catch((e) => { if (el.current) el.current.innerHTML = '<p style="padding:24px;font-family:Jost,sans-serif">Could not load the Work page. <a href="/projects">See the projects list</a>.</p>'; console.error(e) })
-        return () => { gone = true }
+        // Leaving for another page takes the view switch and the search back out of the menu (framer/NavPill.tsx).
+        return () => {
+            gone = true
+            window.dispatchEvent(new CustomEvent("kd-page-views"))
+            window.dispatchEvent(new CustomEvent("kd-page-search"))
+        }
     }, [src])
     return <div ref={el} style={{ width: "100%", minHeight: 400, ...style }} />
 }

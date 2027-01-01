@@ -7,9 +7,9 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101g";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101g";
-import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
+import { bubbles } from "./work-bubbles.js?v=20270101i";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101i";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -64,7 +64,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 
 /* Gallery: large projects with bubbles between them, in the colours of the dots at the bottom of the live page. JS places them (lay, below).
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
-.wk-gallery{position:relative;margin-top:8px}
+.wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
 .wk-gallery.calm .wk-dot{opacity:.45}
 .wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
@@ -74,10 +74,10 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-orb.round>img{object-fit:cover;object-position:var(--pos,50% 50%);border-radius:50%}
 .wk-orb.disc{background:${CARD.light}}
 .wk-duo{display:flex;justify-content:space-between;height:100%;border-radius:999px;background:var(--wk-pill)}
-.wk-3d{position:relative;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:${CARD.light}}
+.wk-3d{position:relative;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--stage)}
 .wk-3d .m3d,.wk-3d model{position:absolute;inset:2%;width:96%;height:96%}
 .wk-3d .m3d>img,.wk-3d model>img{width:100%;height:100%;object-fit:contain}
-.wk-3d model{display:block;background-color:${CARD.light}} /* <model> needs a solid colour */
+.wk-3d model{display:block;background-color:var(--stage)} /* <model> needs a solid colour */
 .wk-3d model-viewer{cursor:grab}
 .wk-3d model-viewer:active{cursor:grabbing}
 /* 14.6% is where a circle's edge meets its diagonal, so the buttons sit just inside the curve. */
@@ -104,24 +104,26 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .pappus .wk-duo{background:none}
 .wk-gallery.calm .wk-dot.link{opacity:.7}
 .wk-gallery .wk-dot.link.hush{opacity:.14}
-/* Three ways for the photo to melt into the model's ground. fade and tint give each half the capsule, and tint washes it
-   in the project's colour. round keeps two circles that touch, and only the photo's near edge goes soft. */
-.melt .wk-duo{--ground:${CARD.light};--melt:linear-gradient(90deg,transparent,rgba(0,0,0,.1) 8%,rgba(0,0,0,.5) 22%,rgba(0,0,0,.9) 36%,#000 46%);overflow:hidden;background:var(--ground)}
-.melt.tint .wk-duo{--ground:color-mix(in srgb,var(--t) 20%,${CARD.light})}
-.melt.round .wk-duo{--melt:radial-gradient(62% 84% at 62% 50%,#000 70%,rgba(0,0,0,.6) 82%,rgba(0,0,0,.15) 94%,transparent)}
-.melt .wk-duo>*{flex:1 1 0;min-width:0;aspect-ratio:auto;border-radius:0}
-.melt .wk-3d,.melt .wk-3d model{background-color:var(--ground)}
-.melt .wk-film>.wk-orb{aspect-ratio:auto;border-radius:0}
-.melt .wk-duo .wk-orb>img,.melt .wk-film video{border-radius:0}
-.melt .wk-duo .wk-orb{-webkit-mask-image:var(--melt);mask-image:var(--melt)} /* film and photo fade as one, so neither shows through */
-.melt .wk-duo .wk-go{right:12.7%;transform:none}
-.melt .wk-3d .wk-ar{right:8%}
+.wk-gallery.ink{--stage:#14161a}
+.wk-gallery.ink .wk-duo{background:#14161a}
+/* Over: one wide scene. The photo or film is sharp on the right, a soft mirrored copy of it carries on behind the model
+   (backdrops, below), and the model floats on top with nothing solid behind it. */
+.wk-back{display:none}
+.over .wk-duo{position:relative;isolation:isolate;overflow:hidden}
+.over .wk-back{display:block;position:absolute;inset:-9%;width:118%;height:118%;filter:blur(7px)}
+.over .wk-duo>.wk-film,.over .wk-duo>.wk-orb{position:absolute;inset:0 0 0 auto;width:62%;height:100%;aspect-ratio:auto;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 14%,#000 30%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 14%,#000 30%)}
+.over .wk-film>.wk-orb{width:100%;aspect-ratio:auto;border-radius:0}
+.over .wk-duo .wk-orb>img,.over .wk-film video{border-radius:0}
+.over .wk-duo .wk-3d{position:absolute;inset:0 50% 0 0;z-index:1;aspect-ratio:auto;border-radius:0;background:none}
+.over .wk-duo .wk-go{right:12.5%;transform:none}
+.over .wk-film .wk-ar{left:26%;transform:translate(0,35%)}
 .wk-ar::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 .wk-ar svg{width:58%;height:58%}
 .wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
 
 body[framestack-theme="dark"] .wk-card,body[data-framer-theme="dark"] .wk-card{background:${CARD.dark};box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 body[framestack-theme="dark"] .wk-say,body[data-framer-theme="dark"] .wk-say{color:var(--say-d)}
+body[framestack-theme="dark"] .wk-gallery,body[data-framer-theme="dark"] .wk-gallery{--stage:#1a1a1a}
 body[framestack-theme="dark"] .wk-orb.disc,body[data-framer-theme="dark"] .wk-orb.disc{background:#1a1a1a}
 body[framestack-theme="dark"] .wk-switch,body[data-framer-theme="dark"] .wk-switch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
@@ -181,12 +183,15 @@ function card(p, i) {
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
+const seeThrough = () => pill === "over" && !headset;
+const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: seeThrough() }) + arButtonHTML(p.model, "wk-ar", CUBE);
+
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
   const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "", corner = cls ? "" : cornerOf(f, p.fit)) => `<${tag} class="wk-orb ${cls}${corner && "cornered"}" style="${vars}${corner}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
-  if (p.model) return [`<li data-cells="2"${name}><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
+  if (p.model) return [`<li data-cells="2"${name}><div class="wk-duo"><canvas class="wk-back" width="64" height="32" aria-hidden="true"></canvas><div class="wk-3d">${stage(p)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
   if (p.pieces) return p.pieces.map((f, i) => `<li${name} data-outline="${esc(f)}" data-fit="${LOOSE}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:${LOOSE}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
   return [`<li${name}${p.shape ? "" : ` data-outline="${esc(p.gallery || p.cover)}" data-fit="${esc(p.fit || "")}"`}>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
@@ -225,9 +230,8 @@ function cornerOf(file, fit) {
 
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
 let mood = "calm";
-// A capsule's model and photo are two circles "touching" or "apart", melt together in one of three ways, or
-// touch inside a "pappus" chain of bubbles. Being compared too.
-const MELTS = ["fade", "tint", "round"];
+// A capsule's model and photo are two circles "touching" or "apart", or touch with the model on "dark", or
+// touch inside a "pappus" chain of bubbles, or the model floats "over" the photo. Vision Pro shows "over" as "touching". Being compared too.
 let pill = "touching";
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
@@ -238,10 +242,10 @@ function lay(list, salt = 0) {
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const cells = things.map(li => +li.dataset.cells || 1);
   list.classList.toggle("calm", mood === "calm");
-  list.classList.remove("melt", "fade", "tint", "round");
   list.classList.toggle("pappus", pill === "pappus");
-  if (MELTS.includes(pill)) list.classList.add("melt", pill);
-  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: pill === "touching" || pill === "round", pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  list.classList.toggle("over", pill === "over" && !headset);
+  list.classList.toggle("ink", pill === "dark");
+  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: ["touching", "dark", "over"].includes(pill), pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -274,6 +278,23 @@ function nameThings(list) {
   }, true);
 }
 
+
+// Draws the soft scene behind each floating model, a tiny picture stretched large. The photo is mirrored at its left edge so
+// the two halves meet. A film redraws a few times a second while it plays on screen.
+function backdrops(list) {
+  const boxes = [...list.querySelectorAll(".wk-duo")].map(duo => ({ duo, ink: duo.querySelector(".wk-back").getContext("2d"), photo: duo.querySelector(".wk-orb>img"), film: duo.querySelector("video") }));
+  const draw = ({ ink, photo, film }) => {
+    const from = film?.classList.contains("on") ? film : photo, fw = from.videoWidth || from.naturalWidth, fh = from.videoHeight || from.naturalHeight;
+    if (!fw) return;
+    // The same crop the sharp photo has, 62% of the width.
+    const { width: W, height: H } = ink.canvas, w = W * .62, k = Math.max(w / fw, H / fh), sw = w / k, sh = H / k, at = getComputedStyle(from).objectPosition.split(" ").map(v => parseFloat(v) / 100), sx = (fw - sw) * at[0], sy = (fh - sh) * at[1];
+    ink.drawImage(from, sx, sy, sw, sh, W - w, 0, w, H);
+    ink.save(); ink.translate(W - w, 0); ink.scale(-1, 1); ink.drawImage(from, sx, sy, sw, sh, 0, 0, w, H); ink.restore();
+  };
+  boxes.forEach(b => { b.photo.addEventListener("load", () => draw(b)); draw(b); });
+  setInterval(() => { if (list.classList.contains("over") && !document.hidden) for (const b of boxes) if (b.film && !b.film.paused) draw(b); }, 160);
+  return () => boxes.forEach(draw);
+}
 
 // A project's film plays silently over its photo while it is on screen. The button stops it, and it waits for the button
 // when someone asks for reduced motion. Until it plays, the photo shows.
@@ -328,7 +349,7 @@ export function renderWork(root, d) {
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
-  let offered = null, salt = 0;
+  let offered = null, salt = 0, scene = null;
   const offer = () => {
     if (!root.isConnected) return stop();
     const want = !list.hidden && scrollY > 160;
@@ -342,7 +363,12 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
-  const remood = e => { ({ mood = mood, pill = pill } = e.detail); gallery.hidden || lay(gallery, salt); };
+  const remood = e => {
+    const was = seeThrough();
+    ({ mood = mood, pill = pill } = e.detail);
+    // Safari swaps its own <model> for the see-through viewer, or back.
+    if (was !== seeThrough() && "HTMLModelElement" in window) { const models = d.projects.filter(p => p.model); gallery.querySelectorAll(".wk-3d").forEach((box, i) => { box.innerHTML = stage(models[i]); watchModels(box); }); }
+gallery.hidden || lay(gallery, salt); scene?.(); };
   addEventListener("kd-work-mood", remood);
   const stop = () => { removeEventListener("kd-work-mood", remood); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
@@ -354,7 +380,7 @@ export function renderWork(root, d) {
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); nameThings(gallery); dance(gallery); }
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); nameThings(gallery); dance(gallery); scene = backdrops(gallery); }
     lay(gallery, salt);
   };
   root.querySelector(".wk-switch").addEventListener("click", e => {

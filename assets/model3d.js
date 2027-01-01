@@ -6,6 +6,8 @@ import MODEL_INFO from "./models3d.js";
 const MODELS = new URL("../spatial/models/", import.meta.url).href;
 const VIEWER = new URL("vendor/model-viewer-4.4.0.min.js", import.meta.url).href;
 const native = "HTMLModelElement" in window;
+/** Vision Pro, the one Safari with WebXR. Its <model> has real depth, so it is worth keeping there. */
+export const headset = native && "xr" in navigator;
 // AR Quick Look: iPhone, iPad and Vision Pro. Macs answer false.
 const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.
@@ -19,11 +21,12 @@ const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
-    `still` is a picture to use in place of the usual poster. */
-export function modelHTML(name, label, { orbit = true, still } = {}) {
+    `still` is a picture to use in place of the usual poster. `clear` asks for a model you can see through to the page
+    behind, which Apple's <model> can't do, so it uses model-viewer everywhere. */
+export function modelHTML(name, label, { orbit = true, still, clear = false } = {}) {
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
-  return native
+  return native && !clear
     ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}.usdz" type="model/vnd.usdz+zip">${poster}</model>`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }

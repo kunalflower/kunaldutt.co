@@ -10,7 +10,7 @@ export function mountMoods() {
 body[framestack-theme="dark"] .ms{color:#91C2EE}
 body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
   const bar = Object.assign(document.createElement("div"), { className: "ms" });
-  bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["pill", "Capsules", ["touching", "fade", "tint", "round", "pappus", "apart"]]].map(([key, label, names]) =>
+  bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["pill", "Capsules", ["touching", "over", "dark", "pappus", "apart"]]].map(([key, label, names]) =>
     `<div role="group" aria-label="${label}">${names.map((n, i) => `<button type="button" data-${key}="${n}" aria-pressed="${!i}">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div>`).join("");
   bar.addEventListener("click", e => {
     const b = e.target.closest("button");

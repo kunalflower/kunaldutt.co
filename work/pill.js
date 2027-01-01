@@ -3,14 +3,14 @@
 // and what you type goes back to the list (kd-page-query). It stays open while it holds text or focus.
 const icon = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CSS = `
-.pd{position:fixed;z-index:2147483001;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:53px;padding:4px;box-sizing:border-box;border-radius:26.5px;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;font-family:Jost,sans-serif;font-feature-settings:"ss01"}
+.pd{position:fixed;z-index:2147483001;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:53px;padding:4px;box-sizing:border-box;border-radius:26.5px;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;font-family:"Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
 .pd a,.pd button{display:grid;place-items:center;width:45px;height:45px;flex:none;border:0;border-radius:50%;background:none;color:inherit;padding:0;cursor:pointer}
 .pd-mid{position:relative;height:45px;width:86px;transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .pd-word,.pd-find{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
 .pd-word{font-size:26px}
 .pd-find{gap:8px;padding:0 12px;border-radius:22.5px;background:rgba(255,255,255,.4);opacity:0;visibility:hidden}
 .pd-find svg{flex:none;width:18px;height:18px}
-.pd-find input{flex:1;min-width:0;border:0;background:none;outline:0;color:inherit;font:400 17px Jost,sans-serif;font-feature-settings:"ss01";padding:0;-webkit-appearance:none;appearance:none}
+.pd-find input{flex:1;min-width:0;border:0;background:none;outline:0;color:inherit;font:400 17px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01";padding:0;-webkit-appearance:none;appearance:none}
 .pd-find input::placeholder{color:currentColor;opacity:.8}
 .pd-find input::-webkit-search-cancel-button{display:none}
 .pd.on .pd-mid{width:min(230px,100vw - 150px)}

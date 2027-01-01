@@ -1,0 +1,43 @@
+{
+  "note": "Prepared comparisons for a future process view. Paths are relative to this folder. Export numbers identify source files, not a verified chronology. Descriptions record visible changes, not the designer's intent. This file is not yet consumed by the renderer.",
+  "groups": [
+    {
+      "id": "the-disposal",
+      "title": "The Disposal",
+      "selected": "the-disposal.png",
+      "studies": [
+        {
+          "file": "process/disposal-01.png",
+          "label": "Export 01",
+          "alt": "The Disposal poster with a sculptural form above a metal trash can, a grayscale background and a serif title",
+          "observation": "A centered object and horizontal title."
+        },
+        {
+          "file": "process/disposal-02.png",
+          "label": "Export 02",
+          "alt": "The Disposal poster with curved lettering along a large burgundy arc, a pale sculpture and a burning dumpster",
+          "observation": "Curved type, a large colored arc and a photograph of the event location."
+        }
+      ]
+    },
+    {
+      "id": "ella-v",
+      "title": "Ella V.",
+      "selected": "ella-v.png",
+      "studies": [
+        {
+          "file": "process/ella-v-04.png",
+          "label": "Export 04",
+          "alt": "Ella V. elevator poster with angled orange lettering, glowing circular forms and a narrow photographic strip",
+          "observation": "Angled introductory type and shaded circles beside a tall photographic strip."
+        },
+        {
+          "file": "process/ella-v-05.png",
+          "label": "Export 05",
+          "alt": "Ella V. elevator poster with solid orange circles, elevator specifications and blue firefighter operation lettering",
+          "observation": "Solid circles, technical information and blue type near the bottom."
+        }
+      ]
+    }
+  ]
+}

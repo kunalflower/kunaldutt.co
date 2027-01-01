@@ -23,7 +23,8 @@ def stronger(color, opacity):
     tinted = hi - lo > .2
     if not tinted:
         return color, opacity
-    return Gf.Vec3f(*[hi * (max(c, .004) / hi) ** 1.7 for c in color]), min(.86, opacity + .3)
+    power = max(1.7, math.log(.35) / math.log(max(lo, .004) / hi))  # pale pinks need more than strong blues
+    return Gf.Vec3f(*[hi * (max(c, .004) / hi) ** power for c in color]), min(.86, max(.62, opacity + .3))
 
 
 def srgb(c):

@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101p";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101p";
+import { bubbles } from "./work-bubbles.js?v=20270101u";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101u";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -63,18 +63,23 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
 
-/* The list as capsules. Each round end is as tall as the capsule, so the work sits flush in it. */
-.wk-list.rows{display:flex;flex-direction:column;gap:14px}
-.wk-row{--h:132px;position:relative;display:flex;align-items:center;height:var(--h);border-radius:999px;background:var(--wk-pill);color:var(--t);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
-.wk-says{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em);column-gap:24px;align-items:baseline;padding:0 28px 0 calc(var(--h)*.36)}
-.wk-row .wk-about{grid-column:1;margin:2px 0 0}
-.wk-where{grid-column:2;grid-row:1;font:var(--fine);color:var(--w)}
-.wk-art{display:flex;justify-content:flex-end;flex:none;height:100%;width:calc(var(--h)*2)}
-.wk-art.many img{width:calc(var(--h)*.66)}
-.wk-art img{height:var(--h);width:var(--h);object-fit:contain}
-.wk-art .full{object-fit:cover;border-radius:50%}
-.wk-art .loose{padding:calc(var(--h)*.15)} /* square corners stay inside the round end */
-.wk-row .wk-go{right:calc(var(--h)*.146);bottom:calc(var(--h)*.146);width:26px;height:26px;transform:translate(35%,35%)}
+/* The list as capsules, after the gallery's: one white capsule, its round end filled by a circle as tall as it is, and a
+   second circle tucked a fifth of the way behind that one. */
+.wk-list.rows{--h:176px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--h);gap:20px 24px}
+.wk-list.rows>li{grid-column:auto}
+.wk-row{position:relative;display:flex;align-items:center;height:100%;border-radius:999px;background:var(--wk-pill);color:var(--t);text-decoration:none}
+.wk-says{flex:1;min-width:0;padding:0 12px 0 calc(var(--h)*.27)}
+.wk-says>*{display:block;text-wrap:balance}
+.wk-row .wk-name{font-size:24px;line-height:1.12}
+.wk-row .wk-about{margin:6px 0 0}
+.wk-where{font:var(--fine);font-weight:500;color:var(--w);margin-top:4px}
+.wk-art{position:relative;display:flex;flex:none;height:100%}
+.wk-art>span{display:grid;place-items:center;height:var(--h);width:var(--h);border-radius:50%;overflow:hidden}
+.wk-art>span+span{margin-left:calc(var(--h)*-.2)}
+.wk-art img{width:100%;height:100%;object-fit:cover}
+.wk-art .whole img{width:var(--fit,92%);height:var(--fit,92%);object-fit:contain}
+.wk-art .mat{background:color-mix(in srgb,var(--t) 13%,var(--wk-pill))} /* a picture with corners is shown whole, on its own colour */
+.wk-row .wk-go{right:calc(var(--h)*.146);bottom:calc(var(--h)*.146);width:clamp(22px,calc(var(--h)*.14),32px);height:auto;aspect-ratio:1;transform:translate(35%,35%)}
 
 /* Gallery: large projects with bubbles between them, in the colours of the dots at the bottom of the live page. JS places them (lay, below).
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
@@ -128,18 +133,19 @@ body[framestack-theme="dark"] .wk-card,body[data-framer-theme="dark"] .wk-card{b
 body[framestack-theme="dark"] .wk-say,body[data-framer-theme="dark"] .wk-say{color:var(--say-d)}
 body[framestack-theme="dark"] .wk-gallery,body[data-framer-theme="dark"] .wk-gallery{--stage:#1a1a1a}
 body[framestack-theme="dark"] .wk-orb.disc,body[data-framer-theme="dark"] .wk-orb.disc{background:#1a1a1a}
-body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
+body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d) !important;--w:var(--w-d) !important}
 
 @media (max-width:1023px){
   .wk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wk-list>li{grid-column:span var(--s2,1)}
+  .wk-list.rows{--h:150px;grid-template-columns:minmax(0,1fr);gap:16px}
 }
 @media (max-width:640px){
   .wk-list{grid-template-columns:minmax(0,1fr)}
   .wk-h{font-size:clamp(56px,18.4vw,72px)}
   .wk-list>li{grid-column:auto}
-  .wk-row{--h:104px}.wk-says{display:block;padding-right:10px}.wk-says>*{display:block}.wk-row .wk-name{font-size:19px;line-height:1.15;letter-spacing:-.01em}.wk-row .wk-about{display:none}.wk-row .wk-where{font-size:13px;margin-top:4px}
-  .wk-art{width:auto}.wk-art img+img{margin-left:calc(var(--h)*-.42)}.wk-art.many img+img{margin-left:-14px}.wk-art.many{padding-right:8px}
+  .wk-list.rows{--h:112px;grid-template-columns:minmax(0,1fr);gap:14px}
+  .wk-says{padding:0 8px 0 26px}.wk-row .wk-name{font-size:19px;letter-spacing:-.01em}.wk-row .wk-about{display:none}.wk-row .wk-where{font-size:13px;line-height:1.25}
   .wk-brief{display:inline}.wk-brief+.wk-long{display:none}
   .wk-pic.two img{width:100%}.wk-pic.two img+img{display:none}
   .wk-collage>picture img{object-fit:contain;object-position:50% 100%;background:#efe8de}
@@ -185,14 +191,16 @@ function card(p, i) {
   return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
 }
 
-// The same projects as horizontal capsules. The words start on the left, and the work fills the round end on the right.
+// The same projects as horizontal capsules, the words on the left and the gallery's circles in the round end on the right.
 function row(p) {
-  const img = (f, cls = "") => `<img class="${cls}" src="${src(f)}" alt="" loading="lazy" decoding="async"${p.focus && cls === "full" ? ` style="object-position:${esc(p.focus)}"` : ""}>`;
-  const art = p.model ? img(p.still) + img(p.photo, "full") : p.pieces ? p.pieces.slice(0, 3).map(f => img(f)).join("") : img(p.gallery || p.cover, p.shape === "round" ? "full" : p.shape === "disc" ? "" : "loose");
+  const circle = (f, cls = "", vars = "") => `<span class="${cls}"><img src="${src(f)}" alt="" loading="lazy" decoding="async" style="${vars}"></span>`;
+  const full = (f, focus) => circle(f, "", focus ? `object-position:${esc(focus)}` : "");
+  const art = p.model ? circle(p.still, "whole") + full(p.photo, p.focus) : p.pieces ? circle(p.pieces[0], "whole", "--fit:88%") + circle(p.pieces[2], "whole mat", "--fit:84%")
+    : p.shape === "round" ? full(p.gallery || p.cover, p.focus) : circle(p.gallery || p.cover, p.shape || !p.fit ? "whole" : "whole mat", p.shape || !p.fit ? `--fit:${esc(p.fit || "100%")}` : "--fit:66%");
   // The project's colour, deepened where small words in it would be too pale to read on white.
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: CARD.light, target: AA.large })};--w:${readableText(p.color, { on: CARD.light })};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
   const tag = p.link ? "a" : "div";
-  return `<li><${tag} class="wk-row"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${ink}"><span class="wk-says"><span class="wk-name" role="heading" aria-level="2">${esc(p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></span><span class="wk-art${p.pieces ? " many" : ""}">${art}</span>${p.link ? GO_RIM : ""}</${tag}></li>`;
+  return `<li><${tag} class="wk-row"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${ink}"><span class="wk-says"><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></span><span class="wk-art">${art}</span>${p.link ? GO_RIM : ""}</${tag}></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files
@@ -284,7 +292,7 @@ function nameThings(list) {
   list.addEventListener("pointerover", e => e.pointerType === "mouse" && !touch && set(of(e)));
   list.addEventListener("pointerleave", e => e.pointerType === "mouse" && !touch && set(null));
   list.addEventListener("focusin", e => e.target.matches(":focus-visible") && set(of(e)));
-  list.addEventListener("focusout", e => list.contains(e.relatedTarget) || set(null));
+  list.addEventListener("focusout", e => touch || list.contains(e.relatedTarget) || set(null));
   addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; closed = touch && !!on && !on.contains(e.target); if (closed) set(null); }, { passive: true });
   list.addEventListener("click", e => {
     const li = of(e);

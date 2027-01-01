@@ -14,23 +14,29 @@ function away(x, y, line) {
   return inside ? 0 : best;
 }
 
-// Which things share a row. On a phone a project has the row to itself and small pieces go two by two. Wider, the rows are
-// split wherever that keeps everything closest to the same size.
-function share(ext, kinds, room, gap, want, phone) {
-  const size = row => (room - gap * (row.length - 1)) / row.reduce((a, i) => a + ext[i].w, 0);
-  if (phone) {
-    const rows = [], spare = [];
-    let last = null;
-    kinds.forEach((k, i) => { if (k) return rows.push([i]); spare.push(i); if (spare.length === 2) rows.push(last = spare.splice(0)); });
-    if (spare.length) last ? last.push(...spare) : rows.push(spare);
-    return rows.map(row => ({ row, size: Math.min(size(row), ...row.map(i => room * 1.42 / ext[i].h)) }));
+// Things gather in clusters, so no two parts of the page look alike. A capsule stands alone, a project has two small pieces
+// stacked beside it, or a large round photo has a smaller picture beside it. A cluster is a list of columns of [thing, size].
+function gather(kinds, round) {
+  const pick = f => kinds.flatMap((k, i) => f(k, i) ? [i] : []), caps = pick(k => k > 1), discs = pick((k, i) => k === 1 && round[i]), flats = pick((k, i) => k === 1 && !round[i]), small = pick(k => !k);
+  const stacks = Math.ceil(small.length / 2), duos = Math.max(0, Math.floor((discs.length + flats.length - stacks) / 2)), two = [], one = [];
+  for (let i = 0; i < duos; i++) { const a = discs.shift() ?? flats.shift(), b = flats.shift() ?? discs.shift(); two.push([[[a, 1]], [[b, .64]]]); }
+  const rest = [...discs, ...flats].sort((a, b) => a - b);
+  while (rest.length || small.length) { const c = [rest.splice(0, 1).map(i => [i, round[i] ? 1 : .8]), small.splice(0, 2).map(i => [i, .46])].filter(c => c.length); one.push(c); }
+  const mixed = [];
+  while (one.length || two.length) mixed.push(one.length / stacks >= two.length / (duos || 1) ? one.shift() : two.shift());
+  mixed.forEach((c, i) => i % 2 && c.reverse()); // the large one changes sides
+  const every = (mixed.length + 1) / (caps.length || 1), out = [];
+  for (let i = 0; i <= mixed.length; i++) { while (caps.length && out.filter(c => c[0][0][0] === c.cap).length * every <= i) { const c = [[[caps[0], 1]]]; c.cap = caps.shift(); out.push(c); } if (mixed[i]) out.push(mixed[i]); }
+  return out;
+}
+
+// Splits the clusters into rows wherever that keeps everything closest to the size wanted. On a phone each has its own.
+function share(clusters, wide, room, gap, want, phone) {
+  const size = cols => (room - gap * (cols.length - 1)) / cols.reduce((a, c) => a + wide(c), 0), best = [{ cost: 0 }], n = clusters.length, rows = [];
+  for (let j = 1; j <= n; j++) for (let i = j - 1; i >= (phone ? j - 1 : 0); i--) {
+    const cols = clusters.slice(i, j).flat(), s = size(cols), cost = best[i].cost + Math.log(s / want) ** 2 + (!phone && j - i < 2 ? 1 : 0);
+    if (!best[j] || cost < best[j].cost) best[j] = { cost, i, cols, size: cols.length > 1 ? Math.min(s, want * 1.2) : s };
   }
-  const n = ext.length, best = [{ cost: 0 }];
-  for (let j = 1; j <= n; j++) for (let i = j - 1; i >= 0 && j - i < 12; i--) {
-    const row = Array.from({ length: j - i }, (_, k) => i + k), s = size(row), cost = best[i].cost + Math.log(s / want) ** 2;
-    if (!best[j] || cost < best[j].cost) best[j] = { cost, i, row, size: s };
-  }
-  const rows = [];
   for (let j = n; j; j = best[j].i) rows.unshift(best[j]);
   return rows;
 }
@@ -49,23 +55,34 @@ function clears(a, b, gap, name) {
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
 export function bubbles(w, kinds, rand, { calm, meet }, outline, label) {
   const phone = w <= 640, side = Math.max(8, Math.min(24, w * .018)), gap = Math.max(12, Math.min(28, w * .018)), want = Math.max(230, Math.min(430, w * .27)), unit = phone ? w * .5 : want;
-  const ext = kinds.map((k, i) => { const l = outline(i, 1, k > 1 ? meet : 0), xs = l.map(p => p[0]), ys = l.map(p => p[1]); return { x: -Math.min(...xs), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), top: -Math.min(...ys) }; });
-  const solid = [], between = unit * .2;
-  let from = 0;
-  for (const { row, size } of share(ext, kinds, w - 2 * side, gap, want, phone)) {
-    const above = solid.filter(Boolean), total = row.reduce((a, i) => a + ext[i].w * size, 0);
-    // A row held back from being too tall is centred.
-    let x = row.length > 1 ? side : (w - total) / 2;
-    const free = row.length > 1 ? (w - 2 * side - total) / (row.length - 1) : 0;
-    for (const i of row) {
-      const step = kinds[i] > 1 ? size * meet : 0, line = outline(i, size, step), name = label(i, size), reach = Math.max(...line.map(([a, b]) => Math.hypot(a, b)));
-      const s = { x: x + ext[i].x * size, y: 0, size, step, line, name, reach, round: line.every(([a, b]) => reach - Math.hypot(a, b) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
-      s.y = Math.max(from, ext[i].top * size) + (above.length || phone ? 0 : rand() * size * .16);
-      while (!above.every(a => clears(a, s, between, gap * .6))) s.y += 4;
-      solid[i] = s;
-      x += ext[i].w * size + free;
+  // Capsules and round photos are the full size. A flat or cut-out picture is heavier for its size, so it is drawn smaller.
+  const ext = kinds.map((k, i) => {
+    const own = outline(i, 1, k > 1 ? meet : 0), span = (l, q) => { const v = l.map(p => p[q]); return [-Math.min(...v), Math.max(...v) - Math.min(...v)]; }, plain = own.every(([x, y]) => Math.abs(Math.hypot(x, y) - .5) < .001);
+    const scale = k > 1 || plain ? 1 : .86 / Math.sqrt(span(own, 0)[1] * span(own, 1)[1]), [x, wide] = span(own, 0), [top, tall] = span(own, 1);
+    return { scale, plain, x: x * scale, w: wide * scale, h: tall * scale, top: top * scale };
+  });
+  const wide = col => Math.max(...col.map(([i, k]) => ext[i].w * k));
+  const solid = [], between = unit * .17;
+  let from = 0, turn = 0;
+  for (const { cols, size } of share(gather(kinds, ext.map(e => e.plain)), wide, w - 2 * side, gap, phone ? w * .6 : want, phone)) {
+    const above = solid.filter(Boolean), row = [], free = cols.length > 1 ? (w - 2 * side - cols.reduce((a, c) => a + wide(c) * size, 0)) / (cols.length - 1) : 0;
+    const tall = Math.max(...cols.flat().map(([i, k]) => ext[i].h * k * size));
+    let x = side;
+    for (const col of cols) {
+      // A lone smaller thing hangs near the top or the foot of its neighbour in turn, and wide rows wander up and down.
+      const alone = col.length < 2 && col[0][1] < 1, high = col.reduce((a, [i, k]) => a + ext[i].h * k * size, 0), room = Math.max(0, tall - high);
+      let y = from + room * (alone ? (turn++ % 2 ? .95 : .05) : .3) + (phone || (!above.length && !row.length) ? 0 : rand() * size * .28);
+      for (const [i, k] of col) {
+        const e = ext[i], own = size * k * e.scale, step = kinds[i] > 1 ? own * meet : 0, line = outline(i, own, step), name = label(i, own), reach = Math.max(...line.map(([a, b]) => Math.hypot(a, b)));
+        const slack = (wide(col) - e.w * k) * size, at = col === cols[0] ? 0 : col === cols.at(-1) ? 1 : .5; // the outer columns keep to the margins
+        const s = { x: x + slack * at + e.x * k * size, y: y + e.top * k * size, size: own, step, line, name, reach, round: line.every(([a, b]) => reach - Math.hypot(a, b) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
+        while (!above.every(a => clears(a, s, between, gap * .6)) || !row.every(a => clears(a, s, gap * .98, gap * .5))) s.y += 3;
+        row.push(solid[i] = s);
+        y = s.y - e.top * k * size + e.h * k * size;
+      }
+      x += wide(col) * size + free;
     }
-    from = Math.min(...row.map(i => solid[i].y));
+    from = Math.min(...row.map(s => s.y + Math.min(...s.line.map(p => p[1]))));
   }
   const things = solid.map(s => ({ x: s.x - s.step / 2, y: s.y, size: s.size, step: s.step })), height = Math.max(...solid.map(s => s.y + s.name.y));
   const most = unit * .24, least = unit * (calm ? .085 : .045), air = gap * (calm ? 2 : 1), clear = gap * (calm ? 1.2 : .9), cell = Math.max(5, unit / 30);

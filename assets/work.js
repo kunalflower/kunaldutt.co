@@ -340,6 +340,7 @@ function playFilms(list) {
     film.addEventListener("pause", label);
     button.addEventListener("click", () => { wanted = film.paused; go(); });
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .25 }).observe(box);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); }); // a browser can refuse or stop it while the tab is away
   });
 }
 

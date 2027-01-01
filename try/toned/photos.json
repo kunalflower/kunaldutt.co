@@ -103,29 +103,6 @@
    ]
   },
   {
-   "title": "The Bay Yearbook",
-   "photos": [
-    [
-     "cases/bayschool/keys.jpg",
-     "every/bayschool-keys.webp",
-     800,
-     600
-    ],
-    [
-     "cases/bayschool/lincoln.jpg",
-     "every/bayschool-lincoln.webp",
-     650,
-     433
-    ],
-    [
-     "cases/bayschool/presidio.jpg",
-     "every/bayschool-presidio.webp",
-     533,
-     800
-    ]
-   ]
-  },
-  {
    "title": "Ceramics",
    "photos": [
     [
@@ -247,23 +224,6 @@
      "every/ceramics-piece-20.webp",
      1000,
      1000
-    ]
-   ]
-  },
-  {
-   "title": "Translucent Horizons",
-   "photos": [
-    [
-     "cases/translucent-horizons/layers.jpg",
-     "every/translucent-horizons-layers.webp",
-     728,
-     554
-    ],
-    [
-     "cases/translucent-horizons/sketches.jpg",
-     "every/translucent-horizons-sketches.webp",
-     800,
-     600
     ]
    ]
   }

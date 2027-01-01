@@ -1,0 +1,106 @@
+<!-- The pill handoff to kunalblue.com. Goes in Framer: Site Settings, Custom Code, Start of <head>, every page, load once.
+     It must stay inline and first, so an arriving page paints the blue before anything else. -->
+<style>
+@font-face{font-family:"Portal";src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--ho-pill:#91C2EE;--ho-pill:color(display-p3 .541 .747 1);--ho-pill-ink:#044D7E;--ho-fill:var(--ho-pill);--ho-fill-ink:#044D7E}
+@media (prefers-color-scheme:dark){html:not(.ho-light){--ho-pill:#739BBF;--ho-pill:color(display-p3 .433 .598 .8);--ho-pill-ink:#0A0A0B;--ho-fill:#3E77AE;--ho-fill-ink:#0A0A0B}}
+html.ho-dark{--ho-pill:#739BBF;--ho-pill:color(display-p3 .433 .598 .8);--ho-pill-ink:#0A0A0B;--ho-fill:#3E77AE;--ho-fill-ink:#0A0A0B}
+html.ho-on{background:var(--ho-fill)!important}
+.ho{position:fixed;inset:0;z-index:2147483647;background:var(--ho-fill);color:var(--ho-fill-ink)}
+.ho span{position:absolute;left:0;right:0;bottom:max(32px,env(safe-area-inset-bottom));height:53px;display:flex;align-items:center;justify-content:center;font:400 35px/1 Portal,Jost,Futura,sans-serif;font-feature-settings:"ss01"}
+@media (max-width:389px){.ho span{font-size:30px}}
+</style>
+<script>
+// The handoff between kunaldutt.co and kunalblue.com. Both sites carry this same file, inline in <head>.
+// Leaving: the nav pill stretches until its blue fills the screen, holding one word (where you're going).
+// Arriving: the other site starts on that same blue and word, and shrinks it back into its own pill.
+// handoff({ word, to, pill, theme }): word is this site's own word, to maps the other site's address to its word,
+// pill finds the nav, theme says "light" or "dark" when the visitor used the theme switch (otherwise the device decides).
+function handoff({ word, to, pill, theme }) {
+  const D = document, root = D.documentElement, still = matchMedia("(prefers-reduced-motion:reduce)");
+  let cover = null, busy = false, giveUp = 0;
+  const tone = (t) => { root.classList.toggle("ho-dark", t === "dark"); root.classList.toggle("ho-light", t === "light") };
+  const make = (w, t) => {
+    tone(t);
+    cover = D.createElement("div");
+    cover.className = "ho";
+    cover.setAttribute("aria-hidden", "true");
+    cover.append(D.createElement("span"));
+    cover.firstChild.textContent = w;
+    root.append(cover);
+  };
+  const drop = () => { clearTimeout(giveUp); cover?.remove(); cover = null; busy = false; root.classList.remove("ho-on"); tone() };
+  // The pill's outline as a clip on the full-screen blue. offset sizes ignore a press that is still scaling.
+  const shape = () => {
+    const r = pill()?.getBoundingClientRect(), W = cover.offsetWidth, H = cover.offsetHeight;
+    if (!r?.width) return null;
+    return `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px round 26.5px)`;
+  };
+  const FULL = "inset(-48px -48px -48px -48px round 48px)"; // past the edges, so the corners stay round all the way
+  const css = (n) => getComputedStyle(cover).getPropertyValue(n).trim();
+  const move = (open, ms, ease) => {
+    const s = shape();
+    if (!s) return null;
+    const a = { clipPath: s, backgroundColor: css("--ho-pill"), color: css("--ho-pill-ink") };
+    const b = { clipPath: FULL, backgroundColor: css("--ho-fill"), color: css("--ho-fill-ink") };
+    return cover.animate(open ? [a, b] : [b, a], { duration: ms, easing: ease, fill: "both" });
+  };
+  const leave = (href, w) => {
+    if (busy) return;
+    busy = true;
+    const t = theme?.();
+    make(w, t);
+    const grow = move(true, 460, "cubic-bezier(.6,0,.15,1)");
+    cover.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    const go = () => {
+      root.classList.add("ho-on");
+      const u = new URL(href);
+      u.hash = t ? "portal-" + t : "portal";
+      location.assign(u.href);
+      giveUp = setTimeout(shrink, 12000); // the other site never answered, so give this page back
+    };
+    if (grow) grow.onfinish = go; else go();
+  };
+  const shrink = () => {
+    if (!cover) return;
+    clearTimeout(giveUp);
+    const a = move(false, 560, "cubic-bezier(.5,0,.1,1)");
+    root.classList.remove("ho-on");
+    // Over the last stretch the solid blue melts into the real glass pill underneath.
+    const melt = () => { if (cover) cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "both" }).onfinish = drop };
+    if (a) a.onfinish = melt; else melt();
+  };
+  const from = /^#portal(?:-(light|dark))?$/.exec(location.hash);
+  if (from) {
+    try { history.replaceState(history.state, "", location.pathname + location.search) } catch {}
+    if (!still.matches) {
+      busy = true;
+      make(word, theme?.() || from[1]);
+      root.classList.add("ho-on");
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const ready = new Promise((r) => D.readyState === "loading" ? D.addEventListener("DOMContentLoaded", r, { once: true }) : r());
+      const nav = async () => { for (let i = 0; i < 50 && !pill()?.offsetWidth; i++) await wait(50) }; // the nav can arrive after the page
+      // Hold the blue until the page behind it is really there: the nav, type, and the photos in view.
+      ready.then(nav).then(() => Promise.race([wait(1000), Promise.all([D.fonts.ready, ...[...D.images].filter((i) => i.loading !== "lazy").map((i) => i.decode().catch(() => {}))])]))
+        .then(() => requestAnimationFrame(() => requestAnimationFrame(shrink)));
+    }
+  }
+  D.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || still.matches) return;
+    const hit = Object.keys(to).find((k) => a.href.startsWith(k));
+    if (!hit) return;
+    e.preventDefault();
+    leave(a.href, to[hit]);
+  });
+  // Back to a page the browser kept in memory: it is still covered in blue. Let its menu close, then shrink it home.
+  addEventListener("pageshow", (e) => { if (e.persisted && cover) setTimeout(shrink, 350) });
+}
+
+handoff({
+  word: "work",
+  to: { "https://kunalblue.com/": "play" },
+  pill: () => document.querySelector(".np-live .np-glass"),
+  theme: () => (/(?:^|;\s*)framestack-theme=(light|dark)/.exec(document.cookie) || [])[1],
+});
+</script>

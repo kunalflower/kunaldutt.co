@@ -27,6 +27,8 @@ Framer finds these by their exact path. Don't move or rename them without changi
 | `data/cv.json`, `cv/Kunal-Dutt-CV.pdf` | The CV and its PDF | `KunalCV.tsx` |
 | `fonts/Jost-VF.woff2` | The original Jost. Google Fonts' copy drops the single-storey "a" (ss01) | `NavPill.tsx`, `KunalCV.tsx`, `OpticalText.tsx` |
 
+`framer/handoff.html` goes in Framer's custom code, at the start of `<head>` on every page. It turns the pill into the way to and from kunalblue.com (Play in the menu).
+
 Those scripts load the rest of `assets/`, `data/type.json` (the type scale) and the scenes in `thoughts/`. `bubbles/` is live too: the Baby Bubbles card on Work links straight to it.
 
 ## Everything else

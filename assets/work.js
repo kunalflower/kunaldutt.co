@@ -7,6 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
+import { GRIDS } from "./lattice.js?v=20270101a";
+import { ringLabel } from "./ring-label.js?v=20270101a";
 import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -70,7 +72,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
 .wk-orb.round>img{object-fit:cover;object-position:var(--pos,50% 50%);border-radius:50%}
 .wk-orb.disc{background:${CARD.light}}
-.wk-duo{display:flex;justify-content:space-between;height:100%;padding:3.5%;padding:calc(var(--d)*.04);border-radius:999px;background:var(--wk-pill)}
+.wk-duo{display:flex;justify-content:space-between;height:100%;border-radius:999px;background:var(--wk-pill)}
 .wk-3d{position:relative;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:${CARD.light}}
 .wk-3d .m3d,.wk-3d model{position:absolute;inset:2%;width:96%;height:96%}
 .wk-3d .m3d>img,.wk-3d model>img{width:100%;height:100%;object-fit:contain}
@@ -80,6 +82,16 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 /* 14.6% is where a circle's edge meets its diagonal, so the buttons sit just inside the curve. */
 .wk-orb .wk-go,.wk-ar{position:absolute;right:14.6%;bottom:14.6%;width:clamp(22px,14%,32px);height:auto;aspect-ratio:1;transform:translate(35%,35%)}
 .wk-orb:not(.round,.disc) .wk-go{transform:translate(-15%,-15%)} /* on a square picture, inside its corner */
+/* A name on the ring (ring-label.js). The work draws in to make room, then lifts as the name straightens under it. */
+.wk-gallery li>:first-child{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.wk-gallery li.say{z-index:2}
+.wk-gallery li.say>:first-child{transform:scale(var(--in,.82))}
+.wk-gallery li>.wk-orb:not(.round,.disc){--in:.75} /* square corners need more room inside the ring */
+.wk-gallery li.flat>:first-child{transform:translateY(-4.5%) scale(var(--in,.82))}
+.wk-say{position:absolute;left:50%;bottom:4px;color:var(--say);font-family:"Jost KD",Jost,sans-serif;font-weight:500;font-kerning:none;font-variant-ligatures:none;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.say>.wk-say{opacity:1}
+.wk-say i{position:absolute;left:0;bottom:-.25em;font-style:normal;line-height:1;transform-origin:50% calc(100% - .25em);font-feature-settings:"ss01"}
+@media (prefers-reduced-motion:reduce){.wk-gallery li>:first-child,.wk-say{transition:none}}
 .wk-ar{padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:grid;place-items:center}
 .wk-ar[hidden]{display:none}
 .wk-film{position:relative;height:100%;aspect-ratio:1}
@@ -92,6 +104,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
 
 body[framestack-theme="dark"] .wk-card,body[data-framer-theme="dark"] .wk-card{background:${CARD.dark};box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body[framestack-theme="dark"] .wk-say,body[data-framer-theme="dark"] .wk-say{color:var(--say-d)}
 body[framestack-theme="dark"] .wk-orb.disc,body[data-framer-theme="dark"] .wk-orb.disc{background:#1a1a1a}
 body[framestack-theme="dark"] .wk-switch,body[data-framer-theme="dark"] .wk-switch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
@@ -117,10 +130,10 @@ const VIEWS = [
 // The chevron circle from the Work cards.
 const CHEVRON = 'fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M8.4 6.2 12.2 10l-3.8 3.8"';
 const GO = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".88"/><path ${CHEVRON}/></svg>`;
+// In the gallery a fine white rim keeps the disc apart from a picture of the same colour.
+const GO_RIM = GO.replace('r="10"', 'r="9.6" stroke="#fff" stroke-opacity=".75" stroke-width=".8"');
 // The pin beside each school, from the live cards.
 const PIN = `<svg viewBox="0 0 20.283 19.932" fill="currentColor" aria-hidden="true"><path d="M19.922 9.97c0 5.499-4.463 9.962-9.961 9.962C4.473 19.932 0 15.469 0 9.97 0 4.482 4.473.01 9.96.01c5.499 0 9.962 4.472 9.962 9.96ZM7.656 6.202c0 1.035.684 1.895 1.602 2.178v5.049c0 1.474.244 2.802.703 2.802.469 0 .693-1.298.693-2.802v-5.05a2.256 2.256 0 0 0 1.612-2.177A2.3 2.3 0 0 0 9.96 3.906a2.307 2.307 0 0 0-2.305 2.295Z"/></svg>`;
-// The gallery's, from the prototype: a see-through dark disc with a white chevron, so it shows on any picture.
-const GO_TILE = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#000" fill-opacity=".5"/><path ${CHEVRON}/></svg>`;
 // Phosphor "cube", for seeing a model in your room.
 const PLAY = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128a15.740,15.740,0,0,1-7.600,13.510L88.320,229.650a16,16,0,0,1-16.200.3A15.860,15.860,0,0,1,64,216.130V39.870a15.860,15.860,0,0,1,8.120-13.820,16,16,0,0,1,16.200.3L232.400,114.490A15.740,15.740,0,0,1,240,128Z"/></svg>`;
 const PAUSE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></svg>`;
@@ -151,14 +164,14 @@ function card(p, i) {
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
 function orb(p) {
-  const vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
-  const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "") => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${over}${p.link ? GO_TILE : ""}</${tag}>`;
+  const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
+  const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "") => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
-  if (p.model) return [`<li data-cells="2"><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
+  if (p.model) return [`<li data-cells="2"${name}><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
-  if (p.pieces) return p.pieces.map((f, i) => `<li${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:112%"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
-  return [`<li>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
+  if (p.pieces) return p.pieces.map((f, i) => `<li${name}${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:112%"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
+  return [`<li${name}>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }
 
 // The projects in order, with the loose pieces spread evenly between them.
@@ -173,51 +186,42 @@ function mix(projects) {
 const DOTS = [["#91C2EE", 6], ["#466F9D", 3], ["#A7BDB1", 4], ["#AAC2DC", 3], ["#E4C3D7", 3], ["#E6C1F7", 2], ["#E3BA59", 2], ["#E94A4E", 1]].flatMap(([c, k]) => Array(k).fill(c));
 const mulberry = a => () => { a = (a + 0x6d2b79f5) | 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-// The lattice: the live footer's nested rows of small dots. A project takes the place of a dot and the six around it, and
-// a pill takes two such places side by side. Each thing in `cells` (1 or 2 places) goes as high up as it can while keeping
-// some dots between neighbours. Cells are [row, x], x in dots from the first whole dot; `n` is how many fit across.
-const RING = [[0, 0], [0, -1], [0, 1], [-1, -.5], [-1, .5], [1, -.5], [1, .5]];
-const NEXT = [[0, -2], [0, 2], [-1, -1.5], [-1, 1.5], [1, -1.5], [1, 1.5], [-2, -1], [-2, 0], [-2, 1], [2, -1], [2, 0], [2, 1]];
-export function lattice(cells, n, rand, air = .5) {
-  const taken = new Set(), key = (r, x) => `${r},${x}`, spots = [];
-  const patch = (r, x, c) => c === 1 ? RING.map(([a, b]) => [r + a, x + b]) : [...RING.flatMap(([a, b]) => [[r + a, x + b], [r + a, x + 3 + b]]), [r - 1, x + 1.5], [r + 1, x + 1.5]];
-  let rows = 0;
-  for (const c of cells) {
-    let best = null;
-    for (let r = 1; r < rows + 5; r++) for (let x = r % 2 ? 1.5 : 1; x + (c - 1) * 3 + 1 <= n - 1 + 1e-9; x++) {
-      const mine = patch(r, x, c);
-      if (mine.some(([a, b]) => taken.has(key(a, b)))) continue;
-      const close = [0, 3].slice(0, c).flatMap(s => NEXT.map(([a, b]) => key(r + a, x + s + b))).filter(k => taken.has(k)).length;
-      const score = r + close * air + rand() * 1.4;
-      if (!best || score < best.score) best = { score, r, x, mine };
-    }
-    best.mine.forEach(([a, b]) => taken.add(key(a, b)));
-    spots.push([best.r, best.x]);
-    rows = Math.max(rows, best.r + 2);
-  }
-  const dots = [];
-  for (let r = 0; r < rows; r++) for (let x = r % 2 ? -1.5 : -1; x <= n; x++) if (!taken.has(key(r, x))) dots.push([r, x]);
-  return { spots, dots, rows };
-}
-
-// Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
-function lay(list, salt = 0) {
+// Places everything on one of the grids in lattice.js. `salt` 0 keeps the project order; any other number is a shuffle.
+function lay(list, salt = 0, grid = "even") {
   const w = list.clientWidth;
   if (!w) return;
-  // Phones fit one pill across. Wider screens get as many dots as keep a project about 260px wide.
-  const phone = w <= 640, n = phone ? 6 : Math.max(6, Math.round(w / 108)), pitch = phone ? w / 5.75 : w / (n - .1), rand = mulberry(salt + 11);
-  const rise = pitch * Math.sqrt(3) / 2, dot = pitch * .76, big = pitch * 2.5, left = (w - (n - 1) * pitch) / 2;
-  const things = [...list.querySelectorAll("li")];
+  const rand = mulberry(salt + 11), things = [...list.querySelectorAll("li")];
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
-  const cells = things.map(li => +li.dataset.cells || 1), { spots, dots, rows } = lattice(cells, n, rand, phone ? .1 : .25);
-  const place = (el, [r, x], size, wide = 0) => { el.style.cssText = `--d:${size.toFixed(1)}px;--w:${(size + wide).toFixed(1)}px;left:${(left + x * pitch - size / 2).toFixed(1)}px;top:${(r * rise + (dot - size) / 2).toFixed(1)}px`; };
-  things.forEach((li, i) => place(li, spots[i], big, cells[i] > 1 ? 3 * pitch : 0));
+  const cells = things.map(li => +li.dataset.cells || 1), g = (GRIDS[grid] || GRIDS.even)(w, cells, rand);
+  const place = (el, x, y, size, wide = 0) => { const s = el.style; s.setProperty("--d", `${size.toFixed(1)}px`); s.setProperty("--w", `${(size + wide).toFixed(1)}px`); s.left = `${(x - size / 2).toFixed(1)}px`; s.top = `${(y - size / 2).toFixed(1)}px`; };
+  things.forEach((li, i) => place(li, g.things[i].x, g.things[i].y, g.size, cells[i] > 1 ? g.step : 0));
   const bed = list.querySelector(".wk-dots");
-  while (bed.children.length > dots.length) bed.lastChild.remove();
-  while (bed.children.length < dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  dots.forEach((at, i) => { place(bed.children[i], at, dot); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
-  list.style.height = `${Math.ceil((rows - 1) * rise + dot)}px`;
+  while (bed.children.length > g.dots.length) bed.lastChild.remove();
+  while (bed.children.length < g.dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
+  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
+  list.style.height = `${Math.ceil(g.height)}px`;
 }
+
+// Names come in on hover and keyboard focus. With a finger, the first tap shows the name and the next one opens the
+// project; the chevron always opens it.
+function nameThings(list) {
+  let on = null, touch = false;
+  const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, { flat: () => (li.offsetWidth - li.offsetHeight) / 2 })]));
+  const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); };
+  const of = e => e.target.closest?.(".wk-gallery li") || null;
+  list.addEventListener("pointerover", e => e.pointerType === "mouse" && set(of(e)));
+  list.addEventListener("pointerleave", e => e.pointerType === "mouse" && set(null));
+  list.addEventListener("focusin", e => e.target.matches(":focus-visible") && set(of(e)));
+  list.addEventListener("focusout", e => list.contains(e.relatedTarget) || set(null));
+  addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; if (touch && on && !on.contains(e.target)) set(null); }, { passive: true });
+  list.addEventListener("click", e => {
+    const li = of(e);
+    if (!touch || !li || li === on || e.target.closest(".wk-go,button")) return;
+    if (e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); }
+    set(li);
+  }, true);
+}
+
 
 // A project's film plays silently over its photo while it is on screen. The button stops it, and it waits for the button
 // when someone asks for reduced motion. Until it plays, the photo shows.
@@ -272,7 +276,7 @@ export function renderWork(root, d) {
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
-  let offered = null, salt = 0;
+  let offered = null, salt = 0, grid = "even";
   const offer = () => {
     if (!root.isConnected) return stop();
     const want = !list.hidden && scrollY > 160;
@@ -286,7 +290,9 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
-  const stop = () => { removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  const regrid = e => { grid = e.detail; gallery.hidden || lay(gallery, salt, grid); }; // the test page compares grids with this
+  addEventListener("kd-work-grid", regrid);
+  const stop = () => { removeEventListener("kd-work-grid", regrid); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
   addEventListener("kd-page-query", find);
   const show = view => {
@@ -296,8 +302,8 @@ export function renderWork(root, d) {
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); dance(gallery); }
-    lay(gallery, salt);
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); nameThings(gallery); dance(gallery); }
+    lay(gallery, salt, grid);
   };
   root.querySelector(".wk-switch").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -311,11 +317,11 @@ export function renderWork(root, d) {
   gallery.addEventListener("click", e => {
     if (!e.target.closest(".wk-dot")) return;
     salt = Date.now() >>> 0;
-    lay(gallery, salt);
+    lay(gallery, salt, grid);
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches) gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "ease-out" });
   });
   show(viewNow());
-  new ResizeObserver(() => gallery.hidden || lay(gallery, salt)).observe(root);
+  new ResizeObserver(() => gallery.hidden || lay(gallery, salt, grid)).observe(root);
 }
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.

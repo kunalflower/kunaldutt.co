@@ -1,22 +1,22 @@
 {
  "gallery": {
-  "cases/rainbow-bubbles/cover.jpg": "photos/rainbow-bubbles-cover.webp",
-  "cases/rainbow-bubbles/card-phone.jpg": "photos/rainbow-bubbles-card-phone.webp",
-  "cases/rainbow-bubbles/lights.jpg": "photos/rainbow-bubbles-lights.webp",
-  "cases/ceramics/cover-wide.jpg": "photos/ceramics-cover-wide.webp",
-  "cases/ceramics/cover.jpg": "photos/ceramics-cover.webp",
-  "work/covers/ceramics/03.webp": "photos/ceramics-03.webp",
-  "work/covers/ceramics/05.webp": "photos/ceramics-05.webp",
-  "work/covers/ceramics/07.webp": "photos/ceramics-07.webp",
-  "work/covers/ceramics/11.webp": "photos/ceramics-11.webp",
-  "work/covers/ceramics/15.webp": "photos/ceramics-15.webp",
-  "work/covers/ceramics/16.webp": "photos/ceramics-16.webp",
-  "work/covers/ceramics/19.webp": "photos/ceramics-19.webp",
-  "work/covers/ceramics/20.webp": "photos/ceramics-20.webp"
+  "cases/rainbow-bubbles/cover.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-cover.webp",
+  "cases/rainbow-bubbles/card-phone.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-card-phone.webp",
+  "cases/rainbow-bubbles/lights.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-lights.webp",
+  "cases/ceramics/cover-wide.jpg": "../work-gallery/work/covers/toned/ceramics-cover-wide.webp",
+  "cases/ceramics/cover.jpg": "../work-gallery/work/covers/toned/ceramics-cover.webp",
+  "work/covers/ceramics/03.webp": "../work-gallery/work/covers/toned/ceramics-03.webp",
+  "work/covers/ceramics/05.webp": "../work-gallery/work/covers/toned/ceramics-05.webp",
+  "work/covers/ceramics/07.webp": "../work-gallery/work/covers/toned/ceramics-07.webp",
+  "work/covers/ceramics/11.webp": "../work-gallery/work/covers/toned/ceramics-11.webp",
+  "work/covers/ceramics/15.webp": "../work-gallery/work/covers/toned/ceramics-15.webp",
+  "work/covers/ceramics/16.webp": "../work-gallery/work/covers/toned/ceramics-16.webp",
+  "work/covers/ceramics/19.webp": "../work-gallery/work/covers/toned/ceramics-19.webp",
+  "work/covers/ceramics/20.webp": "../work-gallery/work/covers/toned/ceramics-20.webp"
  },
  "films": {
-  "work/covers/rainbow-bubbles-film-720.mp4": "film/720.mp4",
-  "work/covers/rainbow-bubbles-film-1080.mp4": "film/1080.mp4"
+  "work/covers/rainbow-bubbles-film-720.mp4": "../work-gallery/work/covers/toned/rainbow-bubbles-film-720.mp4",
+  "work/covers/rainbow-bubbles-film-1080.mp4": "../work-gallery/work/covers/toned/rainbow-bubbles-film-1080.mp4"
  },
  "every": [
   {

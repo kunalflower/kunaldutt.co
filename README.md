@@ -24,7 +24,7 @@ Framer finds these by their exact path. Don't move or rename them without changi
 | `assets/optical.js` | Optical letter spacing | `NavPill.tsx`, `OpticalText.tsx`, `OpticalOverride.tsx` |
 | `assets/palette.js` | The colour engine | `NavPill.tsx` |
 | `data/nav.json`, `data/work.json` | The menu, and each project's colours | `NavPill.tsx` |
-| `data/work-page.json`, `work/covers/` | The new Work page, circle gallery and list (not live yet). `work/pill.js` is a stand-in menu for its test page only | `KunalWork.tsx` |
+| `data/work-page.json`, `work/covers/` | The new Work page, bubble gallery and list (not live yet). After changing a loose picture, run `python3 scripts/outlines.py`. `work/pill.js` is a stand-in menu for its test page only | `KunalWork.tsx` |
 | `data/cv.json`, `cv/Kunal-Dutt-CV.pdf` | The CV and its PDF | `KunalCV.tsx` |
 | `fonts/Jost-VF.woff2` | The original Jost. Google Fonts' copy drops the single-storey "a" (ss01) | `NavPill.tsx`, `KunalCV.tsx`, `OpticalText.tsx` |
 

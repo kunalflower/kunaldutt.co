@@ -69,12 +69,13 @@ function nudge(solid, w, height, gap) {
 }
 
 /** `calm` leaves out the small dots and gives the rest more air; the projects stay where they are.
+    `meet` shortens a capsule until its two circles touch.
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, cells, rand, calm, outline, label) {
-  const base = seat(w, cells, rand), { size, step, gap, things, height } = base, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
+export function bubbles(w, cells, rand, { calm, meet }, outline, label) {
+  const base = seat(w, cells, rand), { size, gap, things, height } = base, step = meet ? size : base.step, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
   const solid = things.map((t, i) => {
     const line = outline(i, size, step), half = cells[i] > 1 ? step / 2 : 0, name = label(i, size), reach = Math.max(...line.map(([x, y]) => Math.hypot(x, y)));
-    return { x: t.x + half, y: t.y, line, name, half, reach, round: line.every(([x, y]) => reach - Math.hypot(x, y) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
+    return { x: t.x + (half && base.step / 2), y: t.y, line, name, half, reach, round: line.every(([x, y]) => reach - Math.hypot(x, y) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
   });
   nudge(solid, w, height, gap);
   solid.forEach((s, i) => { things[i] = { x: s.x - s.half, y: s.y }; });
@@ -99,5 +100,5 @@ export function bubbles(w, cells, rand, calm, outline, label) {
     dots.push({ x, y, r });
     left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - air)) > least);
   }
-  return { ...base, dots };
+  return { ...base, step, dots };
 }

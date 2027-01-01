@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101c";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101c";
+import { bubbles } from "./work-bubbles.js?v=20270101f";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101f";
 import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -100,6 +100,18 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film video.on{opacity:1}
 .wk-film .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
 .wk-film .wk-go{z-index:1}
+/* Three ways for the photo to melt into the model's ground. fade and tint give each half the capsule, and tint washes it
+   in the project's colour. round keeps two circles that touch, and only the photo's near edge goes soft. */
+.melt .wk-duo{--ground:${CARD.light};--melt:linear-gradient(90deg,transparent,rgba(0,0,0,.1) 8%,rgba(0,0,0,.5) 22%,rgba(0,0,0,.9) 36%,#000 46%);overflow:hidden;background:var(--ground)}
+.melt.tint .wk-duo{--ground:color-mix(in srgb,var(--t) 20%,${CARD.light})}
+.melt.round .wk-duo{--melt:radial-gradient(62% 84% at 62% 50%,#000 70%,rgba(0,0,0,.6) 82%,rgba(0,0,0,.15) 94%,transparent)}
+.melt .wk-duo>*{flex:1 1 0;min-width:0;aspect-ratio:auto;border-radius:0}
+.melt .wk-3d,.melt .wk-3d model{background-color:var(--ground)}
+.melt .wk-film>.wk-orb{aspect-ratio:auto;border-radius:0}
+.melt .wk-duo .wk-orb>img,.melt .wk-film video{border-radius:0}
+.melt .wk-duo .wk-orb{-webkit-mask-image:var(--melt);mask-image:var(--melt)} /* film and photo fade as one, so neither shows through */
+.melt .wk-duo .wk-go{right:12.7%;transform:none}
+.melt .wk-3d .wk-ar{right:8%}
 .wk-ar::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 .wk-ar svg{width:58%;height:58%}
 .wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
@@ -209,6 +221,9 @@ function cornerOf(file, fit) {
 
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
 let mood = "calm";
+// A capsule's model and photo are two circles "touching" or "apart", or melt together in one of three ways. Being compared too.
+const MELTS = ["fade", "tint", "round"];
+let pill = "touching";
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
@@ -218,7 +233,9 @@ function lay(list, salt = 0) {
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const cells = things.map(li => +li.dataset.cells || 1);
   list.classList.toggle("calm", mood === "calm");
-  const g = bubbles(w, cells, rand, mood === "calm", (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  list.classList.remove("melt", "fade", "tint", "round");
+  if (MELTS.includes(pill)) list.classList.add("melt", pill);
+  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: pill === "touching" || pill === "round" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -319,7 +336,7 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
-  const remood = e => { mood = e.detail; gallery.hidden || lay(gallery, salt); };
+  const remood = e => { ({ mood = mood, pill = pill } = e.detail); gallery.hidden || lay(gallery, salt); };
   addEventListener("kd-work-mood", remood);
   const stop = () => { removeEventListener("kd-work-mood", remood); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });

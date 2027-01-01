@@ -4,8 +4,6 @@
   "cases/rainbow-bubbles/card-phone.jpg": "photos/rainbow-bubbles-card-phone.webp",
   "cases/rainbow-bubbles/lights.jpg": "photos/rainbow-bubbles-lights.webp",
   "cases/ability-first/card.jpg": "photos/ability-first-card.webp",
-  "work/covers/please-look-inside.webp": "photos/please-look-inside.webp",
-  "cases/butterfly-manifesto/poster.jpg": "photos/butterfly-manifesto-poster.webp",
   "cases/ceramics/cover-wide.jpg": "photos/ceramics-cover-wide.webp",
   "cases/ceramics/cover.jpg": "photos/ceramics-cover.webp",
   "work/covers/ceramics/03.webp": "photos/ceramics-03.webp",
@@ -173,41 +171,6 @@
      "every/ability-first-tree-bed.webp",
      800,
      600
-    ]
-   ]
-  },
-  {
-   "title": "Butterfly Manifesto",
-   "photos": [
-    [
-     "cases/butterfly-manifesto/poster.jpg",
-     "every/butterfly-manifesto-poster.webp",
-     512,
-     512
-    ],
-    [
-     "cases/butterfly-manifesto/base.jpg",
-     "every/butterfly-manifesto-base.webp",
-     600,
-     800
-    ],
-    [
-     "cases/butterfly-manifesto/fibre.jpg",
-     "every/butterfly-manifesto-fibre.webp",
-     600,
-     800
-    ],
-    [
-     "cases/butterfly-manifesto/materials.jpg",
-     "every/butterfly-manifesto-materials.webp",
-     800,
-     450
-    ],
-    [
-     "cases/butterfly-manifesto/pleated.jpg",
-     "every/butterfly-manifesto-pleated.webp",
-     600,
-     800
     ]
    ]
   },

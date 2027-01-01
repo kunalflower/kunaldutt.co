@@ -1,4 +1,4 @@
-import { headset } from "../assets/model3d.js?v=20270102c";
+import { headset } from "../assets/model3d.js?v=20270102e";
 
 // For the test page only: compares ways to draw the gallery, until one of each is picked.
 export function mountMoods() {

@@ -119,11 +119,11 @@ def paint(stage, tmp, glow=False, solid=False):
     side = 1
     while side * side < len(plain):
         side *= 2
-    picture = Image.new("RGB", (side * 32, side * 32), "white")
+    picture = Image.new("RGB", (side * 8, side * 8), "white")
     spots = {}
     for i, (material, shader, color) in enumerate(plain):
         x, y = i % side, i // side
-        picture.paste(tuple(srgb(c) for c in color.Get()), (x * 32, y * 32, x * 32 + 32, y * 32 + 32))
+        picture.paste(tuple(srgb(c) for c in color.Get()), (x * 8, y * 8, x * 8 + 8, y * 8 + 8))
         spots[material.GetPath()] = Gf.Vec2f((x + .5) / side, 1 - (y + .5) / side)
         path = material.GetPath()
         uv = UsdShade.Shader.Define(stage, path.AppendChild("SwatchUV"))
@@ -149,6 +149,45 @@ def paint(stage, tmp, glow=False, solid=False):
                 st = UsdGeom.PrimvarsAPI(prim).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex)
                 st.Set(Vt.Vec2fArray(len(UsdGeom.Mesh(prim).GetPointsAttr().Get()), spot))
     return len(plain)
+
+
+def gather(stage):
+    """Joins solid parts that differ only in colour. They share the picture of swatches, so one part can hold them all, and
+    the headset has one surface and one copy of the picture to keep instead of fifty."""
+    groups = {}
+    for prim in stage.TraverseAll():
+        if not prim.IsA(UsdGeom.Mesh) or UsdGeom.Xformable(prim).GetOrderedXformOps():
+            continue
+        material = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
+        shader = material.ComputeSurfaceSource()[0]
+        get = lambda k: round(v, 3) if (i := shader.GetInput(k)) and isinstance(v := i.Get(), float) else None
+        if not stage.GetPrimAtPath(material.GetPath().AppendChild("Swatch")) or (get("opacity") or 1) < 1 or shader.GetInput("emissiveColor"):
+            continue
+        key = prim.GetParent().GetPath(), get("roughness"), get("metallic"), UsdGeom.Mesh(prim).GetDoubleSidedAttr().Get()
+        groups.setdefault(key, []).append((prim, material.GetPath()))
+    gone = 0
+    for parts in groups.values():
+        meshes = [UsdGeom.Mesh(p) for p, _ in parts]
+        get = lambda f: [np.array(f(m).Get()) for m in meshes]
+        points, normals = get(UsdGeom.Mesh.GetPointsAttr), get(UsdGeom.Mesh.GetNormalsAttr)
+        uv, faces = get(lambda m: m.GetPrim().GetAttribute("primvars:st")), get(UsdGeom.Mesh.GetFaceVertexIndicesAttr)
+        starts = np.cumsum([0] + [len(p) for p in points[:-1]])
+        keep = meshes[0]
+        keep.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(np.vstack(points)))
+        keep.GetNormalsAttr().Set(Vt.Vec3fArray.FromNumpy(np.vstack(normals)))
+        keep.GetPrim().GetAttribute("primvars:st").Set(Vt.Vec2fArray.FromNumpy(np.vstack(uv)))
+        faces = np.concatenate([f + s for f, s in zip(faces, starts)]).astype(np.int32)
+        keep.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(faces))
+        keep.GetFaceVertexCountsAttr().Set(Vt.IntArray(len(faces) // 3, 3))
+        keep.GetExtentAttr().Set(UsdGeom.PointBased.ComputeExtent(keep.GetPointsAttr().Get()))
+        for prim, _ in parts[1:]:
+            stage.RemovePrim(prim.GetPath())
+            gone += 1
+    used = {UsdShade.MaterialBindingAPI(p).ComputeBoundMaterial()[0].GetPath() for p in stage.TraverseAll() if p.IsA(UsdGeom.Mesh)}
+    for path in [p.GetPath() for p in stage.TraverseAll() if p.IsA(UsdShade.Material)]:
+        if path not in used:
+            stage.RemovePrim(path)
+    return gone
 
 
 def convert(name, out, plain=False, **look):
@@ -182,7 +221,9 @@ def convert(name, out, plain=False, **look):
         if not plain and (n := paint(stage, tmp, **look)):
             files.append("swatches.png")
             print(f"{n} colours painted into a picture")
-        stage.GetRootLayer().Save()
+            print(f"{gather(stage)} solid parts joined to others")
+        stage.GetRootLayer().Export(str(Path(tmp) / files[0]) + ".new.usdc")  # a fresh file, without what was removed
+        (Path(tmp) / (files[0] + ".new.usdc")).replace(Path(tmp) / files[0])
         with Sdf.ZipFileWriter.CreateNew(str(out)) as z:
             for f in files:
                 z.AddFile(str(Path(tmp) / f), f)

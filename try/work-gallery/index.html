@@ -11,7 +11,7 @@
 <body>
 <main id="work"></main>
 <script type="module">
-import { mountWork } from "./assets/work.js?v=20270104b";
+import { mountWork } from "./assets/work.js?v=20270104c";
 import { mountPill } from "./work/pill.js?v=20270104b";
 mountPill();
 // Rainbow Bike's page opens in place here; "work" in the pill comes back.
@@ -21,7 +21,7 @@ addEventListener("click", async e => {
   const a = e.target.closest?.('a[href*="cases/rainbow-bike"]');
   if (!a) return;
   e.preventDefault();
-  const { mountCase } = await import("./assets/case.js?v=20270104a");
+  const { mountCase } = await import("./assets/case.js?v=20270104c");
   away = true; dispatchEvent(new CustomEvent("kd-page-views"));
   mountCase(fresh(), "rainbow-bike");
 });

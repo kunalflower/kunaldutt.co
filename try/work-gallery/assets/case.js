@@ -161,7 +161,9 @@ function playCircle(box) {
   clip.addEventListener("playing", () => { clip.classList.add("on"); if (!still) box.classList.add("bloom"); }, { once: true });
   clip.addEventListener("play", label); clip.addEventListener("pause", label);
   box.querySelector(".cs-clip").addEventListener("click", turn); button.addEventListener("click", turn);
-  if (!still) clip.play().catch(() => {});
+  // A busy phone can turn the first try down, so it asks a few more times.
+  const start = n => box.isConnected && clip.play().catch(() => { if (n) setTimeout(() => clip.paused && start(n - 1), 1500); });
+  if (!still) start(6);
 }
 
 // A short film with its own sound: "x.mp4#film". Nothing plays until the person presses play.

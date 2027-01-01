@@ -118,7 +118,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film video.on{opacity:1}
 .wk-film .wk-ar{right:auto;left:50%;bottom:4.5%;transform:translateX(-50%)}
 .wk-film .wk-ar:not(:focus-visible){opacity:0;pointer-events:none} /* no controls on show: the button is there for the keyboard */
-.wk-3d .wk-ar{--b:clamp(20px,11%,30px);--at:calc(14.65% - .1464*var(--b) + 3px);right:auto;bottom:var(--at);left:var(--at);width:var(--b);transform:none} /* inside the curve at the lower left, where neither model reaches */
+.wk-3d .wk-ar{--b:clamp(20px,11%,30px);right:auto;bottom:auto;left:1.5%;top:50%;width:var(--b);transform:translateY(-50%)} /* halfway up the round end, the one place none of the three models reaches */
 .wk-vision .wk-3d .wk-ar{--b:60px} /* visionOS asks for 60 points to look at and pinch */
 .wk-vision .wk-film .wk-ar{width:60px}
 .wk-film .wk-go{z-index:1}
@@ -345,7 +345,10 @@ function playFilms(list) {
     // Before the first play nothing has loaded, so a circle over about 800 screen pixels (a large screen, Vision Pro) can
     // still take the sharper copy.
     const choose = () => { if (film.dataset.large && box.offsetHeight * devicePixelRatio > 800) film.src = film.dataset.large; delete film.dataset.large; };
-    const go = () => { if (wanted && seen) { choose(); film.play().catch(() => {}); } else film.pause(); };
+    // A phone busy loading the models can turn the first try down, so it asks a few more times. In Low Power Mode every try is
+    // turned down, and the photo stays.
+    let tries = 0;
+    const go = () => { if (wanted && seen) { choose(); film.play().then(() => { tries = 0; }, () => { if (tries++ < 6) setTimeout(() => { if (film.paused) go(); }, 1500); }); } else film.pause(); };
     const label = () => { button.innerHTML = film.paused ? PLAY : PAUSE; button.setAttribute("aria-label", film.paused ? "Play the film" : "Pause the film"); };
     film.muted = true; // Safari only starts a film by itself when this is set here
     film.addEventListener("playing", () => { film.classList.add("on"); if ("bloom" in box.dataset && !still) box.classList.add("bloom"); }, { once: true });

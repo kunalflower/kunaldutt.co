@@ -90,3 +90,35 @@ Light mode is unchanged. The report lists light-mode colours under 4.5:1 too (pa
 2. Add Color.js and the checks: derive `ink`, `muted` and `navInk`, fix the opacity-based muted text, and report every pair that misses its target (starting with the five in the table above).
 3. Point `work.json`, the case pages and the Framer components at the palette and delete the duplicate colour fields.
 4. Later, and only as a suggestion for new projects: pick candidate colours from the cover photo (node-vibrant or Material's scorer), for Kunal to approve once.
+
+## The colour wash (December 30)
+
+One formula for every washed video and photo, so they belong together (DESIGN.md rule 23). `washFor(color)` in `assets/palette.js` returns the three colours of a wash; `tools/wash/wash.py` renders photos and clips with them, and `tools/wash/stops.mjs` prints them for anything else.
+
+How it came about: the first video rule (December 27) mapped grey from one deep shade straight to one bright pastel. The sheep photo study (December 30) used a three-step fade in the Home colours, softer and paler. Kunal looked at both on his pages and picked a mix: the deep shadows of the first, the soft middle and pale highlights of the second. Then he asked for it as one formula, so it stays consistent.
+
+| Stop | Where on the grey | OKLCH lightness | OKLCH chroma |
+| --- | --- | --- | --- |
+| deep | 0 (black) | 0.42 | 0.13 |
+| middle | 0.55 | 0.80 | 0.06 |
+| light | 1 (white) | 0.96 | 0.028 |
+
+Only the hue changes. Chroma is lowered where sRGB can't show it (yellows and some blues at the deep end).
+
+| Preset | Hue | deep | middle | light |
+| --- | --- | --- | --- | --- |
+| blue | 249 | `#004F89` | `#A0C2E3` | `#E8F3FF` |
+| pink | 346 | `#7C285C` | `#DBAFC6` | `#FFECF5` |
+| lavender | 300 | `#593888` | `#C3B6DF` | `#F4EFFF` |
+| mint | 165 | `#005C41` | `#9ACBB4` | `#E1F8ED` |
+
+| yellow (the exception) | 72 / 90 / 100 | `#905C00` | `#FDCE3E` | `#FFF2A6` |
+
+A project colour works too (`washFor("#2C3983")`): it takes that colour's hue.
+
+Yellow is Kunal's signature, so it stays, with its own stops. On the shared stops it came out khaki in the middle and cream at the top: yellow only reads as yellow when it's light and vivid. Its stops are amber shadows (lightness 0.52, chroma 0.12, hue 72), a saturated butter-yellow middle (0.87, 0.16, hue 90) and a pale lemon highlight that keeps its colour (0.955, 0.11, hue 100). Any input with a hue from 70 to 110 gets them. Oranges outside that band still fade toward cream at the light end, so check one before using it.
+
+Video timing: washed until 0.6 s, eased (smoothstep) to natural by 1.6 s, back into the wash over the last 1 s.
+
+Where it's used (December 30): Baby Bubbles' six "It works" clips (blue, pink, lavender, yellow, mint, blue) and Rainbow Bubbles' laser cutting (yellow), shell turning (blue) and assembly (mint) clips. These were redone from the clips already on the site, keeping only their natural middle, so each is about 2.6 s shorter. Redo them from the originals in Photos when convenient (`wash.py clip`). The Rainbow Bubbles film has its washes baked into each cut, so it needs a re-render from its shots (process/film in the docs repo) with these colours. Butterfly Manifesto's clip has no wash.
+

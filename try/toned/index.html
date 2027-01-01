@@ -46,7 +46,7 @@ addEventListener("kd-page-views", e => { if (e.detail?.views?.length) views = e.
 mountPill();
 
 // photos.json pairs each gallery picture and film with its toned copy. The originals are never changed.
-const list = await (await fetch("./photos.json?v=3")).json();
+const list = await (await fetch("./photos.json?v=4")).json();
 const there = new Map(Object.entries({ ...list.gallery, ...list.films }).map(([a, b]) => [at("../work-gallery/" + a), at(b)]));
 const back = new Map([...there].map(([a, b]) => [b, a]));
 let toned = true;

@@ -17,7 +17,7 @@ body[framestack-theme] .tn button[aria-pressed=true],body .tn button[aria-presse
 export function mountTune() {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
   const q = new URLSearchParams(location.search), num = (k, d) => { const v = q.get(k); return v && isFinite(v) ? Math.max(0, Math.min(100, +v)) : d; };
-  const now = { grid: q.get("grid") === "even" ? "even" : "bubbles", bright: num("bright", 85), dots: num("dots", 100) };
+  const now = { grid: q.get("grid") === "even" ? "even" : "bubbles", bright: num("bright", 60), dots: num("dots", 50) };
   const box = Object.assign(document.createElement("div"), { className: "tn" });
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Try the gallery");

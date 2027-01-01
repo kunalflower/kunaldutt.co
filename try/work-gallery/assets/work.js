@@ -85,7 +85,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
-.wk-dot{opacity:var(--bubbles,.85);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-dot{opacity:var(--bubbles,.6);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
 .wk-dot.gone{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
@@ -274,9 +274,9 @@ const GRAND = headset || new URLSearchParams(location.search).has("vision");
 // The list is horizontal capsules, picked by Kunal. ?list=cards still shows the live page's cards, to compare.
 const rows = new URLSearchParams(location.search).get("list") !== "cards";
 
-// What Kunal is still choosing. Which grid, how bright the dots are and how many of them stay, the last two in percent. An
+// The gallery starts as Kunal liked it, the bubbles grid at 60 percent with half the dots. Which grid, how bright the dots are and how many of them stay, the last two in percent. An
 // address can set them (?grid=even&bright=60&dots=50) and a page can send kd-work-tune to change them.
-const GRIDS = { bubbles, even }, tune = { grid: "bubbles", bright: 85, dots: 100 };
+const GRIDS = { bubbles, even }, tune = { grid: "bubbles", bright: 60, dots: 50 };
 function setTune(t) {
   if (GRIDS[t.grid]) tune.grid = t.grid;
   for (const k of ["bright", "dots"]) if (t[k] != null && t[k] !== "" && isFinite(t[k])) tune[k] = Math.max(0, Math.min(100, +t[k]));

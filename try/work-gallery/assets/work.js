@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270101y";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102c";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102e";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -63,6 +63,9 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-bleed .wk-pic img{position:absolute;left:0;bottom:0;width:100%;height:auto;z-index:-1}
 .wk-photo>picture,.wk-photo>picture img{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .wk-photo>picture img{object-fit:cover;object-position:var(--pos,50% 50%)}
+/* Vision Pro's window puts these names across the photo, so the photo fades a little behind them. */
+.wk-vision .wk-photo::before{content:"";position:absolute;inset:0 0 auto;height:42%;z-index:-1;background:linear-gradient(rgba(255,255,255,.88) 45%,transparent)}
+.wk-vision .wk-photo[style*="#FFFFFF" i]::before{background:linear-gradient(rgba(0,0,0,.5) 45%,transparent)}
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
 

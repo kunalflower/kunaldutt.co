@@ -6,16 +6,14 @@ body{margin:0;padding:40px;background:#f5f5f5;color:#466F9D;font:400 24px/1.35 "
 h1{font-weight:400;font-size:56px;letter-spacing:-.03em;line-height:1.05;color:#91C2EE;margin:0 0 8px}h2{font-weight:500;font-size:30px;margin:48px 0 16px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}figure{margin:0;text-align:center}
 model{display:block;width:100%;aspect-ratio:1;background-color:#fff;border-radius:32px}figcaption{margin-top:10px}b{display:block;font-size:44px;font-weight:500;line-height:1.1}</style></head><body>
-<h1>Which number has the right color?</h1><p>Look at each row and remember the best number. The last row shows what the colors should be.</p>
+<h1>Which letter has the right color?</h1><p>Look at each row and remember the best letter. The last row shows what the colors should be.</p>
 <div id="rows"></div>
 <script type="module">
-const LIGHT = 'environmentmap="models/studio.hdr"';
 const rows = [
-  ["Rainbow Bubbles", [["bubble-machine", "", "As it was"], ["bubble-machine", LIGHT, "Softer light"], ["bubble-machine-vision", "", "Stronger color"], ["bubble-machine-vision", LIGHT, "Both"]]],
-  ["Baby Bubbles", [["bubble-box", "", "As it was"], ["bubble-box-repaired", "", "Repaired file"], ["bubble-box-vision", "", "Repaired, stronger color"], ["bubble-box-vision", LIGHT, "All three"]]],
-  ["Please Look Inside", [["bus-stop", "", "As it was"], ["bus-stop-vision", LIGHT, "Softer light"]]]];
-let n = 0;
-document.getElementById("rows").innerHTML = rows.map(([name, all]) => `<h2>${name}</h2><div class="g">${all.map(([file, light, what]) => `<figure><model stagemode="orbit" ${light} aria-label="${name}, number ${++n}"><source src="models/${file}.usdz" type="model/vnd.usdz+zip">This browser can't show Apple's 3D models.</model><figcaption><b>${n}</b>${what}</figcaption></figure>`).join("")}</div>`).join("")
-  + `<h2>How they should look</h2><div class="g">${["bubble-machine", "bubble-box", "bus-stop"].map(f => `<figure><img style="width:100%" src="../work-gallery/work/covers/${f}.webp" alt=""></figure>`).join("")}</div>`;
+  ["Rainbow Bubbles", [["bubble-machine-vision", "", "Color from a picture"], ["bubble-machine-solid", "", "Same, not see-through"], ["bubble-machine-glow", "", "Same, and glowing"]]],
+  ["Baby Bubbles", [["bubble-box-vision", "", "Color from a picture"], ["bubble-box-solid", "", "Same, not see-through"], ["bubble-box-glow", "", "Same, and glowing"]]]];
+const LETTERS = "ABCDEF"; let n = 0;
+document.getElementById("rows").innerHTML = rows.map(([name, all]) => `<h2>${name}</h2><div class="g">${all.map(([file, light, what]) => `<figure><model stagemode="orbit" ${light} aria-label="${name}, ${LETTERS[n++]}"><source src="models/${file}.usdz?v=2" type="model/vnd.usdz+zip">This browser can't show Apple's 3D models.</model><figcaption><b>${LETTERS[n - 1]}</b>${what}</figcaption></figure>`).join("")}</div>`).join("")
+  + `<h2>How they should look</h2><div class="g">${["bubble-machine", "bubble-box"].map(f => `<figure><img style="width:100%" src="../work-gallery/work/covers/${f}.webp" alt=""></figure>`).join("")}</div>`;
 document.querySelectorAll("model").forEach((m, i) => m.ready?.catch(e => { m.nextElementSibling.append(" (did not load)"); }));
 </script></body></html>

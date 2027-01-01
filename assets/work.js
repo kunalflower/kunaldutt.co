@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101i";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101i";
+import { bubbles } from "./work-bubbles.js?v=20270101j";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101j";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -66,8 +66,9 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
-.wk-gallery.calm .wk-dot{opacity:.45}
-.wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-gallery{--bubbles:var(--bubbles-full,1)}
+.wk-gallery.calm{--bubbles:var(--bubbles-calm,.45)}
+.wk-dot{opacity:var(--bubbles);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
@@ -102,7 +103,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film .wk-go{z-index:1}
 /* Pappus: no capsule, just the two circles and the chain round them, which goes quiet while the name is there. */
 .pappus .wk-duo{background:none}
-.wk-gallery.calm .wk-dot.link{opacity:.7}
+.wk-gallery.calm .wk-dot.link{opacity:calc(var(--bubbles)*1.55)}
 .wk-gallery .wk-dot.link.hush{opacity:.14}
 .wk-gallery.ink{--stage:#14161a}
 .wk-gallery.ink .wk-duo{background:#14161a}

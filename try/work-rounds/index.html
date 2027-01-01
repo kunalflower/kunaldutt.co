@@ -28,7 +28,7 @@ async function open(i) {
   const [, round, event, detail] = ROUNDS[i], mine = ++turn;
   bar.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
   if (round !== now) {
-    const { mountWork } = await import(`./assets/${round}-work.js`);
+    const { mountWork } = await import(`./assets/${round}-work.js?v=20270101y`);
     if (mine !== turn) return;
     document.getElementById("wk-css")?.remove();
     const m = Object.assign(document.createElement("main"), { id: "work" });

@@ -7,7 +7,7 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101y";
+import { bubbles } from "./work-bubbles.js?v=20270103a";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102f";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
@@ -91,17 +91,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
-.wk-gallery{--bubbles:var(--bubbles-full,1)}
-.wk-gallery.calm{--bubbles:var(--bubbles-calm,.45)}
-.wk-gallery.glass{--bubbles:var(--bubbles-glass,1)}
-.wk-dot{opacity:var(--bubbles);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
-/* Glass: the nav's own material (Blend in framer/NavPill.tsx), with each bubble's hue in place of the page's. Same tint,
-   rim and shadow. Greys stay grey. The nav also blurs what passes behind it, but nothing ever passes behind a bubble, so
-   that would look the same and only slow a phone down, forty times over. */
-.wk-gallery{--rim:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);--depth:.7}
-body[framestack-theme="dark"] .wk-gallery,body[data-framer-theme="dark"] .wk-gallery{--rim:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.4);--depth:.8}
-.glass .wk-dot{background:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:var(--rim)}
-@supports (color:oklch(from red l c h)){.glass .wk-dot{background:oklch(from var(--c) .789 min(c,.121) h / var(--depth))}}
+.wk-dot{opacity:.85;background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
@@ -271,8 +261,6 @@ function cornerOf(file, fit) {
   return line.length && tip > (x + y) * .88 ? `;--right:${(53.5 - x * 100).toFixed(1)}%;--foot:${(53.5 - y * 100).toFixed(1)}%` : "";
 }
 
-// "calm" has fewer, softer bubbles, "full" has all of them in full colour, "glass" has all of them in the nav's glass. Kunal is choosing between them.
-let mood = headset ? "full" : "calm"; // Kunal liked the full bubbles best on Vision Pro
 // How far apart a capsule's two circles are. The model stands partly in front of the photo. Vision Pro's own models can't
 // be see-through, so there the circles only touch.
 const MEET = headset ? 1 : .68;
@@ -288,10 +276,8 @@ function lay(list, salt = 0) {
   const rand = mulberry(salt + 11), things = [...list.querySelectorAll("li")];
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const kinds = things.map(li => +(li.dataset.kind || 1));
-  list.classList.toggle("calm", mood === "calm");
-  list.classList.toggle("glass", mood === "glass");
   list.classList.toggle("cover", !headset);
-  const g = bubbles(w, kinds, rand, { calm: mood === "calm", meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  const g = bubbles(w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -413,14 +399,9 @@ export function renderWork(root, d) {
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
   const fill = () => { list.classList.toggle("rows", rows); list.innerHTML = d.projects.map(rows ? row : card).join(""); };
-  const remood = e => {
-    if (e.detail.rows) { rows = e.detail.rows === "capsules"; fill(); return; }
-    mood = e.detail.mood || mood;
-    quiet?.();
-    gallery.hidden || lay(gallery, salt);
-  };
-  addEventListener("kd-work-mood", remood);
-  const stop = () => { removeEventListener("kd-work-mood", remood); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  const relist = e => { rows = e.detail.rows === "capsules"; fill(); };
+  addEventListener("kd-work-rows", relist);
+  const stop = () => { removeEventListener("kd-work-rows", relist); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
   addEventListener("kd-page-query", find);
   const show = view => {

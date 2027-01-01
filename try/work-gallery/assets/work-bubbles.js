@@ -50,11 +50,10 @@ function clears(a, b, gap, name) {
   return b.line.every(([x, y]) => away(x + dx, y + dy, a.line) >= gap && box(x + dx, y + dy, a.name) >= name) && a.line.every(([x, y]) => away(x - dx, y - dy, b.line) >= gap && box(x - dx, y - dy, b.name) >= name);
 }
 
-/** `kinds` says what each thing is: 2 a capsule, 1 a project, 0 a small piece. `calm` leaves out the small dots and gives
-    the rest more air; the projects stay where they are. `grand` is for
+/** `kinds` says what each thing is: 2 a capsule, 1 a project, 0 a small piece. `grand` is for
     Vision Pro, where a capsule can have a whole row and the sizes differ more. `meet` is how far apart a capsule's two circles are, 1 is touching.
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, kinds, rand, { calm, meet, grand }, outline, label) {
+export function bubbles(w, kinds, rand, { meet, grand }, outline, label) {
   const phone = w <= 640, side = Math.max(8, Math.min(24, w * .018)), gap = Math.max(12, Math.min(28, w * .018)), want = grand && !phone ? Math.min(760, w * .42) : Math.max(230, Math.min(430, w * .27)), unit = phone ? w * .5 : want;
   // Capsules and round photos are the full size. A flat or cut-out picture is heavier for its size, so it is drawn smaller.
   const ext = kinds.map((k, i) => {
@@ -86,7 +85,7 @@ export function bubbles(w, kinds, rand, { calm, meet, grand }, outline, label) {
     from = Math.min(...row.map(s => s.y + Math.min(...s.line.map(p => p[1]))));
   }
   const things = solid.map(s => ({ x: s.x - s.step / 2, y: s.y, size: s.size, step: s.step })), height = Math.max(...solid.map(s => s.y + s.name.y));
-  const most = unit * .24, least = unit * (calm ? .085 : .045), air = gap * (calm ? 2 : 1), clear = gap * (calm ? 1.2 : .9), cell = Math.max(5, unit / 30);
+  const most = unit * .24, least = unit * .045, clear = gap * .9, cell = Math.max(5, unit / 30);
   // How much room there is around each point of a fine grid. The roomiest point gets the next dot.
   const points = [], cols = Math.ceil(w / cell);
   for (let y = least; y <= height - least; y += cell) for (let i = 0; i <= cols; i++) {
@@ -106,7 +105,7 @@ export function bubbles(w, kinds, rand, { calm, meet, grand }, outline, label) {
     for (const p of left) if (p.room * p.luck > b.room * b.luck) b = p;
     const { x, y, room: r } = b;
     dots.push({ x, y, r });
-    left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - air)) > least);
+    left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - gap)) > least);
   }
   return { things, height, dots };
 }

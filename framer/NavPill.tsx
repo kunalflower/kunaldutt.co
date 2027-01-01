@@ -72,8 +72,8 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
-// Tools the page lends the pill, beside its name, like the buttons in an iPad toolbar. Only Work does so far (assets/work.js):
-// a switch between its views (kd-page-views, answered with kd-page-view), and a search of the page (kd-page-search, kd-page-query).
+// Tools a page lends the menu. Only Work does so far (assets/work.js): a round button beside the pill that switches its view
+// (kd-page-views, answered with kd-page-view), and a search of the page (kd-page-search, kd-page-query).
 type PageViews = { views: { id: string; label: string; art: string }[]; now: string }
 type PageSearch = { on: boolean; label: string }
 // Vision Pro is picked by eye, so the pill is twice the size there (Kunal, 2027-01-01). It is the one Safari with both of these.
@@ -497,6 +497,8 @@ export default function NavPill(props: Props) {
     const [words, setWords] = useState("") // typed in the page's own search
     const [typing, setTyping] = useState(false)
     const [zoom, setZoom] = useState(1)
+    const [narrow, setNarrow] = useState(false) // under 360 px
+    const [away, setAway] = useState(false) // the view button leaves while scrolling down and comes back on scroll up
     useEffect(() => {
         if (isVision()) setZoom(VISION_SIZE)
         const onViews = (e: Event) => { const d = (e as CustomEvent).detail; setTools(d && d.views && d.views.length ? d : null) }
@@ -509,6 +511,24 @@ export default function NavPill(props: Props) {
             window.removeEventListener("kd-page-search", onFind)
         }
     }, [])
+    useEffect(() => {
+        if (!tools) return
+        let last = window.scrollY
+        const onScroll = () => {
+            const y = window.scrollY
+            if (y > last + 6 && y > 120) setAway(true)
+            else if (y < last - 6 || y < 120) setAway(false)
+            last = y
+        }
+        const onSize = () => setNarrow(window.innerWidth < 360)
+        onSize()
+        window.addEventListener("scroll", onScroll, { passive: true })
+        window.addEventListener("resize", onSize)
+        return () => {
+            window.removeEventListener("scroll", onScroll)
+            window.removeEventListener("resize", onSize)
+        }
+    }, [!!tools])
     const finding = !!find && (find.on || !!words || typing)
     const findFor = (text: string) => { setWords(text); window.dispatchEvent(new CustomEvent("kd-page-query", { detail: text })) }
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
@@ -791,7 +811,7 @@ export default function NavPill(props: Props) {
         for (const c of Array.from(el.children) as HTMLElement[]) {
             if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: "ease-out" })
         }
-    }, [open, searching, wide, stage, finding, typing, !!tools])
+    }, [open, searching, wide, stage, finding, typing])
 
     // Project pages: the pill slides away while reading down and comes back on scroll up.
     useEffect(() => {
@@ -988,20 +1008,23 @@ export default function NavPill(props: Props) {
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
     const roomy = wide || zoom !== 1
+    const tiny = narrow && !typing
+    // The view button sits this far from the edge, and the search leaves it room on both sides so the pill stays centred.
+    const sideGap = narrow ? "8px" : "max(16px, 3vw)"
+    const findWidth = `min(230px, ${100 / zoom}vw - ${typing && !wide ? "138px" : tools ? `2 * (${sideGap} / ${zoom} + ${B + PAD * 2 + 6}px) - ${(B + PAD * 2) * 2}px` : "150px"})`
     const pageFind = (
-        <label className="np-find" style={{ ...btnBase, display: "flex", alignItems: "center", gap: roomy ? 8 : 5, height: B, boxSizing: "border-box", padding: roomy ? "0 12px" : "0 8px", borderRadius: R_BTN, cursor: "text", flex: "none", width: roomy ? `min(230px, ${100 / zoom}vw - 236px)` : typing ? "min(230px, 100vw - 150px)" : tools ? "min(150px, 100vw - 228px)" : "min(150px, 100vw - 150px)", background: fieldBg, color: blend ? "var(--np-ink)" : ink }}>
-            <span style={{ display: "flex", flex: "none" }}><Icon d={P.search} size={roomy ? 18 : 16} /></span>
+        <label className="np-find" style={{ ...btnBase, display: "flex", alignItems: "center", gap: roomy ? 8 : 5, height: B, boxSizing: "border-box", padding: roomy ? "0 12px" : "0 8px", borderRadius: R_BTN, cursor: "text", flex: "none", width: findWidth, background: fieldBg, color: blend ? "var(--np-ink)" : ink }}>
+            {tiny ? null : <span style={{ display: "flex", flex: "none" }}><Icon d={P.search} size={roomy ? 18 : 16} /></span>}
             <input type="search" className="np-field" aria-label={find ? find.label : "Search"} value={words} placeholder={roomy && find ? find.label : "Search"} onChange={(e) => findFor(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onKeyDown={(e) => { if (e.key === "Escape") { findFor(""); e.currentTarget.blur() } }} enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} style={{ flex: 1, width: "100%", minWidth: 0, padding: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
         </label>
     )
-    // On a phone the switch steps aside while you type.
-    const pageViews = tools && (roomy || !typing) ? (
-        <div role="group" aria-label="View" style={{ display: "flex", flex: "none", borderRadius: R_BTN, background: blend ? "rgba(255,255,255,.2)" : CHIP }}>
-            {tools.views.map((v, i) => (
-                <button key={v.id} type="button" className="np-btn" aria-label={v.label} title={v.label} aria-pressed={tools.now === v.id} onClick={() => tools.now !== v.id && window.dispatchEvent(new CustomEvent("kd-page-view", { detail: v.id }))} style={{ ...btnBase, width: 44, height: B, marginLeft: i ? -2 : 0, borderRadius: R_BTN, display: "flex", alignItems: "center", justifyContent: "center", color: blend ? "var(--np-ink)" : PILL_ICON, background: tools.now === v.id ? (blend ? "rgba(255,255,255,.5)" : BG) : "none", transition: "background-color .25s" }}>
-                    <span aria-hidden="true" style={{ display: "block", width: 22, height: 22 }} dangerouslySetInnerHTML={{ __html: v.art }} />
-                </button>
-            ))}
+    // The page's other view, as a round button on the pill's line, like the essays' up arrow (asked for by Kunal, 2027-01-01).
+    const next = tools && !isHome && !project && !open && !(typing && !wide) ? tools.views.find((v) => v.id !== tools.now) : undefined
+    const sideButton = next ? (
+        <div style={{ position: "fixed", right: sideGap, bottom: BOTTOM, zIndex: 2147483001, transform: away ? `translateY(${BOTTOM + (B + PAD * 2) * zoom + 32}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1)" }}>
+            <button type="button" className={`np-btn${blend ? " np-glass" : ""}`} aria-label={`Show as ${next.label.toLowerCase()}`} title={next.label} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setAway(false)} onClick={() => window.dispatchEvent(new CustomEvent("kd-page-view", { detail: next.id }))} style={{ ...btnBase, zoom: zoom === 1 ? undefined : zoom, display: "block", boxSizing: "border-box", width: B + PAD * 2, height: B + PAD * 2, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...(blend ? { background: "var(--np-fill)", boxShadow: "var(--np-rim)", WebkitBackdropFilter: "var(--np-bar)", backdropFilter: "var(--np-bar)" } : null) }}>
+                <span aria-hidden="true" style={chip}><span key={next.id} className="np-in" style={{ display: "block", width: 26, height: 26 }} dangerouslySetInnerHTML={{ __html: next.art }} /></span>
+            </button>
         </div>
     ) : null
     const pill = (
@@ -1039,7 +1062,6 @@ export default function NavPill(props: Props) {
                             {sp(pageLabel.toLowerCase(), 400, 0, true)}
                         </button>
                     )}
-                    {isHome ? null : pageViews}
                 </>
             )}
             {stage < 1 && !open && !project ? null : <button type="button" className="np-chip np-btn" onClick={() => (open && searching ? endSearch() : open ? close() : setOpen(true))} aria-label={open && searching ? "Close search" : open ? "Close menu" : "Open menu"} aria-expanded={open} style={{ ...chip, ...(open ? on : offRound), ...bare }}>
@@ -1209,6 +1231,7 @@ export default function NavPill(props: Props) {
                 <div ref={rootEl} className={blendClass} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
                     {blendStyle}
                     {pillBar}
+                    {sideButton}
                     {overlay}
                     <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>
                 </div>,

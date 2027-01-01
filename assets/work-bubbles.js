@@ -16,16 +16,17 @@ function away(x, y, line) {
 
 // Things gather in clusters, so no two parts of the page look alike. A capsule stands alone, a project has two small pieces
 // stacked beside it, or a large round photo has a smaller picture beside it. A cluster is a list of columns of [thing, size].
-function gather(kinds, round) {
+function gather(kinds, round, phone) {
   const pick = f => kinds.flatMap((k, i) => f(k, i) ? [i] : []), caps = pick(k => k > 1), discs = pick((k, i) => k === 1 && round[i]), flats = pick((k, i) => k === 1 && !round[i]), small = pick(k => !k);
+  // A round photo's companion is the second flat picture, so the first one still comes first on the page.
   const stacks = Math.ceil(small.length / 2), duos = Math.max(0, Math.floor((discs.length + flats.length - stacks) / 2)), two = [], one = [];
-  for (let i = 0; i < duos; i++) { const a = discs.shift() ?? flats.shift(), b = flats.shift() ?? discs.shift(); two.push([[[a, 1]], [[b, .64]]]); }
+  for (let i = 0; i < duos; i++) { const a = discs.shift() ?? flats.shift(), b = flats.splice(flats.length > 1 ? 1 : 0, 1)[0] ?? discs.shift(); two.push([[[a, 1]], [[b, .64]]]); }
   const rest = [...discs, ...flats].sort((a, b) => a - b);
   while (rest.length || small.length) { const c = [rest.splice(0, 1).map(i => [i, round[i] ? 1 : .8]), small.splice(0, 2).map(i => [i, .46])].filter(c => c.length); one.push(c); }
   const mixed = [];
   while (one.length || two.length) mixed.push(one.length / stacks >= two.length / (duos || 1) ? one.shift() : two.shift());
   mixed.forEach((c, i) => i % 2 && c.reverse()); // the large one changes sides
-  const every = (mixed.length + 1) / (caps.length || 1), out = [];
+  const every = (mixed.length + 1) / (caps.length || 1) * (phone ? .9 : 1), out = []; // a little sooner in a phone's long column
   for (let i = 0; i <= mixed.length; i++) { while (caps.length && out.filter(c => c[0][0][0] === c.cap).length * every <= i) { const c = [[[caps[0], 1]]]; c.cap = caps.shift(); out.push(c); } if (mixed[i]) out.push(mixed[i]); }
   return out;
 }
@@ -64,7 +65,7 @@ export function bubbles(w, kinds, rand, { meet, grand }, outline, label) {
   const wide = col => Math.max(...col.map(([i, k]) => ext[i].w * k));
   const solid = [], between = unit * .17;
   let from = 0, turn = 0;
-  for (const { cols, size } of share(gather(kinds, ext.map(e => e.plain)), wide, w - 2 * side, gap, phone ? w * .6 : want, phone, grand)) {
+  for (const { cols, size } of share(gather(kinds, ext.map(e => e.plain), phone), wide, w - 2 * side, gap, phone ? w * .6 : want, phone, grand)) {
     const above = solid.filter(Boolean), row = [], free = cols.length > 1 ? (w - 2 * side - cols.reduce((a, c) => a + wide(c) * size, 0)) / (cols.length - 1) : 0;
     const tall = Math.max(...cols.flat().map(([i, k]) => ext[i].h * k * size));
     let x = side;

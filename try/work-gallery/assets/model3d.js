@@ -23,12 +23,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
     `still` is a picture to use in place of the usual poster. `clear` asks for a model you can see through to the page
     behind, which Apple's <model> can't do, so it uses model-viewer everywhere. `vision` shows Vision Pro the copy made for
-    it, <name>-vision.usdz, under an even studio light (tools/ar/vision.py). */
+    it, <name>-vision.usdz (tools/ar/vision.py), over <name>-vision.webp, a picture from the same side and at the same size.
+    No environmentmap: with one, models sometimes came up black in the simulator. */
 export function modelHTML(name, label, { orbit = true, still, clear = false, vision = false } = {}) {
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
-    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"${vision && headset ? ` environmentmap="${MODELS}studio.hdr"` : ""}><source src="${src}${vision && headset ? "-vision.usdz?v=4" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${still ? esc(still) : `${src}.jpg`}" alt="">` : ""}`
+    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}${vision && headset ? "-vision.usdz?v=5" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${src}-vision.webp?v=5" alt="">` : ""}`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }
 
@@ -95,7 +96,7 @@ export function watchModels(root = document) {
     st.textContent = `.m3d{position:relative;width:100%;height:100%}.m3d>img{transition:opacity .3s}.m3d.on>img{opacity:0}
 .m3d>model-viewer{position:absolute;inset:0;width:100%;height:100%;background:none;opacity:0;transition:opacity .3s;--poster-color:transparent}
 .m3d.on>model-viewer{opacity:1}[data-m3d-ar][hidden]{display:none}
-.m3d-wait{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;pointer-events:none;transition:opacity .3s}.m3d-wait.done{opacity:0}
+.m3d-wait{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;pointer-events:none;}.m3d-wait.done{opacity:0;transition:opacity .3s}
 .m3d-moods{display:flex;flex-wrap:wrap;gap:6px}.m3d-moods button{border:0;cursor:pointer;font:500 .8rem/1 Jost,sans-serif;padding:8px 10px;border-radius:999px;
   background:color-mix(in srgb,var(--c,#466F9D) 10%,transparent);color:var(--c,#466F9D);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .m3d-moods [aria-pressed=true]{background:var(--c,#466F9D);color:#fff}.m3d-moods button:disabled{opacity:.35;cursor:default}
@@ -111,7 +112,13 @@ export function watchModels(root = document) {
   root.querySelectorAll("[data-m3d]").forEach(el => io.observe(el));
   root.querySelectorAll("model[data-m3d-native]").forEach(m => {
     const moods = find(root, "m3d-moods", m.dataset.m3dNative), wait = m.parentElement.querySelector(".m3d-wait");
-    if (wait) Promise.resolve(m.ready).then(() => wait.classList.add("done")).catch(() => {}); // the picture stays until there is a model to see
+    // The picture stays until there is a model to see, and comes back if Safari has put the model away to save memory.
+    if (wait) new IntersectionObserver(es => {
+      if (!es.at(-1).isIntersecting) return;
+      const ready = m.ready;
+      let late = setTimeout(() => wait.classList.remove("done"), 50); // not for a model that is still there
+      Promise.resolve(ready).then(() => { clearTimeout(late); wait.classList.add("done"); }).catch(() => {});
+    }, { rootMargin: "200px" }).observe(m);
     if (moods) m.ready.then(() => wireMoods(moods, speed => { if (speed) { m.playbackRate = speed; m.play(); } else m.pause(); }))
       .catch(err => { moods.remove(); console.warn("The model did not load", err); });
   });

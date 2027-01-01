@@ -1,7 +1,7 @@
 {
   "course": "2D Design",
   "instructor": "Mark Allen",
-  "note": "First draft selection from existing PNG exports. Source paths are relative to the private course folder. Pixel data and color profiles are preserved. Text and EXIF metadata chunks are omitted. No editable originals are included.",
+  "note": "Reviewed PNG exports from the private course folder. Source paths are relative. Text and EXIF chunks are omitted. Original artboards are shown in full; the large elevator export is resized to 1800 px on its long edge. Editable originals remain private. Student book-cover studies contain third-party photographs whose credits need confirming before publication.",
   "files": [
     {
       "file": "arthropod-01.png",
@@ -177,6 +177,152 @@
       "width": 648,
       "height": 288,
       "bytes": 19612,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-01.png",
+      "source": "3b color two/color two-01.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "ff8c2205626e7909b869f1afeb61a801713803b690751ff2b2cd02519b654c15",
+      "sha256": "ff8c2205626e7909b869f1afeb61a801713803b690751ff2b2cd02519b654c15",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 510729,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-02.png",
+      "source": "3b color two/color two-02.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "3ec4490e09c24bd4dac7018f143b3c50f96308e4b708744815eafa8c64f4e997",
+      "sha256": "3ec4490e09c24bd4dac7018f143b3c50f96308e4b708744815eafa8c64f4e997",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 1495607,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-03.png",
+      "source": "3b color two/color two-03.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "544bfb4dfdebe0b7297f556b8031fa8e24e8ba84e1de6b99e97ade0736443cce",
+      "sha256": "544bfb4dfdebe0b7297f556b8031fa8e24e8ba84e1de6b99e97ade0736443cce",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 695939,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-04.png",
+      "source": "3b color two/color two-04.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "ab787002da0fb6ca42f6c165e564fb736cc6c5ff3c8e6287ecab482a9ff3de3c",
+      "sha256": "ab787002da0fb6ca42f6c165e564fb736cc6c5ff3c8e6287ecab482a9ff3de3c",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 34169,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-05.png",
+      "source": "3b color two/color two-05.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "404e08000012a92a79eea90e28769620efce5864711c2789488260d3bd22edd5",
+      "sha256": "404e08000012a92a79eea90e28769620efce5864711c2789488260d3bd22edd5",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 127669,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "color-two-06.png",
+      "source": "3b color two/color two-06.png",
+      "sourceModified": "2025-09-16T06:15:13.000Z",
+      "sourceSha256": "1e0a1fd31e63dc56466e5c5635765f5d641df5c7cc53696be12eeffd4bb966f9",
+      "sha256": "1e0a1fd31e63dc56466e5c5635765f5d641df5c7cc53696be12eeffd4bb966f9",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 25609,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "the-disposal.png",
+      "source": "6b very minor event/final pj.png",
+      "sourceModified": "2025-10-07T18:34:16.000Z",
+      "sourceSha256": "f21e21fee75d086f68add2d33737702ff8a2b545425d9cd8c9c2d6b6371e85cf",
+      "sha256": "f21e21fee75d086f68add2d33737702ff8a2b545425d9cd8c9c2d6b6371e85cf",
+      "width": 1224,
+      "height": 1584,
+      "bytes": 652734,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "ella-v.png",
+      "source": "11 Elevator/elevator final_Artboard 3.png",
+      "sourceModified": "2025-12-02T18:21:58.000Z",
+      "sourceSha256": "8b0331dd772bf006e84636622a857da6f09ff7f7d424cc85a136696d9bfa1b20",
+      "sha256": "c56fd5e6da6fb7c6abe04a3f333b75ad387aa81ec58968be253805234ad98383",
+      "width": 1391,
+      "height": 1800,
+      "bytes": 992996,
+      "resizedToMax1800": true,
+      "removedMetadataChunks": [
+        "eXIf"
+      ]
+    },
+    {
+      "file": "book-ina.png",
+      "source": "7 book/Untitled-1-02.png",
+      "sourceModified": "2025-10-21T16:53:00.000Z",
+      "sourceSha256": "9294f3320b2b404a9ffc115608ab69696c7bab16e5bc0a908274a38b337a8d7f",
+      "sha256": "9294f3320b2b404a9ffc115608ab69696c7bab16e5bc0a908274a38b337a8d7f",
+      "width": 837,
+      "height": 572,
+      "bytes": 504991,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "book-steve-01.png",
+      "source": "7 book/Untitled-1-03.png",
+      "sourceModified": "2025-10-21T16:53:00.000Z",
+      "sourceSha256": "d3706b9d73e2e0aba12436c170de1b17e716624b653c00c4ee547d0ef3be4789",
+      "sha256": "d3706b9d73e2e0aba12436c170de1b17e716624b653c00c4ee547d0ef3be4789",
+      "width": 837,
+      "height": 572,
+      "bytes": 697741,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "book-steve-02.png",
+      "source": "7 book/Untitled-2-03.png",
+      "sourceModified": "2025-10-21T18:21:05.000Z",
+      "sourceSha256": "05e96a508d45159a71975cf03ab6533077bc06b2fc092740fe31e05764d5cf82",
+      "sha256": "05e96a508d45159a71975cf03ab6533077bc06b2fc092740fe31e05764d5cf82",
+      "width": 837,
+      "height": 572,
+      "bytes": 886958,
+      "resizedToMax1800": false,
+      "removedMetadataChunks": []
+    },
+    {
+      "file": "change-meaning.png",
+      "source": "8 Change Meaning/Untitled-2.png",
+      "sourceModified": "2025-10-23T19:12:21.000Z",
+      "sourceSha256": "1c2260ca39aa740e09215ae0a2b3b192e2196ca9285c6f6a5d95bba3a8b5a19b",
+      "sha256": "1c2260ca39aa740e09215ae0a2b3b192e2196ca9285c6f6a5d95bba3a8b5a19b",
+      "width": 1028,
+      "height": 1280,
+      "bytes": 437085,
+      "resizedToMax1800": false,
       "removedMetadataChunks": []
     }
   ]

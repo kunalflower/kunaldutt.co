@@ -1,8 +1,10 @@
 # 2D Design gallery draft
 
-The first upload contains 16 PNG exports in `cases/2d-design/`, with their source-relative filenames, dates and SHA-256 hashes in `sources.json`. The exports have been visually reviewed. PNG text and EXIF metadata are removed without recompressing or changing pixel data. Color profiles are preserved.
+This is a standalone page in the site's own code. It does not need a Framer page or component. After merge, its entry point is `https://kunalflower.github.io/kunaldutt.co/2d-design/`. It remains a draft until reviewed.
 
-The gallery uses the existing case-study renderer, type scale, optical spacing, palette and full-artboard layout. An opt-in `layout: gallery` flag stacks the complete artboards at phone widths; other case pages keep their existing layout. No live navigation data changes are needed to review it. Open `cases/2d-design/index.html` through a local HTTP server. GitHub also renders the images in `index.md` directly on this branch.
+The upload now contains 28 visually reviewed PNG exports in `cases/2d-design/`, with source-relative filenames, dates and SHA-256 hashes in `sources.json`. The original 16 were an initial selection, not the whole course. PNG text and EXIF chunks are omitted. Original pixels and color profiles are retained except for the large elevator export, resized with macOS sips to 1800 px on its long edge. Artboards are not cropped. Editable originals remain private.
+
+The gallery uses the existing case-study renderer, type scale, optical spacing, palette and full-artboard layout. An opt-in `layout: gallery` flag stacks the complete artboards at phone widths; other case pages keep their existing layout. Open `2d-design/index.html` through a local HTTP server. GitHub also renders the images in `cases/2d-design/index.md` directly on this branch.
 
 ## Selection
 
@@ -12,17 +14,27 @@ The gallery uses the existing case-study renderer, type scale, optical spacing, 
 - Three Color One studies
 - Two Pattern studies
 - Two modular-dot name studies
+- Six Color Two studies
+- The Disposal event poster
+- The Ella V. elevator poster
+- Three student book-cover studies
+- One Change Meaning composition
 
 The 2025 date follows the export timestamps and the fourth-year course listing. The source folder has an inconsistent semester label, so check the date before publication. Captions describe visible content rather than reconstructing the assignment briefs.
 
-The book, photographs, source Illustrator and Photoshop files, designer research, and historical poster references are not uploaded. Other coursework can be added after review.
+## Remaining material
+
+A full folder inventory found 139 files excluding hidden files and Keynote/Pages internals: 92 PNGs, 22 JPEGs, 13 PDFs, 5 Illustrator files, 4 Photoshop files, 2 SVGs and 1 DXF. These are files, not 139 separate artworks. There are versions, references, blank exports and editable sources.
+
+Remaining material includes additional composition, pattern and dot variants; process photographs; multiple book PDFs and source layouts; historical poster references and remixes; designer research; and elevator iterations. No unseen reference image is presented as Kunal's original work. Composition 1, Scent, Technique and meaning with photos are currently empty folders; their work may be stored elsewhere.
+
+Confirm photographic credits in the student book studies before publication. Captions identify these as coursework proposals, not commissioned or published covers.
 
 ## Connect after review
 
-1. Add `/2d-design` in Framer with the existing KunalCase component, Case set to `2d-design`. Use the current case-page layout and navigation.
-2. Set its page title, description and share image. `pattern-01.png` is a candidate image; preserve the original artboard.
-3. Add a Work card using the existing card component. Proposed copy is `2D Design Studies`, `Typography, composition, color and pattern`, `2025`, `Pomona College`. The proposed page color is the existing deep pink `#84396C`, with `#E4C3D7` for dark mode.
-4. Add matching entries to `data/work.json` and `data/nav.json`, and link the gallery from the 2D Design course in `data/about.json`. Refresh the nav fallback with the existing script.
-5. Check the Framer draft in desktop and mobile, confirm the date and selection, merge the content branch, and publish only the intended Framer changes.
+1. Review and merge the standalone gallery branch. GitHub Pages serves `/2d-design/` directly from the repository.
+2. Point a Work card or website link to that deployed URL. No Framer-hosted gallery is needed.
+3. Add shared navigation and About links only once the destination is deployed.
+4. When the whole site leaves Framer, preserve `/2d-design/` and serve the same page from the main domain.
 
-Framer has no active connector session during this upload. No Framer canvas edits or live publication have been made.
+No live page, menu, or About data is changed by this draft.

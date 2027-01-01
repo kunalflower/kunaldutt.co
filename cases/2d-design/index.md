@@ -1,6 +1,6 @@
 ---
 title: 2D Design Studies
-lede: Letterforms, composition, color and pattern.
+lede: Typography, color, posters and book covers.
 color: #84396C
 color_dark: #E4C3D7
 figures: whole
@@ -11,7 +11,7 @@ facts:
   - ["Instructor", "Mark Allen"]
 ---
 
-Selected studies from 2D Design. Sixteen exports, grouped by assignment, with each artboard shown in full.
+Selected work from 2D Design with Mark Allen. Twenty-eight exports, grouped by assignment, with each artboard shown in full.
 
 ## Grand Arthropod Assembly
 
@@ -40,3 +40,35 @@ Three typographic layouts for the same gathering.
 ![Kunal spelled out in filled black dots on four outlined dot grids](dots-01.png#fit)
 
 ![A second Kunal letterform study in filled black dots on four outlined dot grids](dots-02.png#fit)
+
+## Color Two
+
+![Pink flower and colored fragments inside a rounded gradient frame](color-two-01.png#fit) ![Three translucent shapes over a green-gray textured photograph](color-two-02.png#fit) ![Layered pale blue and green organic shapes combining gradients and photographs](color-two-03.png#fit)
+
+![A single orange shape among rows of blue circles](color-two-04.png#fit) ![Two overlapping organic forms with blue, pink and green gradients](color-two-05.png#fit) ![A deliberately loud red, yellow and blue composition with I love Design lettering](color-two-06.png#fit)
+
+## A very minor event
+
+The Disposal, an event poster.
+
+![The Disposal poster with curved lettering, a pale sculptural form and a burning dumpster in front of the Studio Art Hall](the-disposal.png#fit)
+
+## Ella V.
+
+An elevator introduces itself as the art and people lifter.
+
+![Ella V. elevator poster with pink circular forms, photographs and a first-person account of helping people move freely](ella-v.png#fit)
+
+## Book covers
+
+Student book-cover studies combining Ina Garten and Steve Jobs with swapped titles and photographic layouts. These are coursework proposals.
+
+![Student book-cover study showing Ina Garten under the title Ina Garten by Walter Isaacson](book-ina.png#fit)
+
+![Student Modern Comfort Food cover with Steve Jobs on the front and a fruit tart on the back](book-steve-01.png#fit)
+
+![An alternate student Modern Comfort Food cover with Steve Jobs on the front and vegetables and dips on the back](book-steve-02.png#fit)
+
+## Change Meaning
+
+![Blue ocean photographs inside circular forms above a large K and a paragraph about the ocean](change-meaning.png#fit)

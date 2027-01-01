@@ -8,8 +8,8 @@ are attached without MaterialBindingAPI and mirror-like index of refraction valu
 Kunal saw the bus stop in colour there and the
 bubble models without, and the bus stop is the one whose colours come from pictures. So `paint` puts every plain colour
 into a small picture of swatches, and points each part at its own swatch. `--solid` and `--glow` are for the test page.
-`--plain` only repairs, and is how bus-stop-vision.usdz was made, because that one already looked right. `--light` writes the soft, even studio light the models are shown in."""
-import math, struct, sys, tempfile, zipfile
+`--plain` only repairs, and is how bus-stop-vision.usdz was made, because that one already looked right."""
+import math, sys, tempfile, zipfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -85,8 +85,11 @@ TURN = {"bubble-box": 45}  # degrees, so the headset meets the side with the wan
 
 
 def turn(stage, degrees):
-    up = Gf.Vec3d(0, 0, 1) if UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z else Gf.Vec3d(0, 1, 0)
-    spin = np.array(Gf.Matrix3d(Gf.Rotation(up, degrees)))
+    """Turns the model, and stands it up: Safari on Vision Pro ignores upAxis, so a Z-up model lies on its back."""
+    spin = np.array(Gf.Matrix3d(Gf.Rotation(Gf.Vec3d(0, 1, 0), degrees)))
+    if UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z:
+        spin = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) @ spin
+        UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
     for prim in stage.TraverseAll():
         if prim.IsA(UsdGeom.Xformable):
             assert not UsdGeom.Xformable(prim).GetOrderedXformOps(), "only for models without moved parts"
@@ -174,8 +177,8 @@ def convert(name, out, plain=False, **look):
                 tints += 1
         if not plain:
             print(f"{pieces(stage)} see-through pieces set apart")
-            if name in TURN:
-                turn(stage, TURN[name])
+            if name in TURN or UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z:
+                turn(stage, TURN.get(name, 0))
         if not plain and (n := paint(stage, tmp, **look)):
             files.append("swatches.png")
             print(f"{n} colours painted into a picture")
@@ -186,22 +189,9 @@ def convert(name, out, plain=False, **look):
     print(f"{out.name}: {bound} materials attached, {fixed} mirror values fixed, {tints} see-through colours looked at")
 
 
-def light(out, w=256, h=128):
-    """An even grey room with a soft light overhead, so colours read and little glares. Radiance HDR."""
-    rows = bytearray()
-    for y in range(h):
-        up = math.cos(math.pi * (y + .5) / h)
-        v = .62 + .18 * up + 1.5 * math.exp(-((1 - up) / .22) ** 2)
-        m, e = math.frexp(v)
-        rows += struct.pack("4B", *[int(m * 256)] * 3, e + 128) * w
-    out.write_bytes(b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n" % (h, w) + rows)
-
-
 if __name__ == "__main__":
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     for name in (a for a in sys.argv[1:] if not a.startswith("--")):
         look = {k: True for k in ("solid", "glow") if f"--{k}" in flags}
         kind = "-".join(look) or ("repaired" if "--plain" in flags else "vision")
         convert(name, MODELS / f"{name}-{kind}.usdz", "--plain" in flags, **look)
-    if "--light" in flags:
-        light(MODELS / "studio.hdr")

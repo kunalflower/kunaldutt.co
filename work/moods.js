@@ -1,4 +1,4 @@
-import { headset } from "../assets/model3d.js?v=20270101y";
+import { headset } from "../assets/model3d.js?v=20270102c";
 
 // For the test page only: compares ways to draw the gallery, until one of each is picked.
 export function mountMoods() {
@@ -19,6 +19,12 @@ export function mountMoods() {
 .ms input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#91C2EE;border:2px solid #fff}
 @media (max-width:1100px){.ms{position:static;flex-wrap:wrap;padding:10px 12px 0}}
 @media (max-width:640px){.ms label{flex:1 1 100%;min-height:44px}.ms input{flex:1;height:44px}.ms input::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}.ms{position:static;flex-wrap:wrap;padding:10px 12px 0;font-size:13px;gap:6px}.ms button{padding:0 8px;min-height:28px}}
+/* Vision Pro: everything you pinch is at least 60 points. */
+.wk-vision .ms{position:static;flex-wrap:wrap;gap:16px;padding:16px 24px 0;font-size:20px}
+.wk-vision .ms>div,.wk-vision .ms label{border-radius:99px;padding:4px}.wk-vision .ms label{padding:4px 24px;gap:16px}
+.wk-vision .ms button{min-height:60px;min-width:84px;padding:0 24px}
+.wk-vision .ms input{width:220px;height:60px}.wk-vision .ms input::-webkit-slider-runnable-track{height:10px}
+.wk-vision .ms input::-webkit-slider-thumb{width:40px;height:40px;margin-top:-15px}.wk-vision .ms output{min-width:56px}
 body[framestack-theme="dark"] .ms{color:#91C2EE}
 body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
   const bar = Object.assign(document.createElement("div"), { className: "ms" });

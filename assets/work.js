@@ -211,7 +211,7 @@ function card(p, i) {
 function row(p) {
   const circle = (f, cls = "", vars = "") => `<span class="${cls}"><img src="${src(f)}" alt="" loading="lazy" decoding="async" style="${vars}"></span>`;
   const full = (f, focus) => circle(f, "", focus ? `object-position:${esc(focus)}` : "");
-  const art = p.model ? circle(p.still, "whole") + full(p.photo, p.focus) : p.pieces ? circle(p.pieces[0], "whole", "--fit:88%") + circle(p.pieces[2], "whole mat", "--fit:84%")
+  const art = p.model ? circle(p.still, "whole") + full(p.photo, p.focus) : p.pieces && p.fit ? p.pieces.slice(0, 2).map(f => circle(f, "whole mat", "--fit:66%")).join("") : p.pieces ? circle(p.pieces[0], "whole", "--fit:88%") + circle(p.pieces[2], "whole mat", "--fit:84%")
     : p.shape === "round" ? full(p.gallery || p.cover, p.focus) : circle(p.gallery || p.cover, p.shape || !p.fit ? "whole" : "whole mat", p.shape || !p.fit ? `--fit:${esc(p.fit || "100%")}` : "--fit:66%");
   // The project's colour, deepened where small words in it would be too pale to read on white.
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: CARD.light, target: AA.large })};--w:${readableText(p.color, { on: CARD.light })};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
@@ -231,13 +231,18 @@ function orb(p) {
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
   if (p.model) return [`<li data-kind="2"${name}><div class="wk-duo"><div class="wk-3d">${stage(p)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
-  if (p.pieces) return p.pieces.map((f, i) => `<li data-kind="0"${name} data-outline="${esc(f)}" data-fit="${LOOSE}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:${LOOSE}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
+  if (p.pieces) return p.pieces.map((f, i) => {
+    const fit = p.fit || LOOSE, corner = p.fit ? cornerOf(f, fit) : "";
+    return `<li data-kind="0"${name} data-outline="${esc(f)}" data-fit="${fit}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb ${corner && "cornered"}" style="--fit:${fit}${corner}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}${corner && p.link ? GO_RIM : ""}</${tag}></li>`;
+  });
   return [`<li${name}${p.shape ? "" : ` data-outline="${esc(p.gallery || p.cover)}" data-fit="${esc(p.fit || "")}"`}>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }
 
 // The projects in order, with the loose pieces spread evenly between them.
 function mix(projects) {
-  const whole = projects.filter(p => !p.pieces).flatMap(orb), loose = projects.filter(p => p.pieces).flatMap(orb);
+  const whole = projects.filter(p => !p.pieces).flatMap(orb), sets = projects.filter(p => p.pieces).map(orb);
+  // Two projects' pieces take turns, each spread over the whole length.
+  const loose = sets.flatMap(s => s.map((h, i) => [(i + .5) / s.length, h])).sort((a, b) => a[0] - b[0]).map(a => a[1]);
   const step = whole.length / (loose.length || 1), out = [];
   whole.forEach((h, i) => { out.push(h); while (loose.length && out.length - i - 1 < Math.floor((i + 1) / step)) out.push(loose.shift()); });
   return out.concat(loose).join("");

@@ -2,13 +2,12 @@
 // Two views of the same projects, from Kunal's /projects-2 prototype: List (the cards) and Gallery (loose
 // things, where paintings keep their square corners, ceramics are loose, and a project with a 3D model is a pill of
 // two circles, the model and a photo). Bubbles fill the space between, in the colours of the dots at the
-// bottom of the live page. They change colour, and clicking one shuffles everything. Gallery comes first. The view is kept in the address, so ?view=list opens on the list.
+// bottom of the live page. They slowly change colour, and pressing one does nothing. Gallery comes first. The view is kept in the address, so ?view=list opens on the list.
 // Everything is scoped under .wk. The projects are in data/work-page.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270104a";
-import { even } from "./work-even.js?v=20270104e";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270104a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
@@ -85,7 +84,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
-.wk-dot{opacity:var(--bubbles,.6);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-dot{opacity:var(--bubbles,.6);background:var(--c);border-radius:50%;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
 .wk-dot.gone{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
@@ -274,11 +273,10 @@ const GRAND = headset || new URLSearchParams(location.search).has("vision");
 // The list is horizontal capsules, picked by Kunal. ?list=cards still shows the live page's cards, to compare.
 const rows = new URLSearchParams(location.search).get("list") !== "cards";
 
-// The gallery starts as Kunal liked it, the bubbles grid at 60 percent with half the dots. Which grid, how bright the dots are and how many of them stay, the last two in percent. An
-// address can set them (?grid=even&bright=60&dots=50) and a page can send kd-work-tune to change them.
-const GRIDS = { bubbles, even }, tune = { grid: "bubbles", bright: 60, dots: 50 };
+// How bright the dots are and how many of them stay, in percent. It starts as Kunal liked it. An address can set them
+// (?bright=85&dots=100) and a page can send kd-work-tune to change them.
+const tune = { bright: 60, dots: 50 };
 function setTune(t) {
-  if (GRIDS[t.grid]) tune.grid = t.grid;
   for (const k of ["bright", "dots"]) if (t[k] != null && t[k] !== "" && isFinite(t[k])) tune[k] = Math.max(0, Math.min(100, +t[k]));
 }
 setTune(Object.fromEntries(new URLSearchParams(location.search)));
@@ -289,15 +287,14 @@ function thin(list) {
   for (const d of list.querySelectorAll(".wk-dot")) d.classList.toggle("gone", rand() * 100 >= tune.dots);
 }
 
-// Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
-function lay(list, salt = 0) {
+// Places everything, the same way every time.
+function lay(list) {
   const w = list.clientWidth;
   if (!w) return;
-  const rand = mulberry(salt + 11), things = [...list.querySelectorAll("li")];
-  if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
+  const rand = mulberry(11), things = [...list.querySelectorAll("li")];
   const kinds = things.map(li => +(li.dataset.kind || 1));
   list.classList.toggle("cover", !headset);
-  const g = GRIDS[tune.grid](w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  const g = bubbles(w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -320,7 +317,7 @@ function lay(list, salt = 0) {
 // Names come in on hover and keyboard focus. With a finger, the first tap anywhere on a project shows its name and the
 // second one opens it, its 3D model and chevron included. Dragging a model still turns it.
 function nameThings(list) {
-  let on = null, touch = false, closed = false;
+  let on = null, touch = false;
   const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82))]));
   const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); };
   const of = e => e.target.closest?.(".wk-gallery li") || null;
@@ -330,10 +327,9 @@ function nameThings(list) {
   list.addEventListener("pointerleave", e => e.pointerType === "mouse" && !touch && set(null));
   list.addEventListener("focusin", e => e.target.matches(":focus-visible") && set(of(e)));
   list.addEventListener("focusout", e => touch || list.contains(e.relatedTarget) || set(null));
-  addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; closed = touch && !!on && !on.contains(e.target); if (closed) set(null); }, { passive: true });
+  addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; if (touch && on && !on.contains(e.target)) set(null); }, { passive: true });
   list.addEventListener("click", e => {
     const li = of(e);
-    if (closed && e.target.closest(".wk-dot")) { e.stopPropagation(); return; } // that tap only put the name away
     if (!touch || !li || e.target.closest("button,.wk-3d")) return;
     if (li === on) return;
     if (e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); }
@@ -348,7 +344,6 @@ function nameThings(list) {
     if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 500) return;
     if (d.li === on) d.li.querySelector("a")?.click(); else set(d.li);
   }, true);
-  return () => set(null);
 }
 
 
@@ -413,7 +408,7 @@ export function renderWork(root, d) {
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
-  let offered = null, salt = 0, quiet = null;
+  let offered = null;
   const offer = again => {
     if (!root.isConnected) return stop();
     const want = !list.hidden && scrollY > 160;
@@ -447,11 +442,8 @@ export function renderWork(root, d) {
   addEventListener("kd-page-ask", tell);
   const retune = e => {
     if (!root.isConnected) return removeEventListener("kd-work-tune", retune);
-    const was = tune.grid;
     setTune(e.detail || {});
-    if (!gallery.children.length) return;
-    if (was === tune.grid) return thin(gallery);
-    if (!gallery.hidden) { quiet(); lay(gallery, salt); }
+    if (gallery.children.length) thin(gallery);
   };
   addEventListener("kd-work-tune", retune);
   const show = view => {
@@ -461,18 +453,11 @@ export function renderWork(root, d) {
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); quiet = nameThings(gallery); dance(gallery); }
-    lay(gallery, salt);
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); nameThings(gallery); dance(gallery); }
+    lay(gallery);
   };
-  gallery.addEventListener("click", e => {
-    if (!e.target.closest(".wk-dot")) return;
-    salt = Date.now() >>> 0;
-    quiet();
-    lay(gallery, salt);
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "ease-out" });
-  });
   show(viewNow());
-  new ResizeObserver(() => gallery.hidden || lay(gallery, salt)).observe(root);
+  new ResizeObserver(() => gallery.hidden || lay(gallery)).observe(root);
 }
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.

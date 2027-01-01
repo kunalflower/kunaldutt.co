@@ -82,6 +82,11 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-orb:not(.round,.disc) .wk-go{transform:translate(-15%,-15%)} /* on a square picture, inside its corner */
 .wk-ar{padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:grid;place-items:center}
 .wk-ar[hidden]{display:none}
+.wk-film{position:relative;height:100%;aspect-ratio:1}
+.wk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity 620ms ease;pointer-events:none}
+.wk-film video.on{opacity:1}
+.wk-film .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
+.wk-film .wk-go{z-index:1}
 .wk-ar::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 .wk-ar svg{width:58%;height:58%}
 .wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
@@ -117,6 +122,8 @@ const PIN = `<svg viewBox="0 0 20.283 19.932" fill="currentColor" aria-hidden="t
 // The gallery's, from the prototype: a see-through dark disc with a white chevron, so it shows on any picture.
 const GO_TILE = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#000" fill-opacity=".5"/><path ${CHEVRON}/></svg>`;
 // Phosphor "cube", for seeing a model in your room.
+const PLAY = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128a15.740,15.740,0,0,1-7.600,13.510L88.320,229.650a16,16,0,0,1-16.200.3A15.860,15.860,0,0,1,64,216.130V39.870a15.860,15.860,0,0,1,8.120-13.820,16,16,0,0,1,16.200.3L232.400,114.490A15.740,15.740,0,0,1,240,128Z"/></svg>`;
+const PAUSE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></svg>`;
 const CUBE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>`;
 
 // On kunaldutt.co stay on the site (in-page navigation); anywhere else point at it.
@@ -144,9 +151,10 @@ const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="laz
 
 function orb(p) {
   const vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
-  const alt = `${p.title}. ${p.alt}`, circle = (f, cls) => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${p.link ? GO_TILE : ""}</${tag}>`;
+  const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "") => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${over}${p.link ? GO_TILE : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
-  if (p.model) return [`<li data-cells="2"><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${circle(p.photo, "round")}</div></li>`];
+  const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
+  if (p.model) return [`<li data-cells="2"><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
   if (p.pieces) return p.pieces.map((f, i) => `<li${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
   return [`<li>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
@@ -198,6 +206,24 @@ function lay(list, salt = 0) {
   while (bed.children.length < dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
   dots.forEach((at, i) => { place(bed.children[i], at); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
   list.style.height = `${Math.ceil((rows - 1) * rise + d)}px`;
+}
+
+// A project's film plays silently over its photo while it is on screen. The button stops it, and it waits for the button
+// when someone asks for reduced motion. Until it plays, the photo shows.
+function playFilms(list) {
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  list.querySelectorAll(".wk-film").forEach(box => {
+    const film = box.querySelector("video"), button = box.querySelector("button");
+    let wanted = !still, seen = false;
+    const go = () => { wanted && seen ? film.play().catch(() => {}) : film.pause(); };
+    const label = () => { button.innerHTML = film.paused ? PLAY : PAUSE; button.setAttribute("aria-label", film.paused ? "Play the film" : "Pause the film"); };
+    film.muted = true; // Safari only starts a film by itself when this is set here
+    film.addEventListener("playing", () => film.classList.add("on"));
+    film.addEventListener("play", label);
+    film.addEventListener("pause", label);
+    button.addEventListener("click", () => { wanted = film.paused; go(); });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .25 }).observe(box);
+  });
 }
 
 // The dots change colour one or two at a time, at the live footer's pace. Still for reduced motion.
@@ -259,7 +285,7 @@ export function renderWork(root, d) {
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); dance(gallery); }
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); dance(gallery); }
     lay(gallery, salt);
   };
   root.querySelector(".wk-switch").addEventListener("click", e => {

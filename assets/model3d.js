@@ -29,7 +29,7 @@ export function modelHTML(name, label, { orbit = true, still, clear = false, vis
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
-    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}${vision && headset ? "-vision.usdz?v=6" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${src}-vision.webp?v=6" alt="">` : ""}`
+    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}${vision && headset ? "-vision.usdz?v=7" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${src}-vision.webp?v=6" alt="">` : ""}`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }
 
@@ -93,21 +93,20 @@ async function show(box, button, moods) {
     draws them blank. A picture stands in whenever there is no model, and stays behind the one that is there. */
 function keepNear(first, wait) {
   let model = first, near = false, timer;
-  const drop = () => { model?.remove(); model = null; wait.classList.remove("done"); };
+  const drop = () => { clearTimeout(timer); model?.remove(); model = null; wait.classList.remove("done"); };
   const load = () => {
     clearTimeout(timer);
     if (!model) { model = first.cloneNode(true); wait.before(model); }
     const mine = model;
-    Promise.resolve(mine.ready).then(() => { if (mine === model) wait.classList.add("done"); }).catch(() => {});
+    // Safari can say a model is ready a moment before it draws it.
+    Promise.resolve(mine.ready).then(() => { if (mine === model) timer = setTimeout(() => wait.classList.add("done"), 1000); }).catch(() => {});
   };
   drop();
   const watch = (margin, run) => new IntersectionObserver(es => run(es.at(-1).isIntersecting), { rootMargin: margin }).observe(wait);
   watch("50% 0px", is => { if (is) { near = true; if (!document.hidden) load(); } });
   watch("80% 0px", is => { if (!is) { near = false; drop(); } });
-  document.addEventListener("visibilitychange", () => {
-    clearTimeout(timer);
-    if (document.hidden) timer = setTimeout(drop, 3000); else if (near) load();
-  });
+  // Safari throws the models away when you leave the tab, so let go first. That way the picture is there when you return.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); else if (near) load(); });
 }
 
 /** Loads each model as it nears the screen, so nobody downloads one they never reach. */
@@ -117,7 +116,7 @@ export function watchModels(root = document) {
     st.textContent = `.m3d{position:relative;width:100%;height:100%}.m3d>img{transition:opacity .3s}.m3d.on>img{opacity:0}
 .m3d>model-viewer{position:absolute;inset:0;width:100%;height:100%;background:none;opacity:0;transition:opacity .3s;--poster-color:transparent}
 .m3d.on>model-viewer{opacity:1}[data-m3d-ar][hidden]{display:none}
-.m3d-wait{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;pointer-events:none;}.m3d-wait.done{z-index:-1}
+.m3d-wait{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;pointer-events:none;background:var(--stage,#fff)}.m3d-wait.done{z-index:-1}
 .m3d-moods{display:flex;flex-wrap:wrap;gap:6px}.m3d-moods button{border:0;cursor:pointer;font:500 .8rem/1 Jost,sans-serif;padding:8px 10px;border-radius:999px;
   background:color-mix(in srgb,var(--c,#466F9D) 10%,transparent);color:var(--c,#466F9D);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .m3d-moods [aria-pressed=true]{background:var(--c,#466F9D);color:#fff}.m3d-moods button:disabled{opacity:.35;cursor:default}

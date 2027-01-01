@@ -81,6 +81,7 @@ def pieces(stage):
     return made
 
 
+SOFTEN = {"bubble-box": .45}  # roughness of see-through panels, so a glare doesn't hide the wand
 TURN = {"bubble-box": 45}  # degrees, so the headset meets the side with the wand, as in the photo
 
 
@@ -209,6 +210,8 @@ def convert(name, out, plain=False, **look):
                 ior.Set(1.5)
                 fixed += 1
             if not plain and opacity and color and not color.HasConnectedSource() and 0 < (opacity.Get() or 0) < 1:
+                if name in SOFTEN:
+                    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(SOFTEN[name])
                 c, o = stronger(color.Get(), opacity.Get())
                 if o != opacity.Get():  # a little light of its own keeps the tint when the room washes it out
                     shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*[x * .3 for x in c]))

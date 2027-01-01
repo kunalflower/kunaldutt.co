@@ -3,7 +3,6 @@
   "cases/rainbow-bubbles/cover.jpg": "photos/rainbow-bubbles-cover.webp",
   "cases/rainbow-bubbles/card-phone.jpg": "photos/rainbow-bubbles-card-phone.webp",
   "cases/rainbow-bubbles/lights.jpg": "photos/rainbow-bubbles-lights.webp",
-  "cases/ability-first/card.jpg": "photos/ability-first-card.webp",
   "cases/ceramics/cover-wide.jpg": "photos/ceramics-cover-wide.webp",
   "cases/ceramics/cover.jpg": "photos/ceramics-cover.webp",
   "work/covers/ceramics/03.webp": "photos/ceramics-03.webp",
@@ -100,77 +99,6 @@
      "every/rainbow-bubbles-tricycle.webp",
      600,
      400
-    ]
-   ]
-  },
-  {
-   "title": "AbilityFirst Sensory Garden",
-   "photos": [
-    [
-     "cases/ability-first/card.jpg",
-     "every/ability-first-card.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/childrens-woodland.jpg",
-     "every/ability-first-childrens-woodland.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/circle-of-senses.jpg",
-     "every/ability-first-circle-of-senses.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/courtyard.jpg",
-     "every/ability-first-courtyard.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/gate.jpg",
-     "every/ability-first-gate.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/monkeyflower.jpg",
-     "every/ability-first-monkeyflower.webp",
-     600,
-     800
-    ],
-    [
-     "cases/ability-first/redwood.jpg",
-     "every/ability-first-redwood.webp",
-     389,
-     800
-    ],
-    [
-     "cases/ability-first/sage.jpg",
-     "every/ability-first-sage.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/table-after.jpg",
-     "every/ability-first-table-after.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/table-before.jpg",
-     "every/ability-first-table-before.webp",
-     800,
-     600
-    ],
-    [
-     "cases/ability-first/tree-bed.jpg",
-     "every/ability-first-tree-bed.webp",
-     800,
-     600
     ]
    ]
   },

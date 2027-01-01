@@ -8,6 +8,7 @@ import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270104a";
+import { even } from "./work-even.js?v=20270104e";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270104a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
@@ -84,7 +85,8 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
 .wk-gallery{--stage:${CARD.light};position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
-.wk-dot{opacity:.85;background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-dot{opacity:var(--bubbles,.85);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-dot.gone{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
@@ -272,6 +274,21 @@ const GRAND = headset || new URLSearchParams(location.search).has("vision");
 // The list is horizontal capsules, picked by Kunal. ?list=cards still shows the live page's cards, to compare.
 const rows = new URLSearchParams(location.search).get("list") !== "cards";
 
+// What Kunal is still choosing. Which grid, how bright the dots are and how many of them stay, the last two in percent. An
+// address can set them (?grid=even&bright=60&dots=50) and a page can send kd-work-tune to change them.
+const GRIDS = { bubbles, even }, tune = { grid: "bubbles", bright: 85, dots: 100 };
+function setTune(t) {
+  if (GRIDS[t.grid]) tune.grid = t.grid;
+  for (const k of ["bright", "dots"]) if (t[k] != null && t[k] !== "" && isFinite(t[k])) tune[k] = Math.max(0, Math.min(100, +t[k]));
+}
+setTune(Object.fromEntries(new URLSearchParams(location.search)));
+// Which dots go first, always in the same order, so the slider only takes more away.
+function thin(list) {
+  list.style.setProperty("--bubbles", tune.bright / 100);
+  const rand = mulberry(5);
+  for (const d of list.querySelectorAll(".wk-dot")) d.classList.toggle("gone", rand() * 100 >= tune.dots);
+}
+
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
   const w = list.clientWidth;
@@ -280,7 +297,7 @@ function lay(list, salt = 0) {
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const kinds = things.map(li => +(li.dataset.kind || 1));
   list.classList.toggle("cover", !headset);
-  const g = bubbles(w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  const g = GRIDS[tune.grid](w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -297,6 +314,7 @@ function lay(list, salt = 0) {
     el.style.setProperty("--c", from[Math.floor(rand() * from.length)]);
   });
   list.style.height = `${Math.ceil(g.height)}px`;
+  thin(list);
 }
 
 // Names come in on hover and keyboard focus. With a finger, the first tap anywhere on a project shows its name and the
@@ -427,6 +445,15 @@ export function renderWork(root, d) {
   addEventListener("kd-page-query", find);
   addEventListener("kd-page-view", pick);
   addEventListener("kd-page-ask", tell);
+  const retune = e => {
+    if (!root.isConnected) return removeEventListener("kd-work-tune", retune);
+    const was = tune.grid;
+    setTune(e.detail || {});
+    if (!gallery.children.length) return;
+    if (was === tune.grid) return thin(gallery);
+    if (!gallery.hidden) { quiet(); lay(gallery, salt); }
+  };
+  addEventListener("kd-work-tune", retune);
   const show = view => {
     list.hidden = view !== "list";
     gallery.hidden = view !== "gallery";

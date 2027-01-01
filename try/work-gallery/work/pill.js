@@ -1,8 +1,8 @@
 // A stand-in for the site's menu pill, for this test page only. The real one is framer/NavPill.tsx.
 // It shows the search idea: when the Work list asks for it (kd-page-search), a small field opens where the page's name is,
 // and what you type goes back to the list (kd-page-query). It stays open while it holds text or focus.
-// It also shows the page's own switch beside the name, like the tools in an iPad toolbar. Only a page that offers views gets
-// one (kd-page-views), and the pick goes back to it (kd-page-view).
+// A page that offers views (kd-page-views) also gets a round button at the right, on the pill's line, like the essays' up arrow.
+// It shows the view you'd switch to, and the pick goes back to the page (kd-page-view).
 const icon = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CSS = `
 .pd{position:fixed;z-index:2147483001;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:53px;padding:4px;box-sizing:border-box;border-radius:26.5px;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;font-family:"Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
@@ -16,27 +16,26 @@ const CSS = `
 .pd-find input::placeholder{color:currentColor;opacity:.8}
 .pd-find input::-webkit-search-cancel-button{display:none}
 .pd.on .pd-mid{width:min(230px,100vw - 150px)}
-.pd-views{display:flex;flex:none;margin:0 2px 0 4px;border-radius:22.5px;background:rgba(255,255,255,.2)}
-.pd-views[hidden]{display:none}
-.pd .pd-views button{width:44px;transition:background .25s}
-.pd .pd-views button+button{margin-left:-2px}
-.pd .pd-views button[aria-pressed=true]{background:rgba(255,255,255,.5)}
-.pd-views svg{width:22px;height:22px}
-.pd.has-views.on .pd-mid{width:min(230px,100vw - 236px)}
+.pd-side{position:fixed;z-index:2147483001;right:max(16px,3vw);bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:4px;box-sizing:border-box;border:0;border-radius:26.5px;display:grid;place-items:center;cursor:pointer;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pd-side[hidden]{display:none}
+.pd-side.away{transform:translateY(117px)}
+.pd-side svg{display:block;width:26px;height:26px}
+.pd-side:focus-visible{outline:2px solid #044D7E;outline-offset:2px}
+.pd.has-side.on .pd-mid{width:min(230px,100vw - 2*(max(16px,3vw) + 61px) - 98px)}
 @media (max-width:640px){
-  .pd.on .pd-mid:not(:focus-within){width:min(150px,100vw - 240px)}
-  .pd.has-views.on .pd-mid:not(:focus-within){width:min(120px,100vw - 222px)}
-  .pd.has-views .pd-mid:not(:focus-within) .pd-find{gap:6px;padding:0 10px}
-  /* Typing needs the room, so the switch steps aside until you're done. */
-  .pd.has-views.on .pd-mid:focus-within{width:min(230px,100vw - 150px)}
-  .pd:has(.pd-find:focus-within) .pd-views{display:none}
+  .pd.on .pd-mid .pd-find{gap:6px;padding:0 10px}
+  .pd.has-side.on .pd-mid:focus-within{width:min(230px,100vw - 130px)}
+  .pd:has(.pd-find:focus-within) + .pd-side{display:none} /* typing needs the room, so it steps aside until you're done */
 }
+@media (max-width:359px){.pd-side{right:8px}.pd.has-side.on .pd-mid:not(:focus-within){width:calc(100vw - 232px)}.pd.has-side.on .pd-mid:not(:focus-within) .pd-find{padding:0 8px}.pd.has-side .pd-mid:not(:focus-within) .pd-find svg{display:none}}
 .pd.on .pd-word{opacity:0;visibility:hidden}
 .pd.on .pd-find{opacity:1;visibility:visible}
 .pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none}}
-.wk-vision .pd{zoom:var(--pd-zoom,2)} /* twice the size on Vision Pro, asked for by Kunal; the real menu needs the same */
-@media (max-width:640px){.wk-vision .pd.has-views.on .pd-mid:focus-within{width:min(230px,50vw - 150px)}}
+.wk-vision .pd,.wk-vision .pd-side{zoom:var(--pd-zoom,2)} /* twice the size on Vision Pro, asked for by Kunal */
+.wk-vision .pd-side{right:calc(max(16px,3vw)/var(--pd-zoom,2))}
+.wk-vision .pd.has-side.on .pd-mid{width:min(230px,100vw/var(--pd-zoom,2) - 2*(max(16px,3vw)/var(--pd-zoom,2) + 61px) - 98px)}
+@media (max-width:640px){.wk-vision .pd.has-side.on .pd-mid:focus-within{width:min(230px,100vw/var(--pd-zoom,2) - 130px)}}
 `;
 export function mountPill() {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
@@ -45,31 +44,37 @@ export function mountPill() {
   pill.setAttribute("aria-label", "Menu");
   pill.innerHTML = `<a href="https://kunaldutt.co" aria-label="Home">${icon('<path d="M4 11l8-7 8 7v8.500H4z" fill="currentColor"/>')}</a>
 <div class="pd-mid"><button type="button" class="pd-word">work</button><label class="pd-find">${icon('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20"/>')}<input type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label></div>
-<div class="pd-views" role="group" aria-label="View" hidden></div>
 <a href="https://kunaldutt.co/work" aria-label="The live Work page">${icon('<path d="M5 7h14M5 12h14M5 17h14"/>')}</a>`;
   document.body.append(pill);
   pill.querySelector(".pd-word").addEventListener("click", () => dispatchEvent(new Event("kd-pill-word")));
-  const tools = pill.querySelector(".pd-views");
+  const side = Object.assign(document.createElement("button"), { className: "pd-side", type: "button", hidden: true });
+  pill.after(side);
   addEventListener("kd-page-views", e => {
-    const { views = [], now } = e.detail || {};
-    tools.hidden = !views.length;
-    pill.classList.toggle("has-views", !!views.length);
-    if (tools.dataset.for !== views.map(v => v.id).join()) {
-      tools.dataset.for = views.map(v => v.id).join();
-      tools.innerHTML = views.map(v => `<button type="button" data-view="${v.id}" aria-label="${v.label}" title="${v.label}">${v.art}</button>`).join("");
-    }
-    tools.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === now)));
+    const { views = [], now } = e.detail || {}, next = views.find(v => v.id !== now);
+    side.hidden = !next;
+    pill.classList.toggle("has-side", !!next);
+    if (!next) return;
+    side.dataset.view = next.id;
+    side.title = next.label;
+    side.setAttribute("aria-label", `Show as ${next.label.toLowerCase()}`);
+    side.innerHTML = next.art;
   });
-  tools.addEventListener("click", e => {
-    const b = e.target.closest("button");
-    if (b && b.getAttribute("aria-pressed") !== "true") dispatchEvent(new CustomEvent("kd-page-view", { detail: b.dataset.view }));
-  });
+  side.addEventListener("click", () => dispatchEvent(new CustomEvent("kd-page-view", { detail: side.dataset.view })));
+  // Goes away while you scroll down, comes back when you scroll up. Tabbing to it brings it back too.
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    if (scrollY > last + 6 && scrollY > 120) side.classList.add("away");
+    else if (scrollY < last - 6 || scrollY < 120) side.classList.remove("away");
+    last = scrollY;
+  }, { passive: true });
+  side.addEventListener("focus", () => side.matches(":focus-visible") && side.classList.remove("away"));
   const field = pill.querySelector("input");
   let wanted = false;
   const update = () => pill.classList.toggle("on", wanted || !!field.value || document.activeElement === field);
   const send = () => dispatchEvent(new CustomEvent("kd-page-query", { detail: field.value }));
   addEventListener("kd-page-search", e => {
-    wanted = e.detail.on;
+    wanted = !!e.detail?.on;
+    if (!e.detail) { field.value = ""; return update(); }
     field.placeholder = matchMedia("(max-width:640px)").matches ? "Search" : e.detail.label;
     field.setAttribute("aria-label", e.detail.label);
     update();

@@ -23,7 +23,7 @@ addEventListener("click", async e => {
   const a = e.target.closest?.('a[href*="cases/rainbow-bike"]');
   if (!a) return;
   e.preventDefault();
-  const { mountCase } = await import("./assets/case.js");
+  const { mountCase } = await import("./assets/case.js?v=20270104a");
   away = true; dispatchEvent(new CustomEvent("kd-page-views"));
   mountCase(fresh(), "rainbow-bike");
 });

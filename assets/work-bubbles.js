@@ -68,13 +68,58 @@ function nudge(solid, w, height, gap) {
   }
 }
 
+// Two equal circles that touch, inside the one that holds them both, is where a Pappus chain starts. The chain shrinks
+// along the gap between the outer circle and each inner one, 1/3, 1/6, 1/11, 1/18 of the outer circle, and smaller ones
+// (1/14, 1/15, 1/23) fit in the corners left over. Descartes: of four circles that all touch, swapping one for the circle
+// on the other side of its three neighbours is a sum, for the curvature k and for k times the centre.
+function chain(R, least) {
+  const c = (k, x, y) => ({ k, x: k * x, y: k * y }), out = [], outer = c(-1, 0, 0), left = c(2, -.5, 0), right = c(2, .5, 0);
+  const swap = (a, b, c, d) => {
+    const e = {};
+    for (const q of ["k", "x", "y"]) e[q] = 2 * (a[q] + b[q] + c[q]) - d[q];
+    if (R / e.k < least) return;
+    out.push(e);
+    swap(a, b, e, c); swap(a, c, e, b); swap(b, c, e, a);
+  };
+  for (const side of [-1, 1]) {
+    const top = c(3, 0, side * 2 / 3);
+    out.push(top);
+    swap(outer, left, top, right); swap(outer, right, top, left); swap(left, right, top, outer);
+  }
+  return out.map(({ k, x, y }) => ({ x: x / k * R, y: y / k * R, r: R / k }));
+}
+
+// Seats for the chains: each pair needs a whole circle, `R`, so things drop in one by one at the highest place they fit.
+// Pairs keep to alternate sides and never share a row.
+function drop(w, cells, rand, size, R, gap) {
+  const put = [], step = size / 14;
+  let side = rand() < .5 ? 0 : 1, last = -Infinity;
+  for (const c of cells) {
+    const r = c > 1 ? R : size / 2, from = Math.min(r + gap, w / 2), to = Math.max(w - r - gap, w / 2), n = Math.max(1, Math.round((to - from) / step));
+    let y = c > 1 ? Math.max(r, last + 2 * R) : r, x = null;
+    for (; x === null; y += step) for (let i = 0; i <= n && x === null; i++) {
+      const at = c > 1 ? (side ? to : from) : from + (to - from) * (put.length % 2 ? n - i : i) / n;
+      if (put.every(p => Math.hypot(p.x - at, p.y - y) >= p.r + r + gap * 1.5)) x = at;
+      if (c > 1) break;
+    }
+    y -= step;
+    if (c > 1) { side = 1 - side; last = y; }
+    put.push({ x, y, r });
+  }
+  return { things: put, height: Math.max(...put.map(p => p.y + p.r)) };
+}
+
 /** `calm` leaves out the small dots and gives the rest more air; the projects stay where they are.
-    `meet` shortens a capsule until its two circles touch.
+    `meet` shortens a capsule until its two circles touch, and `pappus` rings them with a chain.
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, cells, rand, { calm, meet }, outline, label) {
-  const base = seat(w, cells, rand), { size, gap, things, height } = base, step = meet ? size : base.step, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
+export function bubbles(w, cells, rand, { calm, meet, pappus }, outline, label) {
+  const base = seat(w, cells, rand), { size, gap } = base, step = meet || pappus ? size : base.step,
+    inset = gap * .36, R = Math.min(size + 2 * inset, w / 2 - gap / 2);
+  if (pappus) Object.assign(base, drop(w, cells, rand, size, R, gap));
+  const { things, height } = base, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
   const solid = things.map((t, i) => {
     const line = outline(i, size, step), half = cells[i] > 1 ? step / 2 : 0, name = label(i, size), reach = Math.max(...line.map(([x, y]) => Math.hypot(x, y)));
+    if (pappus && half) return { x: t.x, y: t.y, line: Array.from({ length: 72 }, (_, k) => [Math.cos(k * Math.PI / 36) * R, Math.sin(k * Math.PI / 36) * R]), name: { w: 0, h: 0, y: 0 }, half, reach: R, round: true, far: R, ring: i };
     return { x: t.x + (half && base.step / 2), y: t.y, line, name, half, reach, round: line.every(([x, y]) => reach - Math.hypot(x, y) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
   });
   nudge(solid, w, height, gap);
@@ -100,5 +145,7 @@ export function bubbles(w, cells, rand, { calm, meet }, outline, label) {
     dots.push({ x, y, r });
     left = left.filter(p => (p.room = Math.min(p.room, Math.hypot(p.x - x, p.y - y) - r - air)) > least);
   }
+  // Each chain circle gives up `inset` all round, so the chain keeps its curve and still nothing touches.
+  if (pappus) for (const s of solid) if (s.ring !== undefined) for (const o of chain(R, inset + size * .018)) dots.push({ x: s.x + o.x, y: s.y + o.y, r: o.r - inset, of: s.ring });
   return { ...base, step, dots };
 }

@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101f";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101f";
+import { bubbles } from "./work-bubbles.js?v=20270101g";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101g";
 import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -67,7 +67,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-gallery{position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
 .wk-gallery.calm .wk-dot{opacity:.45}
-.wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1)}
+.wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
@@ -100,6 +100,10 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film video.on{opacity:1}
 .wk-film .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
 .wk-film .wk-go{z-index:1}
+/* Pappus: no capsule, just the two circles and the chain round them, which goes quiet while the name is there. */
+.pappus .wk-duo{background:none}
+.wk-gallery.calm .wk-dot.link{opacity:.7}
+.wk-gallery .wk-dot.link.hush{opacity:.14}
 /* Three ways for the photo to melt into the model's ground. fade and tint give each half the capsule, and tint washes it
    in the project's colour. round keeps two circles that touch, and only the photo's near edge goes soft. */
 .melt .wk-duo{--ground:${CARD.light};--melt:linear-gradient(90deg,transparent,rgba(0,0,0,.1) 8%,rgba(0,0,0,.5) 22%,rgba(0,0,0,.9) 36%,#000 46%);overflow:hidden;background:var(--ground)}
@@ -221,7 +225,8 @@ function cornerOf(file, fit) {
 
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
 let mood = "calm";
-// A capsule's model and photo are two circles "touching" or "apart", or melt together in one of three ways. Being compared too.
+// A capsule's model and photo are two circles "touching" or "apart", melt together in one of three ways, or
+// touch inside a "pappus" chain of bubbles. Being compared too.
 const MELTS = ["fade", "tint", "round"];
 let pill = "touching";
 
@@ -234,8 +239,9 @@ function lay(list, salt = 0) {
   const cells = things.map(li => +li.dataset.cells || 1);
   list.classList.toggle("calm", mood === "calm");
   list.classList.remove("melt", "fade", "tint", "round");
+  list.classList.toggle("pappus", pill === "pappus");
   if (MELTS.includes(pill)) list.classList.add("melt", pill);
-  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: pill === "touching" || pill === "round" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: pill === "touching" || pill === "round", pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
@@ -244,7 +250,7 @@ function lay(list, salt = 0) {
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > g.dots.length) bed.lastChild.remove();
   while (bed.children.length < g.dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
+  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; bed.children[i].of = o.of === undefined ? null : things[o.of]; bed.children[i].classList.toggle("link", o.of !== undefined); });
   list.style.height = `${Math.ceil(g.height)}px`;
 }
 
@@ -253,7 +259,7 @@ function lay(list, salt = 0) {
 function nameThings(list) {
   let on = null, touch = false;
   const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82))]));
-  const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); };
+  const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); list.querySelectorAll(".wk-dot").forEach(d => d.classList.toggle("hush", !!on && d.of === on)); };
   const of = e => e.target.closest?.(".wk-gallery li") || null;
   list.addEventListener("pointerover", e => e.pointerType === "mouse" && set(of(e)));
   list.addEventListener("pointerleave", e => e.pointerType === "mouse" && set(null));

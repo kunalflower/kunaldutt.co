@@ -6,11 +6,11 @@ export function mountMoods() {
 .ms>div{display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(145,194,238,.28)}
 .ms button{min-height:32px;padding:0 12px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-feature-settings:inherit;cursor:pointer}
 .ms button[aria-pressed=true]{background:#91C2EE;color:#044D7E}
-@media (max-width:640px){.ms{font-size:12px;right:8px;gap:4px}.ms button{padding:0 7px;min-height:28px}}
+@media (max-width:640px){.ms{position:static;flex-wrap:wrap;padding:10px 12px 0;font-size:13px;gap:6px}.ms button{padding:0 8px;min-height:28px}}
 body[framestack-theme="dark"] .ms{color:#91C2EE}
 body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
   const bar = Object.assign(document.createElement("div"), { className: "ms" });
-  bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["pill", "Capsules", ["touching", "fade", "tint", "round", "apart"]]].map(([key, label, names]) =>
+  bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["pill", "Capsules", ["touching", "fade", "tint", "round", "pappus", "apart"]]].map(([key, label, names]) =>
     `<div role="group" aria-label="${label}">${names.map((n, i) => `<button type="button" data-${key}="${n}" aria-pressed="${!i}">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div>`).join("");
   bar.addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -18,6 +18,6 @@ body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
     b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     dispatchEvent(new CustomEvent("kd-work-mood", { detail: { ...b.dataset } }));
   });
-  document.body.append(bar);
+  document.body.prepend(bar);
   return bar;
 }

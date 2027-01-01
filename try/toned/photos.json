@@ -3,7 +3,6 @@
   "cases/rainbow-bubbles/cover.jpg": "photos/rainbow-bubbles-cover.webp",
   "cases/rainbow-bubbles/card-phone.jpg": "photos/rainbow-bubbles-card-phone.webp",
   "cases/rainbow-bubbles/lights.jpg": "photos/rainbow-bubbles-lights.webp",
-  "bubbles/baby-card.jpg": "photos/bubbles-baby-card.webp",
   "cases/ability-first/card.jpg": "photos/ability-first-card.webp",
   "work/covers/please-look-inside.webp": "photos/please-look-inside.webp",
   "cases/butterfly-manifesto/poster.jpg": "photos/butterfly-manifesto-poster.webp",
@@ -104,65 +103,6 @@
      "every/rainbow-bubbles-tricycle.webp",
      600,
      400
-    ]
-   ]
-  },
-  {
-   "title": "Baby Bubbles",
-   "photos": [
-    [
-     "bubbles/baby.jpg",
-     "every/bubbles-baby.webp",
-     800,
-     800
-    ],
-    [
-     "bubbles/card.jpg",
-     "every/bubbles-card.webp",
-     600,
-     800
-    ],
-    [
-     "bubbles/day-box.jpg",
-     "every/bubbles-day-box.webp",
-     450,
-     800
-    ],
-    [
-     "bubbles/day-demo.jpg",
-     "every/bubbles-day-demo.webp",
-     600,
-     800
-    ],
-    [
-     "bubbles/day-laser.jpg",
-     "every/bubbles-day-laser.webp",
-     600,
-     800
-    ],
-    [
-     "bubbles/day-soap.jpg",
-     "every/bubbles-day-soap.webp",
-     600,
-     800
-    ],
-    [
-     "bubbles/day-tape.jpg",
-     "every/bubbles-day-tape.webp",
-     600,
-     800
-    ],
-    [
-     "bubbles/day-wands.jpg",
-     "every/bubbles-day-wands.webp",
-     800,
-     600
-    ],
-    [
-     "bubbles/day-wheel.jpg",
-     "every/bubbles-day-wheel.webp",
-     800,
-     600
     ]
    ]
   },

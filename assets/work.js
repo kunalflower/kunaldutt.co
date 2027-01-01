@@ -60,9 +60,9 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
 
-/* Gallery: a lattice of equal circles, rows nested like the dots at the bottom of the live page. JS places them (lay, below).
+/* Gallery: large circles set into a lattice of small dots, the one at the bottom of the live page. JS places them (lay, below).
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
-.wk-gallery{position:relative}
+.wk-gallery{position:relative;margin-top:8px}
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
 .wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
@@ -72,7 +72,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-orb.disc{background:${CARD.light}}
 .wk-duo{display:flex;justify-content:space-between;height:100%;padding:3.5%;padding:calc(var(--d)*.04);border-radius:999px;background:var(--wk-pill)}
 .wk-3d{position:relative;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:${CARD.light}}
-.wk-3d .m3d,.wk-3d model{position:absolute;inset:6%;width:88%;height:88%}
+.wk-3d .m3d,.wk-3d model{position:absolute;inset:2%;width:96%;height:96%}
 .wk-3d .m3d>img,.wk-3d model>img{width:100%;height:100%;object-fit:contain}
 .wk-3d model{display:block;background-color:${CARD.light}} /* <model> needs a solid colour */
 .wk-3d model-viewer{cursor:grab}
@@ -127,7 +127,8 @@ const PAUSE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"
 const CUBE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>`;
 
 // On kunaldutt.co stay on the site (in-page navigation); anywhere else point at it.
-const site = h => /(^|\.)kunaldutt\.co$/.test(location.hostname) ? h : "https://kunaldutt.co" + h;
+// "/presidio" is a page on kunaldutt.co. A link without the slash is a page in this repository that Framer doesn't have yet.
+const site = h => h[0] !== "/" ? ROOT + h : /(^|\.)kunaldutt\.co$/.test(location.hostname) ? h : "https://kunaldutt.co" + h;
 const src = p => esc(ROOT + p);
 
 function colours(p) {
@@ -156,7 +157,7 @@ function orb(p) {
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
   if (p.model) return [`<li data-cells="2"><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
-  if (p.pieces) return p.pieces.map((f, i) => `<li${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
+  if (p.pieces) return p.pieces.map((f, i) => `<li${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:112%"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
   return [`<li>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }
 
@@ -172,40 +173,50 @@ function mix(projects) {
 const DOTS = [["#91C2EE", 6], ["#466F9D", 3], ["#A7BDB1", 4], ["#AAC2DC", 3], ["#E4C3D7", 3], ["#E6C1F7", 2], ["#E3BA59", 2], ["#E94A4E", 1]].flatMap(([c, k]) => Array(k).fill(c));
 const mulberry = a => () => { a = (a + 0x6d2b79f5) | 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-// The lattice: rows of n and n - 1 whole cells, each nested into the one above. `cells` lists how many cells each thing
-// takes (a pill takes two). When one cell is left at the end of a row the next single comes forward to fill it, and any
-// cell still empty comes back in `holes`.
-export function lattice(cells, n) {
-  const left = cells.map((c, i) => ({ i, c })), spots = [], holes = [];
-  let row = 0;
-  for (; left.length; row++) {
-    const odd = row % 2, max = n - odd;
-    for (let col = 0; col < max;) {
-      const k = left.findIndex(x => x.c <= max - col), x = k < 0 ? null : left.splice(k, 1)[0], at = { row, col: col + odd / 2 };
-      x ? (spots[x.i] = at) : holes.push(at);
-      col += x ? x.c : 1;
+// The lattice: the live footer's nested rows of small dots. A project takes the place of a dot and the six around it, and
+// a pill takes two such places side by side. Each thing in `cells` (1 or 2 places) goes as high up as it can while keeping
+// some dots between neighbours. Cells are [row, x], x in dots from the first whole dot; `n` is how many fit across.
+const RING = [[0, 0], [0, -1], [0, 1], [-1, -.5], [-1, .5], [1, -.5], [1, .5]];
+const NEXT = [[0, -2], [0, 2], [-1, -1.5], [-1, 1.5], [1, -1.5], [1, 1.5], [-2, -1], [-2, 0], [-2, 1], [2, -1], [2, 0], [2, 1]];
+export function lattice(cells, n, rand, air = .5) {
+  const taken = new Set(), key = (r, x) => `${r},${x}`, spots = [];
+  const patch = (r, x, c) => c === 1 ? RING.map(([a, b]) => [r + a, x + b]) : [...RING.flatMap(([a, b]) => [[r + a, x + b], [r + a, x + 3 + b]]), [r - 1, x + 1.5], [r + 1, x + 1.5]];
+  let rows = 0;
+  for (const c of cells) {
+    let best = null;
+    for (let r = 1; r < rows + 5; r++) for (let x = r % 2 ? 1.5 : 1; x + (c - 1) * 3 + 1 <= n - 1 + 1e-9; x++) {
+      const mine = patch(r, x, c);
+      if (mine.some(([a, b]) => taken.has(key(a, b)))) continue;
+      const close = [0, 3].slice(0, c).flatMap(s => NEXT.map(([a, b]) => key(r + a, x + s + b))).filter(k => taken.has(k)).length;
+      const score = r + close * air + rand() * 1.4;
+      if (!best || score < best.score) best = { score, r, x, mine };
     }
+    best.mine.forEach(([a, b]) => taken.add(key(a, b)));
+    spots.push([best.r, best.x]);
+    rows = Math.max(rows, best.r + 2);
   }
-  return { spots, holes, rows: row };
+  const dots = [];
+  for (let r = 0; r < rows; r++) for (let x = r % 2 ? -1.5 : -1; x <= n; x++) if (!taken.has(key(r, x))) dots.push([r, x]);
+  return { spots, dots, rows };
 }
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
   const w = list.clientWidth;
   if (!w) return;
-  const n = w >= 1700 ? 8 : w > 1000 ? 6 : w > 640 ? 4 : 2, pitch = w / n, d = pitch * .88, rise = pitch * Math.sqrt(3) / 2, rand = mulberry(salt + 7);
-  // Things in the lattice: the work, with a spare dot after every second piece (fewer on phones, where the edges give plenty).
-  const every = n > 2 ? 2 : 5, things = [...list.querySelectorAll("li")].flatMap((li, i, all) => (i + 1) % every || i + 1 === all.length ? [li] : [li, null]);
+  // Phones fit one pill across. Wider screens get as many dots as keep a project about 260px wide.
+  const phone = w <= 640, n = phone ? 6 : Math.max(6, Math.round(w / 108)), pitch = phone ? w / 5.75 : w / (n - .1), rand = mulberry(salt + 11);
+  const rise = pitch * Math.sqrt(3) / 2, dot = pitch * .76, big = pitch * 2.5, left = (w - (n - 1) * pitch) / 2;
+  const things = [...list.querySelectorAll("li")];
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
-  const cells = things.map(li => +(li && li.dataset.cells) || 1), { spots, holes, rows } = lattice(cells, n), dots = [...holes];
-  const place = (el, { row, col }, c = 1) => { el.style.cssText = `--d:${d.toFixed(1)}px;--w:${(c * pitch - pitch + d).toFixed(1)}px;left:${(col * pitch + (pitch - d) / 2).toFixed(1)}px;top:${(row * rise).toFixed(1)}px`; };
-  things.forEach((li, i) => li ? place(li, spots[i], cells[i]) : dots.push(spots[i]));
-  for (let row = 1; row < rows; row += 2) dots.push({ row, col: -.5 }, { row, col: n - .5 }); // half off each edge
+  const cells = things.map(li => +li.dataset.cells || 1), { spots, dots, rows } = lattice(cells, n, rand, phone ? .1 : .25);
+  const place = (el, [r, x], size, wide = 0) => { el.style.cssText = `--d:${size.toFixed(1)}px;--w:${(size + wide).toFixed(1)}px;left:${(left + x * pitch - size / 2).toFixed(1)}px;top:${(r * rise + (dot - size) / 2).toFixed(1)}px`; };
+  things.forEach((li, i) => place(li, spots[i], big, cells[i] > 1 ? 3 * pitch : 0));
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > dots.length) bed.lastChild.remove();
   while (bed.children.length < dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  dots.forEach((at, i) => { place(bed.children[i], at); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
-  list.style.height = `${Math.ceil((rows - 1) * rise + d)}px`;
+  dots.forEach((at, i) => { place(bed.children[i], at, dot); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
+  list.style.height = `${Math.ceil((rows - 1) * rise + dot)}px`;
 }
 
 // A project's film plays silently over its photo while it is on screen. The button stops it, and it waits for the button

@@ -7,14 +7,14 @@ const CSS = `
 .pd a,.pd button{display:grid;place-items:center;width:45px;height:45px;flex:none;border:0;border-radius:50%;background:none;color:inherit;padding:0;cursor:pointer}
 .pd-mid{position:relative;height:45px;width:86px;transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .pd-word,.pd-find{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
-.pd-word{font-size:26px}
+.pd .pd-word{width:auto;height:auto;font:400 26px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
 .pd-find{gap:8px;padding:0 12px;border-radius:22.5px;background:rgba(255,255,255,.4);opacity:0;visibility:hidden}
 .pd-find svg{flex:none;width:18px;height:18px}
 .pd-find input{flex:1;min-width:0;border:0;background:none;outline:0;color:inherit;font:400 17px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01";padding:0;-webkit-appearance:none;appearance:none}
 .pd-find input::placeholder{color:currentColor;opacity:.8}
 .pd-find input::-webkit-search-cancel-button{display:none}
 .pd.on .pd-mid{width:min(230px,100vw - 150px)}
-.pd.on .pd-word{opacity:0}
+.pd.on .pd-word{opacity:0;visibility:hidden}
 .pd.on .pd-find{opacity:1;visibility:visible}
 .pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none}}
@@ -25,9 +25,10 @@ export function mountPill() {
   pill.className = "pd";
   pill.setAttribute("aria-label", "Menu");
   pill.innerHTML = `<a href="https://kunaldutt.co" aria-label="Home">${icon('<path d="M4 11l8-7 8 7v8.500H4z" fill="currentColor"/>')}</a>
-<div class="pd-mid"><span class="pd-word">work</span><label class="pd-find">${icon('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20"/>')}<input type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label></div>
+<div class="pd-mid"><button type="button" class="pd-word">work</button><label class="pd-find">${icon('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20"/>')}<input type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label></div>
 <a href="https://kunaldutt.co/work" aria-label="The live Work page">${icon('<path d="M5 7h14M5 12h14M5 17h14"/>')}</a>`;
   document.body.append(pill);
+  pill.querySelector(".pd-word").addEventListener("click", () => dispatchEvent(new Event("kd-pill-word")));
   const field = pill.querySelector("input");
   let wanted = false;
   const update = () => pill.classList.toggle("on", wanted || !!field.value || document.activeElement === field);

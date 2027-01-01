@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!-- A temporary test page, the Work gallery with its photos toned (the colour wash, PR 3, DESIGN.md rule 23), its ceramics
      brightened, and every project missing from
-     photos.json left in its original colors. It loads the gallery itself from ../work-gallery/, so it follows that one, and keeps only toned copies here.
+     photos.json left in its original colors. It loads the gallery itself from ../work-gallery/, toned pictures included, and adds the
+     switch back to the originals. Only the pictures for Every photo are kept here.
      Nothing links here and the live site loads none of it. Delete the folder any time. -->
 <html lang="en">
 <head>
@@ -46,7 +47,7 @@ addEventListener("kd-page-views", e => { if (e.detail?.views?.length) views = e.
 mountPill();
 
 // photos.json pairs each gallery picture and film with its toned copy. The originals are never changed.
-const list = await (await fetch("./photos.json?v=5")).json();
+const list = await (await fetch("./photos.json?v=6")).json();
 const there = new Map(Object.entries({ ...list.gallery, ...list.films }).map(([a, b]) => [at("../work-gallery/" + a), at(b)]));
 const back = new Map([...there].map(([a, b]) => [b, a]));
 let toned = true;

@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101m";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101m";
+import { bubbles } from "./work-bubbles.js?v=20270101p";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101p";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -113,38 +113,13 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film{position:relative;height:100%;aspect-ratio:1}
 .wk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity 620ms ease;pointer-events:none}
 .wk-film video.on{opacity:1}
-.wk-film .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
+.wk-film .wk-ar{right:auto;left:50%;bottom:4.5%;transform:translateX(-50%)}
+.wk-3d .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
 .wk-film .wk-go{z-index:1}
-/* Pappus: no capsule, just the two circles and the chain round them, which goes quiet while the name is there. */
-.pappus .wk-duo{background:none}
-.wk-gallery.calm .wk-dot.link{opacity:calc(var(--bubbles)*1.55)}
-.wk-gallery .wk-dot.link.hush{opacity:.14}
-.wk-gallery.ink{--stage:#14161a}
-.wk-gallery.ink .wk-duo{background:#14161a}
-.close .wk-duo>*,.cover .wk-duo>*{flex:none}
-.close .wk-3d+*,.cover .wk-3d+*{margin-left:calc(-1*var(--lap))}
+/* The model stands partly in front of the photo, with nothing solid behind it. */
+.cover .wk-duo>*{flex:none}
+.cover .wk-3d+*{margin-left:calc(-1*var(--lap))}
 .cover .wk-3d{z-index:1;background:none;overflow:visible}
-.edge [data-edge=l] .wk-duo{flex-direction:row-reverse;border-radius:0 999px 999px 0}
-.edge [data-edge=r] .wk-duo{border-radius:999px 0 0 999px}
-.edge .wk-3d{flex:none}
-.edge .wk-3d+*{flex:1;min-width:0;aspect-ratio:auto}
-.edge .wk-film>.wk-orb{width:100%;aspect-ratio:auto}
-.edge [data-edge=l] .wk-duo>:last-child,.edge [data-edge=l] .wk-duo :is(.wk-orb,.wk-orb>img,video){border-radius:0 999px 999px 0}
-.edge [data-edge=r] .wk-duo>:last-child,.edge [data-edge=r] .wk-duo :is(.wk-orb,.wk-orb>img,video){border-radius:999px 0 0 999px}
-.edge [data-edge=l]>:first-child{transform-origin:0 50%}
-.edge [data-edge=r]>:first-child{transform-origin:100% 50%}
-.edge [data-edge=r] .wk-duo .wk-go{right:max(16px,env(safe-area-inset-right));transform:translate(0,35%)}
-/* Over: one wide scene. The photo or film is sharp on the right, a soft mirrored copy of it carries on behind the model
-   (backdrops, below), and the model floats on top with nothing solid behind it. */
-.wk-back{display:none}
-.over .wk-duo{position:relative;isolation:isolate;overflow:hidden}
-.over .wk-back{display:block;position:absolute;inset:-9%;width:118%;height:118%;filter:blur(7px)}
-.over .wk-duo>.wk-film,.over .wk-duo>.wk-orb{position:absolute;inset:0 0 0 auto;width:62%;height:100%;aspect-ratio:auto;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 14%,#000 30%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 14%,#000 30%)}
-.over .wk-film>.wk-orb{width:100%;aspect-ratio:auto;border-radius:0}
-.over .wk-duo .wk-orb>img,.over .wk-film video{border-radius:0}
-.over .wk-duo .wk-3d{position:absolute;inset:0 50% 0 0;z-index:1;aspect-ratio:auto;border-radius:0;background:none}
-.over .wk-duo .wk-go{right:12.5%;transform:none}
-.over .wk-film .wk-ar{left:26%;transform:translate(0,35%)}
 .wk-ar::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 .wk-ar svg{width:58%;height:58%}
 .wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
@@ -223,17 +198,16 @@ function row(p) {
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-const seeThrough = () => (pill === "over" || pill === "cover") && !headset;
-const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: seeThrough() }) + arButtonHTML(p.model, "wk-ar", CUBE);
+const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: !headset }) + arButtonHTML(p.model, "wk-ar", CUBE);
 
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
   const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "", corner = cls ? "" : cornerOf(f, p.fit)) => `<${tag} class="wk-orb ${cls}${corner && "cornered"}" style="${vars}${corner}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
-  if (p.model) return [`<li data-cells="2"${name}><div class="wk-duo"><canvas class="wk-back" width="64" height="32" aria-hidden="true"></canvas><div class="wk-3d">${stage(p)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
+  if (p.model) return [`<li data-kind="2"${name}><div class="wk-duo"><div class="wk-3d">${stage(p)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
-  if (p.pieces) return p.pieces.map((f, i) => `<li${name} data-outline="${esc(f)}" data-fit="${LOOSE}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:${LOOSE}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
+  if (p.pieces) return p.pieces.map((f, i) => `<li data-kind="0"${name} data-outline="${esc(f)}" data-fit="${LOOSE}"${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb" style="--fit:${LOOSE}"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
   return [`<li${name}${p.shape ? "" : ` data-outline="${esc(p.gallery || p.cover)}" data-fit="${esc(p.fit || "")}"`}>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }
 
@@ -253,7 +227,7 @@ const mulberry = a => () => { a = (a + 0x6d2b79f5) | 0; let t = a; t = Math.imul
 // been traced (scripts/outlines.py). `squeeze` draws a capsule's two ends closer, for the name that runs round it.
 let OUTLINES = {};
 function outlineOf(li, size, step, squeeze = 1) {
-  const reach = OUTLINES[li.dataset.outline], fit = (parseFloat(li.dataset.fit) || 100) / 100, half = li.dataset.cells ? step / 2 * squeeze : 0;
+  const reach = OUTLINES[li.dataset.outline], fit = (parseFloat(li.dataset.fit) || 100) / 100, half = li.dataset.kind === "2" ? step / 2 * squeeze : 0;
   return Array.from({ length: 72 }, (_, i) => {
     const a = i / 72 * Math.PI * 2, r = reach ? reach[i] * fit * size : size / 2;
     return [Math.cos(a) * r + Math.sign(Math.round(Math.cos(a) * 1e6)) * half, Math.sin(a) * r];
@@ -270,11 +244,9 @@ function cornerOf(file, fit) {
 
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
 let mood = "calm";
-// A capsule's model and photo are two circles "touching" or "apart", or touch with the model on "dark", or
-// touch inside a "pappus" chain of bubbles, or the model floats "over" the photo.
-// "close" tucks the photo's circle into the model's empty margin, "cover" lets the model stand partly in front of it, and
-// "edge" runs the capsule off the side of the page. Vision Pro shows "over" and "cover" as "touching". Being compared too.
-let pill = "touching";
+// How far apart a capsule's two circles are. The model stands partly in front of the photo. Vision Pro's own models can't
+// be see-through, so there the circles only touch.
+const MEET = headset ? 1 : .68;
 // The list as "cards", Kunal's own, or as horizontal capsules.
 let rows = false;
 
@@ -284,24 +256,19 @@ function lay(list, salt = 0) {
   if (!w) return;
   const rand = mulberry(salt + 11), things = [...list.querySelectorAll("li")];
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
-  const cells = things.map(li => +li.dataset.cells || 1);
+  const kinds = things.map(li => +(li.dataset.kind || 1));
   list.classList.toggle("calm", mood === "calm");
-  list.classList.toggle("pappus", pill === "pappus");
-  list.classList.toggle("over", pill === "over" && !headset);
-  list.classList.toggle("ink", pill === "dark");
-  for (const n of ["close", "cover", "edge"]) list.classList.toggle(n, pill === n && !(n === "cover" && headset));
-  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: { touching: 1, dark: 1, over: 1, close: .8, cover: headset ? 1 : .68 }[pill], edge: pill === "edge", pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  list.classList.toggle("cover", !headset);
+  const g = bubbles(w, kinds, rand, { calm: mood === "calm", meet: MEET }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
   const place = (el, x, y, size, wide = 0) => { const s = el.style; s.setProperty("--d", `${size.toFixed(1)}px`); s.setProperty("--w", `${(size + wide).toFixed(1)}px`); s.left = `${(x - size / 2).toFixed(1)}px`; s.top = `${(y - size / 2).toFixed(1)}px`; };
-  list.style.setProperty("--lap", `${(g.size - g.step).toFixed(1)}px`);
-  things.forEach((li, i) => { li.dataset.edge = pill === "edge" && g.things[i].side || ""; });
-  things.forEach((li, i) => place(li, g.things[i].x, g.things[i].y, g.size, cells[i] > 1 ? g.step : 0));
+  things.forEach((li, i) => { const t = g.things[i]; place(li, t.x, t.y, t.size, t.step); li.style.setProperty("--lap", `${(t.size - t.step).toFixed(1)}px`); });
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > g.dots.length) bed.lastChild.remove();
   while (bed.children.length < g.dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; bed.children[i].of = o.of === undefined ? null : things[o.of]; bed.children[i].classList.toggle("link", o.of !== undefined); });
+  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
   list.style.height = `${Math.ceil(g.height)}px`;
 }
 
@@ -309,15 +276,13 @@ function lay(list, salt = 0) {
 // second one opens it, its 3D model and chevron included. Dragging a model still turns it.
 function nameThings(list) {
   let on = null, touch = false, closed = false;
-  const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => {
-    // A capsule at the side of the page shrinks towards that side, so its name does too.
-    const pull = { l: -.09, r: .09 }[li.dataset.edge] * li.offsetWidth || 0;
-    return outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82).map(([x, y]) => [x + pull, y]);
-  })]));
-  const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); list.querySelectorAll(".wk-dot").forEach(d => d.classList.toggle("hush", !!on && d.of === on)); };
+  const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82))]));
+  const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); };
   const of = e => e.target.closest?.(".wk-gallery li") || null;
-  list.addEventListener("pointerover", e => e.pointerType === "mouse" && set(of(e)));
-  list.addEventListener("pointerleave", e => e.pointerType === "mouse" && set(null));
+  // After a tap a browser can report a mouse that never moved, so hovering counts again only once one does.
+  addEventListener("pointermove", e => { if (touch && e.pointerType === "mouse" && (e.movementX || e.movementY)) touch = false; }, { passive: true });
+  list.addEventListener("pointerover", e => e.pointerType === "mouse" && !touch && set(of(e)));
+  list.addEventListener("pointerleave", e => e.pointerType === "mouse" && !touch && set(null));
   list.addEventListener("focusin", e => e.target.matches(":focus-visible") && set(of(e)));
   list.addEventListener("focusout", e => list.contains(e.relatedTarget) || set(null));
   addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; closed = touch && !!on && !on.contains(e.target); if (closed) set(null); }, { passive: true });
@@ -341,23 +306,6 @@ function nameThings(list) {
   return () => set(null);
 }
 
-
-// Draws the soft scene behind each floating model, a tiny picture stretched large. The photo is mirrored at its left edge so
-// the two halves meet. A film redraws a few times a second while it plays on screen.
-function backdrops(list) {
-  const boxes = [...list.querySelectorAll(".wk-duo")].map(duo => ({ duo, ink: duo.querySelector(".wk-back").getContext("2d"), photo: duo.querySelector(".wk-orb>img"), film: duo.querySelector("video") }));
-  const draw = ({ ink, photo, film }) => {
-    const from = film?.classList.contains("on") ? film : photo, fw = from.videoWidth || from.naturalWidth, fh = from.videoHeight || from.naturalHeight;
-    if (!fw) return;
-    // The same crop the sharp photo has, 62% of the width.
-    const { width: W, height: H } = ink.canvas, w = W * .62, k = Math.max(w / fw, H / fh), sw = w / k, sh = H / k, at = getComputedStyle(from).objectPosition.split(" ").map(v => parseFloat(v) / 100), sx = (fw - sw) * at[0], sy = (fh - sh) * at[1];
-    ink.drawImage(from, sx, sy, sw, sh, W - w, 0, w, H);
-    ink.save(); ink.translate(W - w, 0); ink.scale(-1, 1); ink.drawImage(from, sx, sy, sw, sh, 0, 0, w, H); ink.restore();
-  };
-  boxes.forEach(b => { b.photo.addEventListener("load", () => draw(b)); draw(b); });
-  setInterval(() => { if (list.classList.contains("over") && !document.hidden) for (const b of boxes) if (b.film && !b.film.paused) draw(b); }, 160);
-  return () => boxes.forEach(draw);
-}
 
 // A project's film plays silently over its photo while it is on screen. The button stops it, and it waits for the button
 // when someone asks for reduced motion. Until it plays, the photo shows.
@@ -412,7 +360,7 @@ export function renderWork(root, d) {
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
-  let offered = null, salt = 0, scene = null, quiet = null;
+  let offered = null, salt = 0, quiet = null;
   let last = scrollY;
   const offer = () => {
     if (!root.isConnected) return stop();
@@ -432,13 +380,11 @@ export function renderWork(root, d) {
   };
   const fill = () => { list.classList.toggle("rows", rows); list.innerHTML = d.projects.map(rows ? row : card).join(""); };
   const remood = e => {
-    const was = seeThrough();
     if (e.detail.rows) { rows = e.detail.rows === "capsules"; fill(); return; }
-    ({ mood = mood, pill = pill } = e.detail);
+    mood = e.detail.mood || mood;
     quiet?.();
-    // Safari swaps its own <model> for the see-through viewer, or back.
-    if (was !== seeThrough() && "HTMLModelElement" in window) { const models = d.projects.filter(p => p.model); gallery.querySelectorAll(".wk-3d").forEach((box, i) => { box.innerHTML = stage(models[i]); watchModels(box); }); }
-gallery.hidden || lay(gallery, salt); scene?.(); };
+    gallery.hidden || lay(gallery, salt);
+  };
   addEventListener("kd-work-mood", remood);
   const stop = () => { removeEventListener("kd-work-mood", remood); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
@@ -456,7 +402,7 @@ gallery.hidden || lay(gallery, salt); scene?.(); };
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); quiet = nameThings(gallery); dance(gallery); scene = backdrops(gallery); }
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); quiet = nameThings(gallery); dance(gallery); }
     lay(gallery, salt);
   };
   const button = root.querySelector(".wk-view");

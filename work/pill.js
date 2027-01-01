@@ -32,10 +32,10 @@ const CSS = `
 .pd.on .pd-find{opacity:1;visibility:visible}
 .pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none}}
-.wk-vision .pd,.wk-vision .pd-side{zoom:var(--pd-zoom,2)} /* twice the size on Vision Pro, asked for by Kunal */
-.wk-vision .pd-side{right:calc(max(16px,3vw)/var(--pd-zoom,2))}
-.wk-vision .pd.has-side.on .pd-mid{width:min(230px,100vw/var(--pd-zoom,2) - 2*(max(16px,3vw)/var(--pd-zoom,2) + 61px) - 98px)}
-@media (max-width:640px){.wk-vision .pd.has-side.on .pd-mid:focus-within{width:min(230px,100vw/var(--pd-zoom,2) - 130px)}}
+.wk-vision .pd,.wk-vision .pd-side{zoom:1.5} /* half again the size on Vision Pro, picked by Kunal */
+.wk-vision .pd-side{right:calc(max(16px,3vw)/1.5)}
+.wk-vision .pd.has-side.on .pd-mid{width:min(230px,100vw/1.5 - 2*(max(16px,3vw)/1.5 + 61px) - 98px)}
+@media (max-width:640px){.wk-vision .pd.has-side.on .pd-mid:focus-within{width:min(230px,100vw/1.5 - 130px)}}
 `;
 export function mountPill() {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));

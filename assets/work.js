@@ -29,7 +29,7 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:30px}
 .wk-h{font:var(--title);font-size:90px;line-height:1;letter-spacing:-.04em;font-weight:400;color:${BLUE};margin:0 0 -8px;white-space:pre-line}
 
-.wk-vision .wk-h{font-size:clamp(90px,14vw,180px)} /* Vision Pro only, where Kunal wants the title and the menu pill twice the size */
+.wk-vision .wk-h{font-size:clamp(90px,14vw,135px)} /* Vision Pro only, where Kunal picked 1.5 times the size for the title and the menu */
 
 .wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
 

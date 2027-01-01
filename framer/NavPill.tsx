@@ -76,8 +76,8 @@ const BOTTOM = 32
 // (kd-page-views, answered with kd-page-view), and a search of the page (kd-page-search, kd-page-query).
 type PageViews = { views: { id: string; label: string; art: string }[]; now: string }
 type PageSearch = { on: boolean; label: string }
-// Vision Pro is picked by eye, so the pill is twice the size there (Kunal, 2027-01-01). It is the one Safari with both of these.
-const VISION_SIZE = 2
+// Vision Pro is picked by eye, so the pill is 1.5 times the size there (Kunal, 2027-01-01). It is the one Safari with both of these.
+const VISION_SIZE = 1.5
 const isVision = () => typeof window !== "undefined" && "HTMLModelElement" in window && "xr" in navigator
 
 type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; tone?: "clear"; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }

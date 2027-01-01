@@ -28,7 +28,7 @@ export function modelHTML(name, label, { orbit = true, still, clear = false, vis
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
-    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"${vision && headset ? ` environmentmap="${MODELS}studio.hdr"` : ""}><source src="${src}${vision && headset ? "-vision.usdz?v=2" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>`
+    ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"${vision && headset ? ` environmentmap="${MODELS}studio.hdr"` : ""}><source src="${src}${vision && headset ? "-vision.usdz?v=3" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }
 

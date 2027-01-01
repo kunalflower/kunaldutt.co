@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270101y";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101z";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -122,7 +122,8 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity 620ms ease;pointer-events:none}
 .wk-film video.on{opacity:1}
 .wk-film .wk-ar{right:auto;left:50%;bottom:4.5%;transform:translateX(-50%)}
-.wk-3d .wk-ar{right:auto;left:14.6%;transform:translate(-35%,35%)}
+.wk-3d .wk-ar{--b:clamp(22px,14%,32px);--at:calc(14.65% - .1464*var(--b) + 7px);right:auto;bottom:auto;left:var(--at);top:var(--at);width:var(--b);transform:none} /* wholly inside the capsule's curve, and at the top, clear of the view button */
+.wk-vision .wk-3d .wk-ar{--b:clamp(44px,9%,56px)}
 .wk-film .wk-go{z-index:1}
 /* The model stands partly in front of the photo, with nothing solid behind it. */
 .cover .wk-duo>*{flex:none}

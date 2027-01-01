@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./r4-work-bubbles.js?v=20270101i";
 import { ringLabel, nameSize } from "./r3-ring-label.js?v=20270101i";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101z";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue

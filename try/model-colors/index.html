@@ -13,7 +13,7 @@ const rows = [
   ["Rainbow Bubbles", [["bubble-machine-vision", "", "Color from a picture"], ["bubble-machine-solid", "", "Same, not see-through"], ["bubble-machine-glow", "", "Same, and glowing"]]],
   ["Baby Bubbles", [["bubble-box-vision", "", "Color from a picture"], ["bubble-box-solid", "", "Same, not see-through"], ["bubble-box-glow", "", "Same, and glowing"]]]];
 const LETTERS = "ABCDEF"; let n = 0;
-document.getElementById("rows").innerHTML = rows.map(([name, all]) => `<h2>${name}</h2><div class="g">${all.map(([file, light, what]) => `<figure><model stagemode="orbit" ${light} aria-label="${name}, ${LETTERS[n++]}"><source src="models/${file}.usdz?v=2" type="model/vnd.usdz+zip">This browser can't show Apple's 3D models.</model><figcaption><b>${LETTERS[n - 1]}</b>${what}</figcaption></figure>`).join("")}</div>`).join("")
+document.getElementById("rows").innerHTML = rows.map(([name, all]) => `<h2>${name}</h2><div class="g">${all.map(([file, light, what]) => `<figure><model stagemode="orbit" ${light} aria-label="${name}, ${LETTERS[n++]}"><source src="models/${file}.usdz?v=3" type="model/vnd.usdz+zip">This browser can't show Apple's 3D models.</model><figcaption><b>${LETTERS[n - 1]}</b>${what}</figcaption></figure>`).join("")}</div>`).join("")
   + `<h2>How they should look</h2><div class="g">${["bubble-machine", "bubble-box"].map(f => `<figure><img style="width:100%" src="../work-gallery/work/covers/${f}.webp" alt=""></figure>`).join("")}</div>`;
 document.querySelectorAll("model").forEach((m, i) => m.ready?.catch(e => { m.nextElementSibling.append(" (did not load)"); }));
 </script></body></html>

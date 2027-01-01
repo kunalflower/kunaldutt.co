@@ -28,10 +28,10 @@ export function mountMoods() {
 body[framestack-theme="dark"] .ms{color:#91C2EE}
 body[framestack-theme="dark"] .ms button[aria-pressed=true]{color:#044D7E}` }));
   const bar = Object.assign(document.createElement("div"), { className: "ms" });
-  bar.innerHTML = [["mood", "Bubbles", ["calm", "full"]], ["rows", "List", ["cards", "capsules"]]].map(([key, label, names]) =>
+  bar.innerHTML = [["mood", "Bubbles", ["calm", "full", "glass"]], ["rows", "List", ["cards", "capsules"]]].map(([key, label, names]) =>
     `<div role="group" aria-label="${label}">${names.map((n, i) => `<button type="button" data-${key}="${n}" aria-pressed="${n === start || (key !== "mood" && !i)}">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div>`).join("");
-  // How solid the bubbles are. Calm and Full each remember their own number.
-  const solid = { calm: 45, full: 100 };
+  // How solid the bubbles are. Each look remembers its own number.
+  const solid = { calm: 45, full: 100, glass: 100 };
   let mood = start;
   bar.firstChild.insertAdjacentHTML("afterend", `<label>Bubbles <input type="range" min="0" max="100" step="5" value="${solid[mood]}" aria-label="Bubble opacity"><output>${solid[mood]}%</output></label>`);
   const slider = bar.querySelector("input"), say = bar.querySelector("output");

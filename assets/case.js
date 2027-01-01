@@ -40,6 +40,8 @@ const CSS = `
 .cs-figs.n2{grid-template-columns:1fr 1fr}.cs-figs.n3{grid-template-columns:repeat(3,1fr)}
 .cs-figs.n2 img,.cs-figs.n3 img{aspect-ratio:3/4;object-fit:cover}
 .cs-figs figure{margin:0}
+/* Posters and sheets keep their square corners, with a soft shadow. */
+.cs.gallery .cs-figs{gap:24px}.cs.gallery .cs-figs img{border-radius:0;box-shadow:2px 4px 14px rgba(0,0,0,.16)}
 @media (max-width:1100px){.cs-figs{margin-left:0;margin-right:0}}
 @media (max-width:640px){.cs-figs.n3{grid-template-columns:1fr 1fr}.cs-figs.n3 figure:first-child{grid-column:span 2}.cs-figs.n3 figure:first-child img{aspect-ratio:4/3}}
 .cs[data-ink] .cs-title{color:var(--cs-c)}
@@ -77,8 +79,6 @@ body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[
 body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme="dark"] .cs[data-ink] .cs-story h2{color:var(--cs-cd)}
 .cs-figs.whole{display:flex;align-items:flex-start}.cs-figs.whole figure{flex:1 1 0;min-width:0}
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
-/* Posters and sheets keep their square corners, with a soft shadow. */
-.cs.gallery .cs-figs{gap:24px}.cs.gallery .cs-figs img{border-radius:0;box-shadow:2px 4px 14px rgba(0,0,0,.16)}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
 /* Dark mode links: the project colour the engine checked on the dark page (--cs-ld), DESIGN.md rule 19. */

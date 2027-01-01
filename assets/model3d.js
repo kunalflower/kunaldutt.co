@@ -17,6 +17,20 @@ export const viewOf = name => ({ "camera-orbit": "-30deg 72deg auto", "shadow-in
 // has an AR file. Apple's AR viewer can't hear the page's buttons, so in that file tapping the model changes its speed.
 const infoOf = src => MODEL_INFO[src.split("/").pop()] || {};
 for (const [name, { view }] of Object.entries(MODEL_INFO)) if (view) VIEWS[name] = view;
+// See-through models on the Work page. Tinted acrylic this thin looks nearly clear over white and gray over black, so there
+// it gets a deeper tint, more body and a little light of its own. Name of the material, then red, green, blue, opacity, light.
+const TINTS = {
+  "bubble-box": { material_16: [.07, .3, .84, .46, .18], material_22: [.85, .16, .42, .42, .12], material_55: [.72, .2, .62, .4, .12] },
+  "bubble-machine": { "Light blue exterior acrylic": [.1, .4, .96, .54, .15], "Blue acrylic": [.03, .19, .78, .7, .12], "Pink acrylic": [1, .1, .36, .6, .1] },
+};
+export function tint(viewer, name) {
+  for (const m of viewer.model?.materials || []) {
+    const [r, g, b, a, light] = TINTS[name]?.[m.name] || [];
+    if (!a) continue;
+    m.pbrMetallicRoughness.setBaseColorFactor([r, g, b, a]);
+    m.setEmissiveFactor([r * light, g * light, b * light]);
+  }
+}
 const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -30,7 +44,7 @@ export function modelHTML(name, label, { orbit = true, still, clear = false, vis
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
     ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}${vision && headset ? "-vision.usdz?v=7" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${src}-vision.webp?v=6" alt="">` : ""}`
-    : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
+    : `<div class="m3d" data-m3d="${src}"${clear ? " data-tint" : ""} data-label="${text}">${poster}</div>`;
 }
 
 /** A button that puts the model in the visitor's room. Hidden until the device says it can. `icon` shows in place of the words. */
@@ -78,6 +92,7 @@ async function show(box, button, moods) {
   for (const [k, value] of Object.entries(set)) v.setAttribute(k, value);
   v.innerHTML = '<span slot="ar-button"></span><span slot="progress-bar"></span>'; // our own button and poster instead
   v.addEventListener("load", () => {
+    if ("tint" in box.dataset) tint(v, src.split("/").pop());
     box.classList.add("on");
     wireMoods(moods, speed => { v.timeScale = speed || 1; speed ? v.play() : v.pause(); });
     // The device can take a moment to say whether it does AR.
@@ -92,14 +107,15 @@ async function show(box, button, moods) {
 /** Vision Pro holds only the models near the screen, and none while the tab is out of sight, because with many open Safari
     draws them blank. A picture stands in whenever there is no model, and stays behind the one that is there. */
 function keepNear(first, wait) {
-  let model = first, near = false, timer;
+  let model = first, near = false, timer, tries = 3;
   const drop = () => { clearTimeout(timer); model?.remove(); model = null; wait.classList.remove("done"); };
   const load = () => {
     clearTimeout(timer);
     if (!model) { model = first.cloneNode(true); wait.before(model); }
     const mine = model;
     // Safari can say a model is ready a moment before it draws it.
-    Promise.resolve(mine.ready).then(() => { if (mine === model) timer = setTimeout(() => wait.classList.add("done"), 1000); }).catch(() => {});
+    Promise.resolve(mine.ready).then(() => { if (mine === model) timer = setTimeout(() => wait.classList.add("done"), 1000); })
+      .catch(() => { if (mine === model && near && tries-- > 0) timer = setTimeout(() => { drop(); load(); }, 1500); }); // a load cut short gets another go
   };
   drop();
   const watch = (margin, run) => new IntersectionObserver(es => run(es.at(-1).isIntersecting), { rootMargin: margin }).observe(wait);
@@ -107,6 +123,9 @@ function keepNear(first, wait) {
   watch("80% 0px", is => { if (!is) { near = false; drop(); } });
   // Safari throws the models away when you leave the tab, so let go first. That way the picture is there when you return.
   document.addEventListener("visibilitychange", () => { if (document.hidden) drop(); else if (near) load(); });
+  // Coming back with Back, Safari can show the page as it was kept, its models dead. Start them again.
+  addEventListener("pagehide", drop);
+  addEventListener("pageshow", e => { if (e.persisted) { drop(); tries = 3; if (near) load(); } });
 }
 
 /** Loads each model as it nears the screen, so nobody downloads one they never reach. */

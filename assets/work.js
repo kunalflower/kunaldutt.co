@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270103a";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102f";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270103d";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -29,16 +29,8 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-h{font:var(--title);font-size:90px;line-height:1;letter-spacing:-.04em;font-weight:400;color:${BLUE};margin:0 0 -8px;white-space:pre-line}
 
 .wk-vision .wk-h{font-size:clamp(90px,14vw,180px)} /* Vision Pro only, where Kunal wants the title and the menu pill twice the size */
-.wk-vision .wk-view{zoom:2}
 
-/* The view button, a round piece of the menu pill at the bottom left. It slips away as you scroll down. */
-.wk-view{position:fixed;z-index:2147483000;left:max(16px,env(safe-area-inset-left));bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;
-  background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .35s}
-.wk-view svg{width:28px;height:28px}
-.wk-view.away:not(:focus-visible){transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden}
-@media (max-width:640px){body:has(.pd-find:focus-within) .wk-view{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.wk-view{transition:none}}
-.wk-view:focus-visible,.wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
+.wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
 
 .wk ul{list-style:none;margin-block:0;padding:0}
 .wk [hidden]{display:none !important}
@@ -123,7 +115,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity 620ms ease;pointer-events:none}
 .wk-film video.on{opacity:1}
 .wk-film .wk-ar{right:auto;left:50%;bottom:4.5%;transform:translateX(-50%)}
-.wk-3d .wk-ar{--b:clamp(22px,14%,32px);--at:calc(14.65% - .1464*var(--b) + 7px);right:auto;bottom:auto;left:var(--at);top:var(--at);width:var(--b);transform:none} /* wholly inside the capsule's curve, and at the top, clear of the view button */
+.wk-3d .wk-ar{--b:clamp(22px,14%,32px);--at:calc(14.65% - .1464*var(--b) + 7px);right:auto;bottom:auto;left:var(--at);top:var(--at);width:var(--b);transform:none} /* wholly inside the capsule's curve, and at the top */
 .wk-vision .wk-3d .wk-ar{--b:60px} /* visionOS asks for 60 points to look at and pinch */
 .wk-vision .wk-film .wk-ar{width:60px}
 .wk-film .wk-go{z-index:1}
@@ -158,11 +150,12 @@ body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,bod
 }
 `;
 
-// Each view's icon is a small drawing of it: touching circles among bubbles of every size, and the wide and narrow cards.
-const VIEWS = {
-  gallery: ["gallery", "Show the gallery", '<circle cx="8.500" cy="8" r="5.500"/><circle cx="19.500" cy="8" r="5.500"/><circle cx="5" cy="19" r="2.600" opacity=".55"/><rect x="10.500" y="16" width="8" height="9.500"/><circle cx="23.300" cy="18" r="2.700" opacity=".55"/><circle cx="22.500" cy="24" r="1.600" opacity=".55"/><circle cx="6.500" cy="24.600" r="1.500" opacity=".55"/>'],
-  list: ["list", "Show the list", '<rect x="2.500" y="4" width="14.500" height="9" rx="2.600"/><rect x="19" y="4" width="6.500" height="9" rx="2.600" opacity=".55"/><rect x="2.500" y="15" width="6.500" height="9" rx="2.600" opacity=".55"/><rect x="11" y="15" width="14.500" height="9" rx="2.600"/>'],
-};
+// The two views, offered to the site's pill, which shows them as a switch beside the page's name. Each icon is a small
+// drawing of its view, asked for by Kunal: four circles for the gallery, three stacked pills for the list.
+const VIEWS = [
+  ["gallery", "Gallery", '<circle cx="8.300" cy="8.300" r="5"/><circle cx="19.700" cy="8.300" r="5"/><circle cx="8.300" cy="19.700" r="5"/><circle cx="19.700" cy="19.700" r="5"/>'],
+  ["list", "List", '<rect x="2.500" y="4" width="23" height="5.600" rx="2.800"/><rect x="2.500" y="11.200" width="23" height="5.600" rx="2.800"/><rect x="2.500" y="18.400" width="23" height="5.600" rx="2.800"/>'],
+].map(([id, label, art]) => ({ id, label, art: `<svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">${art}</svg>` }));
 // The chevron circle from the Work cards.
 const CHEVRON = 'fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M8.4 6.2 12.2 10l-3.8 3.8"';
 const GO = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".88"/><path ${CHEVRON}/></svg>`;
@@ -218,7 +211,7 @@ function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
   const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "", corner = cls ? "" : cornerOf(f, p.fit)) => `<${tag} class="wk-orb ${cls}${corner && "cornered"}" style="${vars}${corner}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
-  const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
+  const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}"${p.filmLarge ? ` data-large="${src(p.filmLarge)}"` : ""} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
   if (p.model) return [`<li data-kind="2"${name}><div class="wk-duo"><div class="wk-3d">${stage(p)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
   // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
   if (p.pieces) return p.pieces.map((f, i) => {
@@ -266,8 +259,8 @@ function cornerOf(file, fit) {
 const MEET = headset ? 1 : .68;
 // A window on Vision Pro has room to spare, so there the projects are far larger. ?vision shows that layout anywhere.
 const GRAND = headset || new URLSearchParams(location.search).has("vision");
-// The list as "cards", Kunal's own, or as horizontal capsules.
-let rows = false;
+// The list is horizontal capsules, picked by Kunal. ?list=cards still shows the live page's cards, to compare.
+const rows = new URLSearchParams(location.search).get("list") !== "cards";
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
@@ -332,7 +325,10 @@ function playFilms(list) {
   list.querySelectorAll(".wk-film").forEach(box => {
     const film = box.querySelector("video"), button = box.querySelector("button");
     let wanted = !still, seen = false;
-    const go = () => { wanted && seen ? film.play().catch(() => {}) : film.pause(); };
+    // Before the first play nothing has loaded, so a circle over about 800 screen pixels (a large screen, Vision Pro) can
+    // still take the sharper copy.
+    const choose = () => { if (film.dataset.large && box.offsetHeight * devicePixelRatio > 800) film.src = film.dataset.large; delete film.dataset.large; };
+    const go = () => { if (wanted && seen) { choose(); film.play().catch(() => {}); } else film.pause(); };
     const label = () => { button.innerHTML = film.paused ? PLAY : PAUSE; button.setAttribute("aria-label", film.paused ? "Play the film" : "Pause the film"); };
     film.muted = true; // Safari only starts a film by itself when this is set here
     film.addEventListener("playing", () => film.classList.add("on"));
@@ -374,19 +370,14 @@ export function renderWork(root, d) {
     <ul class="wk-list${rows ? " rows" : ""}">${d.projects.map(rows ? row : card).join("")}</ul>
     <p class="wk-none" role="status" hidden></p>
     <div class="wk-gallery" hidden></div>
-    <button type="button" class="wk-view"></button>
   </div>`;
   const list = root.querySelector(".wk-list"), gallery = root.querySelector(".wk-gallery");
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
   let offered = null, salt = 0, quiet = null;
-  let last = scrollY;
   const offer = () => {
     if (!root.isConnected) return stop();
-    // The view button leaves while you read down the page and comes back when you scroll up.
-    const y = Math.max(0, scrollY);
-    if (Math.abs(y - last) > 6) { root.querySelector(".wk-view").classList.toggle("away", y > last && y > 80); last = y; }
     const want = !list.hidden && scrollY > 160;
     if (want !== offered) dispatchEvent(new CustomEvent("kd-page-search", { detail: { on: offered = want, label: "Search the work" } }));
   };
@@ -398,38 +389,31 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
-  const fill = () => { list.classList.toggle("rows", rows); list.innerHTML = d.projects.map(rows ? row : card).join(""); };
-  const relist = e => { rows = e.detail.rows === "capsules"; fill(); };
-  addEventListener("kd-work-rows", relist);
-  const stop = () => { removeEventListener("kd-work-rows", relist); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  // The switch between the two views is in the pill too. This page offers them (kd-page-views) and the pill answers with
+  // the one picked (kd-page-view).
+  const pick = e => {
+    if (!root.isConnected) return stop();
+    show(e.detail);
+    scrollTo({ top: 0 });
+    // Same page, same history entry. Keeps whatever Framer's router stored there.
+    const u = new URL(location.href);
+    e.detail === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
+    try { history.replaceState(history.state, "", u); } catch (e) { /* a sandboxed preview can't change its address */ }
+  };
+  const stop = () => { removeEventListener("kd-page-view", pick); removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
   addEventListener("scroll", offer, { passive: true });
   addEventListener("kd-page-query", find);
+  addEventListener("kd-page-view", pick);
   const show = view => {
     list.hidden = view !== "list";
     gallery.hidden = view !== "gallery";
-    // The button shows the other view, drawn the way it looks.
-    const [id, label, art] = VIEWS[view === "gallery" ? "list" : "gallery"], button = root.querySelector(".wk-view");
-    button.dataset.view = id;
-    button.setAttribute("aria-label", label);
-    button.innerHTML = `<svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">${art}</svg>`;
-    button.classList.remove("away");
-    dispatchEvent(new CustomEvent("kd-work-view", { detail: view }));
+    dispatchEvent(new CustomEvent("kd-page-views", { detail: { views: VIEWS, now: view } }));
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
     if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); quiet = nameThings(gallery); dance(gallery); }
     lay(gallery, salt);
   };
-  const button = root.querySelector(".wk-view");
-  button.addEventListener("click", () => {
-    const view = button.dataset.view;
-    show(view);
-    scrollTo({ top: 0 });
-    // Same page, same history entry. Keeps whatever Framer's router stored there.
-    const u = new URL(location.href);
-    view === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
-    try { history.replaceState(history.state, "", u); } catch (e) { /* a sandboxed preview can't change its address */ }
-  });
   gallery.addEventListener("click", e => {
     if (!e.target.closest(".wk-dot")) return;
     salt = Date.now() >>> 0;

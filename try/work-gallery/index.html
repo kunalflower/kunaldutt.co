@@ -11,11 +11,9 @@
 <body>
 <main id="work"></main>
 <script type="module">
-import { mountWork } from "./assets/work.js?v=20270103d";
-import { mountPill } from "./work/pill.js?v=20270103d";
+import { mountWork } from "./assets/work.js?v=20270104b";
+import { mountPill } from "./work/pill.js?v=20270104b";
 mountPill();
-import { mountNavSize } from "./work/nav-size.js?v=20270103d"; // Vision Pro only: compares two sizes of the pill until one is picked
-mountNavSize();
 // Rainbow Bike's page opens in place here; "work" in the pill comes back.
 const fresh = () => { const m = document.createElement("main"); m.id = "work"; document.getElementById("work").replaceWith(m); scrollTo(0, 0); return m; };
 let away = false;

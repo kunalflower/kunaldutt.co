@@ -68,7 +68,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
 .wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
-.wk-orb{position:relative;display:grid;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
+.wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
 .wk-orb.round>img{object-fit:cover;object-position:var(--pos,50% 50%);border-radius:50%}
 .wk-orb.disc{background:${CARD.light}}
@@ -81,7 +81,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-3d model-viewer:active{cursor:grabbing}
 /* 14.6% is where a circle's edge meets its diagonal, so the buttons sit just inside the curve. */
 .wk-orb .wk-go,.wk-ar{position:absolute;right:14.6%;bottom:14.6%;width:clamp(22px,14%,32px);height:auto;aspect-ratio:1;transform:translate(35%,35%)}
-.wk-orb:not(.round,.disc) .wk-go{transform:translate(-15%,-15%)} /* on a square picture, inside its corner */
+.wk-orb.cornered .wk-go{right:var(--right);bottom:var(--foot);transform:none} /* tucked into the corner of a square picture, see cornerOf */
 /* A name on the ring (ring-label.js). The work draws in to make room, then lifts as the name straightens under it. */
 .wk-gallery li>:first-child{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .wk-gallery li.say{z-index:2}
@@ -166,7 +166,7 @@ const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="laz
 
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
-  const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "") => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
+  const alt = `${p.title}. ${p.alt}`, circle = (f, cls, over = "", corner = cls ? "" : cornerOf(f, p.fit)) => `<${tag} class="wk-orb ${cls}${corner && "cornered"}" style="${vars}${corner}"${href}>${picture(f, alt)}${over}${p.link ? GO_RIM : ""}</${tag}>`;
   // The photo opens the project. The model doesn't, so turning it never leaves the page.
   const photo = p.model && circle(p.photo, "round", p.film ? `<video src="${src(p.film)}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>` : "");
   if (p.model) return [`<li data-cells="2"${name}><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${p.film ? `<div class="wk-film">${photo}<button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>` : photo}</div></li>`];
@@ -196,6 +196,14 @@ function outlineOf(li, size, step, squeeze = 1) {
     const a = i / 72 * Math.PI * 2, r = reach ? reach[i] * fit * size : size / 2;
     return [Math.cos(a) * r + Math.sign(Math.round(Math.cos(a) * 1e6)) * half, Math.sin(a) * r];
   });
+}
+
+// Where a picture's bottom right corner is, as distances from the right and bottom of its box, so the chevron can sit
+// just inside it. Nothing for a shape with no corner there, whose chevron sits on its edge like a circle's.
+function cornerOf(file, fit) {
+  const k = (parseFloat(fit) || 100) / 100, line = (OUTLINES[file] || []).map((r, i) => [Math.cos(i * Math.PI / 36) * r * k, Math.sin(i * Math.PI / 36) * r * k]);
+  const x = Math.max(...line.map(p => p[0])), y = Math.max(...line.map(p => p[1])), tip = Math.max(...line.map(p => p[0] + p[1]));
+  return line.length && tip > (x + y) * .88 ? `;--right:${(53.5 - x * 100).toFixed(1)}%;--foot:${(53.5 - y * 100).toFixed(1)}%` : "";
 }
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.

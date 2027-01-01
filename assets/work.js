@@ -1,10 +1,13 @@
 // Work page renderer. Used by work/index.html, and importable from Framer by URL (framer/KunalWork.tsx).
-// Two views of the same projects, from Kunal's /projects-2 prototype: List (the cards) and Gallery (pictures only,
-// at their own proportions). The view is kept in the address, so ?view=gallery opens on the gallery.
+// Two views of the same projects, from Kunal's /projects-2 prototype: List (the cards) and Gallery (a lattice
+// of circles, where paintings keep their square corners, ceramics are loose, and a project with a 3D model is a pill of
+// two circles, the model and a photo). It is the lattice from the bottom of the live Work page: it runs off both edges,
+// the spare dots change colour, and clicking one shuffles everything. Gallery comes first. The view is kept in the address, so ?view=list opens on the list.
 // Everything is scoped under .wk. The projects are in data/work-page.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
+import { arButtonHTML, modelHTML, watchModels } from "./model3d.js?v=20261231a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -16,11 +19,12 @@ const CSS = `
 @supports (corner-shape:superellipse(1.4)){:root{--sq:superellipse(1.4);--sq-k:1.25}}
 /* ss01 = the single-storey a. The font: shorthand resets it, so set it on every element. */
 .wk,.wk *{font-feature-settings:"ss01" !important;box-sizing:border-box}
-.wk{--wk-ink:${INK};--wk-ink:color(display-p3 .27451 .435294 .615686);--wk-title:${readableText(BLUE, { on: PAGE.surface, target: AA.large })};--wk-pill:#fff;
-  color:var(--wk-ink);font-family:"Jost KD",Jost,Futura,sans-serif;max-width:1200px;margin:0 auto;padding:clamp(40px,8vw,96px) 16px clamp(120px,14vw,180px);-webkit-tap-highlight-color:transparent}
-body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${BLUE};--wk-title:${BLUE};--wk-pill:#1a1a1a}
-.wk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px;margin:0 0 clamp(24px,4vw,40px)}
-.wk-h{font:var(--title);letter-spacing:var(--title-tracking);font-weight:300;color:var(--wk-title);margin:0;text-wrap:balance}
+.wk{--wk-ink:${INK};--wk-ink:color(display-p3 .27451 .435294 .615686);--wk-page:${PAGE.surface};--wk-pill:#fff;
+  color:var(--wk-ink);font-family:"Jost KD",Jost,Futura,sans-serif;padding:49px 0 clamp(120px,14vw,180px);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${BLUE};--wk-page:${PAGE.dark};--wk-pill:#1a1a1a}
+.wk-head,.wk-list,.wk-none{width:min(1168px,100% - 32px);margin-inline:auto}
+.wk-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:30px}
+.wk-h{font:var(--title);font-size:90px;line-height:1;letter-spacing:-.04em;font-weight:400;color:${BLUE};margin:0 0 -8px;white-space:pre-line}
 
 /* The switch, as in the prototype: a quiet pill, the chosen view filled in Kunal Blue. */
 .wk-switch{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--wk-pill);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
@@ -30,105 +34,185 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-switch button[aria-pressed="true"]{background:${BLUE};color:${readableText(INK, { on: BLUE })}}
 .wk-switch button:focus-visible,.wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
 
-.wk ul{list-style:none;margin:0;padding:0}
+.wk ul{list-style:none;margin-block:0;padding:0}
 .wk [hidden]{display:none !important}
 .wk img{display:block;max-width:none}
 
-/* List: Kunal's cards. --t colours titles (3:1), --w colours small words (4.5:1), checked on the card they sit on. */
+/* List: Kunal's cards. Same colours as the live page. In the dark they are checked, and lifted if needed. */
 .wk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:389px;gap:${GAP}px}
 .wk-list>li{grid-column:span var(--s,1);min-width:0}
-.wk-card{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;padding:18px;overflow:hidden;text-decoration:none;color:var(--w);
+.wk-card{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;padding:18px;overflow:hidden;text-decoration:none;color:var(--t);
   background:${CARD.light};border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round);box-shadow:var(--shadow,2px 4px 12px rgba(0,0,0,.08)),inset 0 0 0 1px rgba(0,0,0,.06)}
 .wk-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--t)}
 .wk-name{font:var(--card);letter-spacing:var(--card-tracking);margin:0}
 .wk-year{font:var(--card);letter-spacing:var(--card-tracking);font-variant-numeric:tabular-nums}
-.wk-about,.wk-school{font:var(--fine);letter-spacing:var(--fine-tracking);margin:2px 0 0}
-.wk-school{font-weight:500}
-.wk-pic{flex:1;min-height:0;margin-top:12px;display:flex;justify-content:center;gap:24px}
+.wk-about,.wk-school{font:var(--fine);letter-spacing:0;color:var(--w);margin:4px 0 0}
+.wk-school{font-weight:500;display:flex;align-items:center;gap:8px;margin-top:6px}
+.wk-school svg{width:19px;height:19px;flex:none}
+.wk-brief{display:none}
+.wk-pic{flex:1;min-height:0;margin-top:8px;padding:var(--pad,0);display:flex;justify-content:center;gap:24px}
 .wk-pic img{min-width:0;max-width:100%;height:100%;object-fit:contain}
 .wk-pic.two img{width:calc(50% - 12px)}
 .wk-bleed .wk-pic{margin:0}
 .wk-bleed .wk-pic img{position:absolute;left:0;bottom:0;width:100%;height:auto;z-index:-1}
 .wk-photo>picture,.wk-photo>picture img{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .wk-photo>picture img{object-fit:cover;object-position:var(--pos,50% 50%)}
-/* A soft wash behind the words, so they read on any photo */
-.wk-photo::before{content:"";position:absolute;inset:0 0 auto;height:46%;z-index:-1;background:linear-gradient(var(--wash),transparent)}
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
 
-/* Gallery: the pictures and nothing else. JS sets each tile's rows from its own proportions, so the order in the
-   page stays the project order for the keyboard and screen readers. */
-.wk-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1px;column-gap:${GAP}px}
-.wk-tile{position:relative;display:block;color:inherit}
-.wk-tile img{width:100%;height:auto;aspect-ratio:var(--r)}
-.wk-tile.solid img{border-radius:calc(16px*var(--sq-k,1));corner-shape:var(--sq,round)}
-.wk-tile .wk-go{right:8px;bottom:8px;width:32px;height:32px}
+/* Gallery: a lattice of equal circles, rows nested like the dots at the bottom of the live page. JS places them (lay, below).
+   Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
+.wk-gallery{position:relative}
+.wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
+.wk-dot{border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
+.wk-orb{position:relative;display:grid;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
+.wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
+.wk-orb.round>img{object-fit:cover;object-position:var(--pos,50% 50%);border-radius:50%}
+.wk-orb.disc{background:${CARD.light}}
+.wk-duo{display:flex;justify-content:space-between;height:100%;padding:3.5%;padding:calc(var(--d)*.04);border-radius:999px;background:var(--wk-pill)}
+.wk-3d{position:relative;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:${CARD.light}}
+.wk-3d .m3d,.wk-3d model{position:absolute;inset:6%;width:88%;height:88%}
+.wk-3d .m3d>img,.wk-3d model>img{width:100%;height:100%;object-fit:contain}
+.wk-3d model{display:block;background-color:${CARD.light}} /* <model> needs a solid colour */
+.wk-3d model-viewer{cursor:grab}
+.wk-3d model-viewer:active{cursor:grabbing}
+/* 14.6% is where a circle's edge meets its diagonal, so the buttons sit just inside the curve. */
+.wk-orb .wk-go,.wk-ar{position:absolute;right:14.6%;bottom:14.6%;width:clamp(22px,14%,32px);height:auto;aspect-ratio:1;transform:translate(35%,35%)}
+.wk-orb:not(.round,.disc) .wk-go{transform:translate(-15%,-15%)} /* on a square picture, inside its corner */
+.wk-ar{padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:grid;place-items:center}
+.wk-ar[hidden]{display:none}
+.wk-ar::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+.wk-ar svg{width:58%;height:58%}
+.wk-none{font:var(--body);letter-spacing:var(--body-tracking);margin-block:0}
 
 body[framestack-theme="dark"] .wk-card,body[data-framer-theme="dark"] .wk-card{background:${CARD.dark};box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+body[framestack-theme="dark"] .wk-orb.disc,body[data-framer-theme="dark"] .wk-orb.disc{background:#1a1a1a}
 body[framestack-theme="dark"] .wk-switch,body[data-framer-theme="dark"] .wk-switch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
 
 @media (max-width:1023px){
   .wk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wk-list>li{grid-column:span var(--s2,1)}
-  .wk-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .wk-list{grid-template-columns:minmax(0,1fr)}
+  .wk-h{font-size:clamp(56px,18.4vw,72px)}
   .wk-list>li{grid-column:auto}
-  .wk-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk-brief{display:inline}.wk-brief+.wk-long{display:none}
+  .wk-pic.two img{width:100%}.wk-pic.two img+img{display:none}
+  .wk-collage>picture img{object-fit:contain;object-position:50% 100%;background:#efe8de}
 }
 `;
 
 const VIEWS = [
-  ["list", "List", "M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM48,52A12,12,0,1,0,60,64,12,12,0,0,0,48,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,180Z"],
   ["gallery", "Gallery", "M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"],
+  ["list", "List", "M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM48,52A12,12,0,1,0,60,64,12,12,0,0,0,48,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,180Z"],
 ];
-// The chevron circle from the Work cards, with the chevron cut out of the disc.
-const GO = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM7.9 5.7a1.1 1.1 0 0 0 0 1.56L10.64 10 7.9 12.74a1.1 1.1 0 1 0 1.56 1.56l3.52-3.52a1.1 1.1 0 0 0 0-1.56L9.46 5.7a1.1 1.1 0 0 0-1.56 0Z"/></svg>`;
+// The chevron circle from the Work cards.
+const CHEVRON = 'fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M8.4 6.2 12.2 10l-3.8 3.8"';
+const GO = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".88"/><path ${CHEVRON}/></svg>`;
+// The pin beside each school, from the live cards.
+const PIN = `<svg viewBox="0 0 20.283 19.932" fill="currentColor" aria-hidden="true"><path d="M19.922 9.97c0 5.499-4.463 9.962-9.961 9.962C4.473 19.932 0 15.469 0 9.97 0 4.482 4.473.01 9.96.01c5.499 0 9.962 4.472 9.962 9.96ZM7.656 6.202c0 1.035.684 1.895 1.602 2.178v5.049c0 1.474.244 2.802.703 2.802.469 0 .693-1.298.693-2.802v-5.05a2.256 2.256 0 0 0 1.612-2.177A2.3 2.3 0 0 0 9.96 3.906a2.307 2.307 0 0 0-2.305 2.295Z"/></svg>`;
 // The gallery's, from the prototype: a see-through dark disc with a white chevron, so it shows on any picture.
-const GO_TILE = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#000" fill-opacity=".5"/><path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8.6 6.6 12 10l-3.4 3.4"/></svg>`;
+const GO_TILE = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#000" fill-opacity=".5"/><path ${CHEVRON}/></svg>`;
+// Phosphor "cube", for seeing a model in your room.
+const CUBE = `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>`;
 
 // On kunaldutt.co stay on the site (in-page navigation); anywhere else point at it.
 const site = h => /(^|\.)kunaldutt\.co$/.test(location.hostname) ? h : "https://kunaldutt.co" + h;
 const src = p => esc(ROOT + p);
 
 function colours(p) {
-  if (p.cardText) return `--t:${p.cardText};--w:${p.cardText};--wash:rgba(0,0,0,.45)`;
-  const on = p.layout === "photo" ? PAGE.surface : CARD.light, d = p.colorDark || p.color;
-  return `--t:${readableText(p.color, { on, target: AA.large })};--w:${readableText(p.color, { on })};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })};--wash:rgba(255,255,255,.72)`;
+  if (p.cardText) return `--t:${p.cardText};--w:${p.cardText}`;
+  const d = p.colorDark || p.color;
+  return `--t:${p.color};--w:${p.color};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
 }
 
 function card(p, i) {
   const load = i < 3 ? "eager" : "lazy";
   const img = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="${load}" decoding="async">`;
-  const words = `<div class="wk-top"><h2 class="wk-name">${esc(p.title)}</h2><span class="wk-year">${esc(p.year)}</span></div><p class="wk-about">${esc(p.about)}</p><p class="wk-school">${esc(p.school)}</p>`;
+  const words = `<div class="wk-top"><h2 class="wk-name">${p.brief ? `<span class="wk-brief">${esc(p.brief)}</span><span class="wk-long">${esc(p.title)}</span>` : esc(p.title)}</h2><span class="wk-year">${esc(p.year)}</span></div><p class="wk-about">${esc(p.about)}</p><p class="wk-school">${PIN}${esc(p.school)}</p>`;
   const pic = p.layout === "photo"
-    ? `<picture>${p.phone ? `<source media="(max-width:1023px)" srcset="${src(p.phone)}">` : ""}${img(p.cover, p.alt)}</picture>`
+    ? `<picture>${p.phone ? `<source media="(max-width:640px)" srcset="${src(p.phone)}">` : ""}${img(p.cover, p.alt)}</picture>`
     : `<div class="wk-pic${p.second ? " two" : ""}">${img(p.cover, p.alt)}${p.second ? img(p.second, "") : ""}</div>`;
   const tag = p.link ? "a" : "div";
-  return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
+  return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
 }
 
-function tile(p) {
-  const tag = p.link ? "a" : "div";
-  return `<li><${tag} class="wk-tile${p.cutout ? "" : " solid"}"${p.link ? ` href="${esc(site(p.link))}"` : ""}><img src="${src(p.gallery || p.cover)}" width="${p.width}" height="${p.height}" style="--r:${p.width}/${p.height}" alt="${esc(p.title)}. ${esc(p.alt)}" loading="lazy" decoding="async">${p.link ? GO_TILE : ""}</${tag}></li>`;
+const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+
+function orb(p) {
+  const vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
+  const alt = `${p.title}. ${p.alt}`, circle = (f, cls) => `<${tag} class="wk-orb ${cls}" style="${vars}"${href}>${picture(f, alt)}${p.link ? GO_TILE : ""}</${tag}>`;
+  // The photo opens the project. The model doesn't, so turning it never leaves the page.
+  if (p.model) return [`<li data-cells="2"><div class="wk-duo"><div class="wk-3d">${modelHTML(p.model, p.title, { still: ROOT + p.still })}${arButtonHTML(p.model, "wk-ar", CUBE)}</div>${circle(p.photo, "round")}</div></li>`];
+  // Loose pieces of one project. Each opens the project; the keyboard and screen readers meet it once.
+  if (p.pieces) return p.pieces.map((f, i) => `<li${i ? ' aria-hidden="true"' : ""}><${tag} class="wk-orb"${href}${i ? ' tabindex="-1"' : ""}>${picture(f, i ? "" : alt)}</${tag}></li>`);
+  return [`<li>${circle(p.gallery || p.cover, p.shape || "")}</li>`];
 }
 
-// Masonry: each picture goes in the shortest column so far, in project order.
-function lay(list, projects) {
-  const n = getComputedStyle(list).gridTemplateColumns.split(" ").length;
-  const w = (list.clientWidth - GAP * (n - 1)) / n;
-  if (!(w > 0)) return;
-  const y = Array(n).fill(0);
-  [...list.children].forEach((li, i) => {
-    const c = y.indexOf(Math.min(...y)), h = Math.round(w * projects[i].height / projects[i].width);
-    li.style.gridArea = `${y[c] + 1} / ${c + 1} / span ${h} / auto`;
-    y[c] += h + GAP;
-  });
+// The projects in order, with the loose pieces spread evenly between them.
+function mix(projects) {
+  const whole = projects.filter(p => !p.pieces).flatMap(orb), loose = projects.filter(p => p.pieces).flatMap(orb);
+  const step = whole.length / (loose.length || 1), out = [];
+  whole.forEach((h, i) => { out.push(h); while (loose.length && out.length - i - 1 < Math.floor((i + 1) / step)) out.push(loose.shift()); });
+  return out.concat(loose).join("");
 }
 
-const viewNow = () => (new URLSearchParams(location.search).get("view") || "").toLowerCase() === "gallery" ? "gallery" : "list";
+// The dots' colours and how often each comes up, and the random generator, from the live footer (ConfettiTile v9 in Framer).
+const DOTS = [["#91C2EE", 6], ["#466F9D", 3], ["#A7BDB1", 4], ["#AAC2DC", 3], ["#E4C3D7", 3], ["#E6C1F7", 2], ["#E3BA59", 2], ["#E94A4E", 1]].flatMap(([c, k]) => Array(k).fill(c));
+const mulberry = a => () => { a = (a + 0x6d2b79f5) | 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+// The lattice: rows of n and n - 1 whole cells, each nested into the one above. `cells` lists how many cells each thing
+// takes (a pill takes two). When one cell is left at the end of a row the next single comes forward to fill it, and any
+// cell still empty comes back in `holes`.
+export function lattice(cells, n) {
+  const left = cells.map((c, i) => ({ i, c })), spots = [], holes = [];
+  let row = 0;
+  for (; left.length; row++) {
+    const odd = row % 2, max = n - odd;
+    for (let col = 0; col < max;) {
+      const k = left.findIndex(x => x.c <= max - col), x = k < 0 ? null : left.splice(k, 1)[0], at = { row, col: col + odd / 2 };
+      x ? (spots[x.i] = at) : holes.push(at);
+      col += x ? x.c : 1;
+    }
+  }
+  return { spots, holes, rows: row };
+}
+
+// Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
+function lay(list, salt = 0) {
+  const w = list.clientWidth;
+  if (!w) return;
+  const n = w >= 1700 ? 8 : w > 1000 ? 6 : w > 640 ? 4 : 2, pitch = w / n, d = pitch * .88, rise = pitch * Math.sqrt(3) / 2, rand = mulberry(salt + 7);
+  // Things in the lattice: the work, with a spare dot after every second piece (fewer on phones, where the edges give plenty).
+  const every = n > 2 ? 2 : 5, things = [...list.querySelectorAll("li")].flatMap((li, i, all) => (i + 1) % every || i + 1 === all.length ? [li] : [li, null]);
+  if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
+  const cells = things.map(li => +(li && li.dataset.cells) || 1), { spots, holes, rows } = lattice(cells, n), dots = [...holes];
+  const place = (el, { row, col }, c = 1) => { el.style.cssText = `--d:${d.toFixed(1)}px;--w:${(c * pitch - pitch + d).toFixed(1)}px;left:${(col * pitch + (pitch - d) / 2).toFixed(1)}px;top:${(row * rise).toFixed(1)}px`; };
+  things.forEach((li, i) => li ? place(li, spots[i], cells[i]) : dots.push(spots[i]));
+  for (let row = 1; row < rows; row += 2) dots.push({ row, col: -.5 }, { row, col: n - .5 }); // half off each edge
+  const bed = list.querySelector(".wk-dots");
+  while (bed.children.length > dots.length) bed.lastChild.remove();
+  while (bed.children.length < dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
+  dots.forEach((at, i) => { place(bed.children[i], at); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
+  list.style.height = `${Math.ceil((rows - 1) * rise + d)}px`;
+}
+
+// The dots change colour one or two at a time, at the live footer's pace. Still for reduced motion.
+function dance(list) {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  (function tick() {
+    if (!list.isConnected) return;
+    const dots = list.querySelectorAll(".wk-dot");
+    if (!list.hidden && !document.hidden && dots.length) for (let k = Math.random() < .35 ? 2 : 1; k--;) pick(dots).style.background = pick(DOTS);
+    setTimeout(tick, 700 + Math.random() * 800);
+  })();
+}
+
+const viewNow = () => (new URLSearchParams(location.search).get("view") || "").toLowerCase() === "list" ? "list" : "gallery";
 
 export function renderWork(root, d) {
   if (!document.getElementById("wk-css")) {
@@ -144,14 +228,39 @@ export function renderWork(root, d) {
       <div class="wk-switch" role="group" aria-label="View">${VIEWS.map(([id, name, path]) => `<button type="button" data-view="${id}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join("")}</div>
     </header>
     <ul class="wk-list">${d.projects.map(card).join("")}</ul>
-    <ul class="wk-gallery" hidden>${d.projects.map(tile).join("")}</ul>
+    <p class="wk-none" role="status" hidden></p>
+    <div class="wk-gallery" hidden></div>
   </div>`;
   const list = root.querySelector(".wk-list"), gallery = root.querySelector(".wk-gallery");
+  // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
+  // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
+  const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
+  let offered = null, salt = 0;
+  const offer = () => {
+    if (!root.isConnected) return stop();
+    const want = !list.hidden && scrollY > 160;
+    if (want !== offered) dispatchEvent(new CustomEvent("kd-page-search", { detail: { on: offered = want, label: "Search the work" } }));
+  };
+  const find = e => {
+    const words = String(e.detail || "").toLowerCase().split(/\s+/).filter(Boolean);
+    let hits = 0;
+    [...list.children].forEach((li, i) => { const hit = words.every(w => hay[i].includes(w)); li.hidden = !hit; hits += hit; });
+    none.hidden = hits > 0;
+    none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
+    if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
+  };
+  const stop = () => { removeEventListener("scroll", offer); removeEventListener("kd-page-query", find); };
+  addEventListener("scroll", offer, { passive: true });
+  addEventListener("kd-page-query", find);
   const show = view => {
     list.hidden = view !== "list";
     gallery.hidden = view !== "gallery";
     root.querySelectorAll(".wk-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-    if (view === "gallery") lay(gallery, d.projects);
+    offer();
+    if (view !== "gallery") return;
+    // Made on the first visit, so nobody downloads a 3D model for the list.
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); dance(gallery); }
+    lay(gallery, salt);
   };
   root.querySelector(".wk-switch").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -159,11 +268,17 @@ export function renderWork(root, d) {
     show(b.dataset.view);
     // Same page, same history entry. Keeps whatever Framer's router stored there.
     const u = new URL(location.href);
-    b.dataset.view === "gallery" ? u.searchParams.set("view", "gallery") : u.searchParams.delete("view");
+    b.dataset.view === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
     try { history.replaceState(history.state, "", u); } catch (e) { /* a sandboxed preview can't change its address */ }
   });
+  gallery.addEventListener("click", e => {
+    if (!e.target.closest(".wk-dot")) return;
+    salt = Date.now() >>> 0;
+    lay(gallery, salt);
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "ease-out" });
+  });
   show(viewNow());
-  new ResizeObserver(() => gallery.hidden || lay(gallery, d.projects)).observe(root);
+  new ResizeObserver(() => gallery.hidden || lay(gallery, salt)).observe(root);
 }
 
 // Fetch the data and type scale, then render. Used by the GitHub page and the Framer component.

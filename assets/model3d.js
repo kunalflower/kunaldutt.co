@@ -18,18 +18,19 @@ for (const [name, { view }] of Object.entries(MODEL_INFO)) if (view) VIEWS[name]
 const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS. */
-export function modelHTML(name, label, { orbit = true } = {}) {
+/** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
+    `still` is a picture to use in place of the usual poster. */
+export function modelHTML(name, label, { orbit = true, still } = {}) {
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
-  const poster = `<img src="${src}.jpg" alt="${text}" loading="lazy">`;
+  const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native
     ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}.usdz" type="model/vnd.usdz+zip">${poster}</model>`
     : `<div class="m3d" data-m3d="${src}" data-label="${text}">${poster}</div>`;
 }
 
-/** A button that puts the model in the visitor's room. Hidden until the device says it can. */
-export function arButtonHTML(name, className) {
-  return `<button class="${className}" type="button" data-m3d-ar="${MODELS + esc(name)}"${quickLook ? "" : " hidden"}>See it in your room</button>`;
+/** A button that puts the model in the visitor's room. Hidden until the device says it can. `icon` shows in place of the words. */
+export function arButtonHTML(name, className, icon) {
+  return `<button class="${className}" type="button" data-m3d-ar="${MODELS + esc(name)}"${quickLook ? "" : " hidden"}${icon ? ` aria-label="See it in your room">${icon}` : ">See it in your room"}</button>`;
 }
 
 /** Mood buttons for a model that moves. Nothing moves until someone taps one, and they wait until the model is ready. */

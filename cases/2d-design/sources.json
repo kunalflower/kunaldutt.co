@@ -324,6 +324,54 @@
       "bytes": 437085,
       "resizedToMax1800": false,
       "removedMetadataChunks": []
+    },
+    {
+      "file": "process/disposal-01.png",
+      "source": "6b very minor event/pj-01.png",
+      "sourceModified": "2025-10-07T16:33:40.000Z",
+      "sourceSha256": "64e670ebed29ee34366d9dde4858535fcdf6622c53394e31c8257594aff8f9f5",
+      "sha256": "64e670ebed29ee34366d9dde4858535fcdf6622c53394e31c8257594aff8f9f5",
+      "width": 1224,
+      "height": 1584,
+      "bytes": 453994,
+      "removedMetadataChunks": [],
+      "role": "process"
+    },
+    {
+      "file": "process/disposal-02.png",
+      "source": "6b very minor event/pj-02.png",
+      "sourceModified": "2025-10-07T16:33:40.000Z",
+      "sourceSha256": "78f5cf0bec8ae0dca2b6a2b5e834f6f9c19872717e419951248f168469009a61",
+      "sha256": "78f5cf0bec8ae0dca2b6a2b5e834f6f9c19872717e419951248f168469009a61",
+      "width": 1224,
+      "height": 1584,
+      "bytes": 627403,
+      "removedMetadataChunks": [],
+      "role": "process"
+    },
+    {
+      "file": "process/ella-v-04.png",
+      "source": "11 Elevator/Elevator-04.png",
+      "sourceModified": "2025-11-26T01:57:11.000Z",
+      "sourceSha256": "8d56210b5ab87b43c020ab3e2bbca03901d7409182afd30841b651e5de8d0fb7",
+      "sha256": "8d56210b5ab87b43c020ab3e2bbca03901d7409182afd30841b651e5de8d0fb7",
+      "width": 1224,
+      "height": 1584,
+      "bytes": 468554,
+      "removedMetadataChunks": [],
+      "role": "process"
+    },
+    {
+      "file": "process/ella-v-05.png",
+      "source": "11 Elevator/Elevator-05.png",
+      "sourceModified": "2025-11-26T01:57:11.000Z",
+      "sourceSha256": "d4d6ecb20110063c14dddc5e0dd0841ec273f8332fa82a1315e147a97eb00f4f",
+      "sha256": "d4d6ecb20110063c14dddc5e0dd0841ec273f8332fa82a1315e147a97eb00f4f",
+      "width": 1224,
+      "height": 1584,
+      "bytes": 566981,
+      "removedMetadataChunks": [],
+      "role": "process"
     }
   ]
 }

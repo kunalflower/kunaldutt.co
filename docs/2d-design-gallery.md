@@ -22,6 +22,12 @@ The gallery uses the existing case-study renderer, type scale, optical spacing, 
 
 The 2025 date follows the export timestamps and the fourth-year course listing. The source folder has an inconsistent semester label, so check the date before publication. Captions describe visible content rather than reconstructing the assignment briefs.
 
+## Prepared process material
+
+Four further reviewed PNG exports are in `cases/2d-design/process/`, two for The Disposal and two for Ella V. They are recorded with the other exports in `sources.json`, bringing its total to 32. `process.json` maps the comparisons and supplies neutral descriptions. These four images are prepared assets; they are not yet shown by the gallery. Export numbers do not establish a chronology.
+
+See `docs/2d-design-handoff.md` for the remaining process interface work and review steps.
+
 ## Remaining material
 
 A full folder inventory found 139 files excluding hidden files and Keynote/Pages internals: 92 PNGs, 22 JPEGs, 13 PDFs, 5 Illustrator files, 4 Photoshop files, 2 SVGs and 1 DXF. These are files, not 139 separate artworks. There are versions, references, blank exports and editable sources.

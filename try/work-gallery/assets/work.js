@@ -93,7 +93,15 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-gallery li,.wk-dot{position:absolute;width:var(--w);height:var(--d)}
 .wk-gallery{--bubbles:var(--bubbles-full,1)}
 .wk-gallery.calm{--bubbles:var(--bubbles-calm,.45)}
-.wk-dot{opacity:var(--bubbles);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wk-gallery.glass{--bubbles:var(--bubbles-glass,1)}
+.wk-dot{opacity:var(--bubbles);background:var(--c);border-radius:50%;cursor:pointer;transition:background 620ms cubic-bezier(.2,.7,.2,1),opacity .3s}
+/* Glass: the nav's own material (Blend in framer/NavPill.tsx), with each bubble's hue in place of the page's. Same tint,
+   rim and shadow. Greys stay grey. The nav also blurs what passes behind it, but nothing ever passes behind a bubble, so
+   that would look the same and only slow a phone down, forty times over. */
+.wk-gallery{--rim:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);--depth:.7}
+body[framestack-theme="dark"] .wk-gallery,body[data-framer-theme="dark"] .wk-gallery{--rim:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.4);--depth:.8}
+.glass .wk-dot{background:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:var(--rim)}
+@supports (color:oklch(from red l c h)){.glass .wk-dot{background:oklch(from var(--c) .789 min(c,.121) h / var(--depth))}}
 @media (prefers-reduced-motion:reduce){.wk-dot{transition:none}}
 .wk-orb{position:relative;display:grid;grid-template:100%/100%;place-items:center;height:100%;aspect-ratio:1;border-radius:50%;color:inherit}
 .wk-orb>img{width:var(--fit,100%);height:var(--fit,100%);object-fit:contain}
@@ -258,7 +266,7 @@ function cornerOf(file, fit) {
   return line.length && tip > (x + y) * .88 ? `;--right:${(53.5 - x * 100).toFixed(1)}%;--foot:${(53.5 - y * 100).toFixed(1)}%` : "";
 }
 
-// "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
+// "calm" has fewer, softer bubbles, "full" has all of them in full colour, "glass" has all of them in the nav's glass. Kunal is choosing between them.
 let mood = headset ? "full" : "calm"; // Kunal liked the full bubbles best on Vision Pro
 // How far apart a capsule's two circles are. The model stands partly in front of the photo. Vision Pro's own models can't
 // be see-through, so there the circles only touch.
@@ -276,6 +284,7 @@ function lay(list, salt = 0) {
   if (salt) for (let i = things.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [things[i], things[j]] = [things[j], things[i]]; }
   const kinds = things.map(li => +(li.dataset.kind || 1));
   list.classList.toggle("calm", mood === "calm");
+  list.classList.toggle("glass", mood === "glass");
   list.classList.toggle("cover", !headset);
   const g = bubbles(w, kinds, rand, { calm: mood === "calm", meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
@@ -286,7 +295,7 @@ function lay(list, salt = 0) {
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > g.dots.length) bed.lastChild.remove();
   while (bed.children.length < g.dots.length) bed.append(Object.assign(document.createElement("i"), { className: "wk-dot" }));
-  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.background = DOTS[Math.floor(rand() * DOTS.length)]; });
+  g.dots.forEach((o, i) => { place(bed.children[i], o.x, o.y, o.r * 2); bed.children[i].style.setProperty("--c", DOTS[Math.floor(rand() * DOTS.length)]); });
   list.style.height = `${Math.ceil(g.height)}px`;
 }
 
@@ -351,7 +360,7 @@ function dance(list) {
   (function tick() {
     if (!list.isConnected) return;
     const dots = list.querySelectorAll(".wk-dot");
-    if (!list.hidden && !document.hidden && dots.length) for (let k = Math.random() < .35 ? 2 : 1; k--;) pick(dots).style.background = pick(DOTS);
+    if (!list.hidden && !document.hidden && dots.length) for (let k = Math.random() < .35 ? 2 : 1; k--;) pick(dots).style.setProperty("--c", pick(DOTS));
     setTimeout(tick, 700 + Math.random() * 800);
   })();
 }

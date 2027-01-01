@@ -11,10 +11,10 @@
 <body>
 <main id="work"></main>
 <script type="module">
-import { mountWork } from "./assets/work.js?v=20270102g";
+import { mountWork } from "./assets/work.js?v=20270102h";
 import { mountPill } from "./work/pill.js?v=20270102f";
 mountPill();
-import { mountMoods } from "./work/moods.js?v=20270102f"; // compares two sets of bubbles until one is picked
+import { mountMoods } from "./work/moods.js?v=20270102h"; // compares two sets of bubbles until one is picked
 const moods = mountMoods();
 // Rainbow Bike's page opens in place here; "work" in the pill comes back.
 const fresh = () => { const m = document.createElement("main"); m.id = "work"; document.getElementById("work").replaceWith(m); scrollTo(0, 0); return m; };

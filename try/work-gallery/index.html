@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- A temporary copy of the draft Work gallery, for trying it on real devices. Nothing links here and the live site loads none of it. Delete the folder any time. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work gallery test</title>
+<meta name="robots" content="noindex,nofollow">
+<style>body{margin:0;background:#f5f5f5}body[framestack-theme="dark"]{background:#0a0a0b}@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]){background:#0a0a0b}}</style>
+</head>
+<body>
+<main id="work"></main>
+<script type="module">
+import { mountWork } from "./assets/work.js";
+import { mountPill } from "./work/pill.js";
+mountPill();
+import { mountMoods } from "./work/moods.js"; // compares two sets of bubbles until one is picked
+const moods = mountMoods();
+// Rainbow Bike's page opens in place here; "work" in the pill comes back.
+const fresh = () => { const m = document.createElement("main"); m.id = "work"; document.getElementById("work").replaceWith(m); scrollTo(0, 0); return m; };
+let away = false;
+addEventListener("click", async e => {
+  const a = e.target.closest?.('a[href*="cases/rainbow-bike"]');
+  if (!a) return;
+  e.preventDefault();
+  const { mountCase } = await import("./assets/case.js");
+  away = true; moods.hidden = true;
+  mountCase(fresh(), "rainbow-bike");
+});
+addEventListener("kd-pill-word", () => { if (away) { away = false; moods.hidden = false; mountWork(fresh()); } else scrollTo({ top: 0, behavior: "smooth" }); });
+// The viewer's light or dark setting, passed on the way the site's own switch does it.
+const theme = () => { const t = document.documentElement.dataset.theme; t ? document.body.setAttribute("framestack-theme", t) : document.body.removeAttribute("framestack-theme"); };
+theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+// Inside the viewer a link to the live site has to open beside it.
+addEventListener("click", e => { const a = e.target.closest?.('a[href^="https://kunaldutt.co"]'); if (a && !e.defaultPrevented) { a.target = "_blank"; a.rel = "noopener"; } }, true);
+mountWork(document.getElementById("work"));
+</script>
+</body>
+</html>

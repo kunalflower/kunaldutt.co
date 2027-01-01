@@ -5,7 +5,11 @@
 // It shows the view you'd switch to, and the pick goes back to the page (kd-page-view).
 const icon = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CSS = `
-.pd{position:fixed;z-index:2147483001;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:53px;padding:4px;box-sizing:border-box;border-radius:26.5px;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;font-family:"Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
+/* The real menu's glass, the same values as Blend in framer/NavPill.tsx. */
+body{--np-fill:oklch(from color(display-p3 .541 .747 1) .789 .121 h / .7);--np-ink:oklch(from color(display-p3 .541 .747 1) .405 .1 h);--np-bar:blur(9px) contrast(.45) brightness(1.38) saturate(220%);--np-rim:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13)}
+@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]){--np-fill:oklch(from color(display-p3 .541 .747 1) .789 .121 h / .8);--np-ink:#0A0A0B;--np-bar:blur(9px) saturate(140%);--np-rim:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.4)}}
+body[framestack-theme="dark"]{--np-fill:oklch(from color(display-p3 .541 .747 1) .789 .121 h / .8);--np-ink:#0A0A0B;--np-bar:blur(9px) saturate(140%);--np-rim:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.4)}
+.pd{position:fixed;z-index:2147483001;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:53px;padding:4px;box-sizing:border-box;border-radius:26.5px;background:var(--np-fill);-webkit-backdrop-filter:var(--np-bar);backdrop-filter:var(--np-bar);box-shadow:var(--np-rim);color:var(--np-ink);font-family:"Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
 .pd a,.pd button{display:grid;place-items:center;width:45px;height:45px;flex:none;border:0;border-radius:50%;background:none;color:inherit;padding:0;cursor:pointer}
 .pd-mid{position:relative;height:45px;width:86px;transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .pd-word,.pd-find{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
@@ -16,11 +20,11 @@ const CSS = `
 .pd-find input::placeholder{color:currentColor;opacity:.8}
 .pd-find input::-webkit-search-cancel-button{display:none}
 .pd.on .pd-mid{width:min(230px,100vw - 150px)}
-.pd-side{position:fixed;z-index:2147483001;right:max(16px,3vw);bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:4px;box-sizing:border-box;border:0;border-radius:26.5px;display:grid;place-items:center;cursor:pointer;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pd-side{position:fixed;z-index:2147483001;right:max(16px,3vw);bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:4px;box-sizing:border-box;border:0;border-radius:26.5px;display:grid;place-items:center;cursor:pointer;background:var(--np-fill);-webkit-backdrop-filter:var(--np-bar);backdrop-filter:var(--np-bar);box-shadow:var(--np-rim);color:var(--np-ink);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .pd-side[hidden]{display:none}
 .pd-side.away{transform:translateY(117px)}
 .pd-side svg{display:block;width:26px;height:26px}
-.pd-side:focus-visible{outline:2px solid #044D7E;outline-offset:2px}
+.pd-side:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .pd.has-side.on .pd-mid{width:min(230px,100vw - 2*(max(16px,3vw) + 61px) - 98px)}
 @media (max-width:640px){
   .pd.on .pd-mid .pd-find{gap:6px;padding:0 10px}
@@ -30,7 +34,7 @@ const CSS = `
 @media (max-width:359px){.pd-side{right:8px}.pd.has-side.on .pd-mid:not(:focus-within){width:calc(100vw - 232px)}.pd.has-side.on .pd-mid:not(:focus-within) .pd-find{padding:0 8px}.pd.has-side .pd-mid:not(:focus-within) .pd-find svg{display:none}}
 .pd.on .pd-word{opacity:0;visibility:hidden}
 .pd.on .pd-find{opacity:1;visibility:visible}
-.pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
+.pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none}}
 .wk-vision .pd,.wk-vision .pd-side{zoom:1.5} /* half again the size on Vision Pro, picked by Kunal */
 .wk-vision .pd-side{right:calc(max(16px,3vw)/1.5)}

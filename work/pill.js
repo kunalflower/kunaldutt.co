@@ -14,6 +14,7 @@ const CSS = `
 .pd-find input::placeholder{color:currentColor;opacity:.8}
 .pd-find input::-webkit-search-cancel-button{display:none}
 .pd.on .pd-mid{width:min(230px,100vw - 150px)}
+@media (max-width:640px){.pd.on .pd-mid:not(:focus-within){width:min(150px,100vw - 240px)}}
 .pd.on .pd-word{opacity:0;visibility:hidden}
 .pd.on .pd-find{opacity:1;visibility:visible}
 .pd-find:focus-within,.pd a:focus-visible,.pd button:focus-visible{outline:2px solid #044D7E;outline-offset:-2px}
@@ -35,7 +36,7 @@ export function mountPill() {
   const send = () => dispatchEvent(new CustomEvent("kd-page-query", { detail: field.value }));
   addEventListener("kd-page-search", e => {
     wanted = e.detail.on;
-    field.placeholder = e.detail.label;
+    field.placeholder = matchMedia("(max-width:640px)").matches ? "Search" : e.detail.label;
     field.setAttribute("aria-label", e.detail.label);
     update();
   });

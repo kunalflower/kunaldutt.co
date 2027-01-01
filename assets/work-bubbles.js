@@ -55,11 +55,13 @@ function nudge(solid, w, height, gap) {
       if (far > a.reach + b.reach + gap) continue;
       const room = Math.min(...a.line.map(([x, y]) => away(x - dx, y - dy, b.line)), ...b.line.map(([x, y]) => away(x + dx, y + dy, a.line)));
       if (room >= gap - .5) continue;
-      const k = (gap - room) / 2 / far;
-      a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k;
+      if (a.pinned && b.pinned) continue;
+      const k = (gap - room) / 2 / far, ka = a.pinned ? 0 : b.pinned ? 2 * k : k, kb = 2 * k - ka;
+      a.x -= dx * ka; a.y -= dy * ka; b.x += dx * kb; b.y += dy * kb;
       moved = true;
     }
     for (const s of solid) {
+      if (s.pinned) continue;
       const xs = s.line.map(p => p[0]), ys = s.line.map(p => p[1]);
       s.x = Math.max(gap - Math.min(...xs), Math.min(w - gap - Math.max(...xs), s.x));
       s.y = Math.max(-Math.min(...ys), Math.min(height - Math.max(...ys), s.y));
@@ -89,41 +91,50 @@ function chain(R, least) {
   return out.map(({ k, x, y }) => ({ x: x / k * R, y: y / k * R, r: R / k }));
 }
 
-// Seats for the chains: each pair needs a whole circle, `R`, so things drop in one by one at the highest place they fit.
-// Pairs keep to alternate sides and never share a row.
-function drop(w, cells, rand, size, R, gap) {
+// Seats for when a pair needs more than its two places in the rows. Things drop in one by one at the highest spot they fit.
+// Pairs keep to alternate sides and never share a row. A pair takes a circle of radius `R` with `long` more on either side
+// of its middle, `inset` from the side of the page to that middle.
+function drop(w, cells, rand, size, R, gap, long = 0, inset = 0) {
   const put = [], step = size / 14;
   let side = rand() < .5 ? 0 : 1, last = -Infinity;
   for (const c of cells) {
-    const r = c > 1 ? R : size / 2, from = Math.min(r + gap, w / 2), to = Math.max(w - r - gap, w / 2), n = Math.max(1, Math.round((to - from) / step));
+    const r = c > 1 ? R : size / 2, h = c > 1 ? long : 0, from = h ? inset : Math.min(r + gap, w / 2), to = h ? w - inset : Math.max(w - r - gap, w / 2), n = Math.max(1, Math.round((to - from) / step));
     let y = c > 1 ? Math.max(r, last + 2 * R) : r, x = null;
     for (; x === null; y += step) for (let i = 0; i <= n && x === null; i++) {
       const at = c > 1 ? (side ? to : from) : from + (to - from) * (put.length % 2 ? n - i : i) / n;
-      if (put.every(p => Math.hypot(p.x - at, p.y - y) >= p.r + r + gap * 1.5)) x = at;
+      if (put.every(p => Math.hypot(Math.max(0, Math.abs(p.x - at) - p.h - h), p.y - y) >= p.r + r + gap * 1.5)) x = at;
       if (c > 1) break;
     }
     y -= step;
     if (c > 1) { side = 1 - side; last = y; }
-    put.push({ x, y, r });
+    put.push({ x, y, r, h, side: c > 1 ? (x < w / 2 ? "l" : "r") : "" });
   }
   return { things: put, height: Math.max(...put.map(p => p.y + p.r)) };
 }
 
 /** `calm` leaves out the small dots and gives the rest more air; the projects stay where they are.
-    `meet` shortens a capsule until its two circles touch, and `pappus` rings them with a chain.
+    `meet` is how far apart a capsule's two circles are, where 1 is touching. `pappus` rings them with a chain, and
+    `edge` runs each capsule to the side of the page.
     `outline(i, size, step)` gives thing i's outline round its centre in px, `label(i, size)` its name's { w, h, y }. */
-export function bubbles(w, cells, rand, { calm, meet, pappus }, outline, label) {
-  const base = seat(w, cells, rand), { size, gap } = base, step = meet || pappus ? size : base.step,
+export function bubbles(w, cells, rand, { calm, meet, pappus, edge }, outline, label) {
+  const base = seat(w, cells, rand), { size, gap } = base, step = pappus ? size : meet ? size * meet : base.step,
     inset = gap * .36, R = Math.min(size + 2 * inset, w / 2 - gap / 2);
   if (pappus) Object.assign(base, drop(w, cells, rand, size, R, gap));
+  const L = Math.min(size + base.step + gap, w - size * .28);
+  if (edge) Object.assign(base, drop(w, cells, rand, size, size / 2, gap, L / 2, L / 2 - size / 2));
   const { things, height } = base, most = size * .24, least = size * (calm ? .085 : .045), air = gap * (calm ? 2.4 : 1), clear = gap * (calm ? 1.5 : 1), cell = Math.max(5, size / 30);
   const solid = things.map((t, i) => {
     const line = outline(i, size, step), half = cells[i] > 1 ? step / 2 : 0, name = label(i, size), reach = Math.max(...line.map(([x, y]) => Math.hypot(x, y)));
     if (pappus && half) return { x: t.x, y: t.y, line: Array.from({ length: 72 }, (_, k) => [Math.cos(k * Math.PI / 36) * R, Math.sin(k * Math.PI / 36) * R]), name: { w: 0, h: 0, y: 0 }, half, reach: R, round: true, far: R, ring: i };
+    if (edge && half) {
+      // Flat against the side of the page, round at the other end.
+      const s = t.side === "l" ? 1 : -1, r = size / 2, n = { ...name, y: r + (name.y - r) };
+      return { x: t.side === "l" ? L / 2 : w - L / 2, y: t.y, line: Array.from({ length: 72 }, (_, k) => { const a = k * Math.PI / 36, c = Math.cos(a) * s; return [(c > 1e-6 ? L / 2 - r + c * r : -L / 2) * s, Math.sin(a) * r]; }), name: n, half: (L - size) / 2, reach: L / 2, round: false, far: Math.hypot(L / 2, r), pinned: true };
+    }
     return { x: t.x + (half && base.step / 2), y: t.y, line, name, half, reach, round: line.every(([x, y]) => reach - Math.hypot(x, y) < .1), far: Math.max(reach, Math.hypot(name.w / 2, name.y)) };
   });
   nudge(solid, w, height, gap);
-  solid.forEach((s, i) => { things[i] = { x: s.x - s.half, y: s.y }; });
+  solid.forEach((s, i) => { things[i] = { x: s.x - s.half, y: s.y, side: things[i].side }; });
   // How much room there is around each point of a fine grid. The roomiest point gets the next dot.
   const points = [], cols = Math.ceil(w / cell);
   for (let y = least; y <= height - least; y += cell) for (let i = 0; i <= cols; i++) {
@@ -147,5 +158,5 @@ export function bubbles(w, cells, rand, { calm, meet, pappus }, outline, label) 
   }
   // Each chain circle gives up `inset` all round, so the chain keeps its curve and still nothing touches.
   if (pappus) for (const s of solid) if (s.ring !== undefined) for (const o of chain(R, inset + size * .018)) dots.push({ x: s.x + o.x, y: s.y + o.y, r: o.r - inset, of: s.ring });
-  return { ...base, step, dots };
+  return { ...base, step: edge ? L - size : step, dots };
 }

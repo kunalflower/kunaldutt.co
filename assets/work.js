@@ -7,8 +7,8 @@
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
-import { bubbles } from "./work-bubbles.js?v=20270101j";
-import { ringLabel, nameSize } from "./ring-label.js?v=20270101j";
+import { bubbles } from "./work-bubbles.js?v=20270101m";
+import { ringLabel, nameSize } from "./ring-label.js?v=20270101m";
 import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270101a";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
@@ -28,13 +28,14 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:30px}
 .wk-h{font:var(--title);font-size:90px;line-height:1;letter-spacing:-.04em;font-weight:400;color:${BLUE};margin:0 0 -8px;white-space:pre-line}
 
-/* The switch, as in the prototype: a quiet pill, the chosen view filled in Kunal Blue. */
-.wk-switch{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--wk-pill);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.wk-switch button{appearance:none;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;
-  font:var(--label);letter-spacing:var(--label-tracking);-webkit-tap-highlight-color:transparent}
-.wk-switch svg{width:16px;height:16px;flex:none}
-.wk-switch button[aria-pressed="true"]{background:${BLUE};color:${readableText(INK, { on: BLUE })}}
-.wk-switch button:focus-visible,.wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
+/* The view button, a round piece of the menu pill at the bottom left. It slips away as you scroll down. */
+.wk-view{position:fixed;z-index:2147483000;left:max(16px,env(safe-area-inset-left));bottom:max(32px,env(safe-area-inset-bottom));width:53px;height:53px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 24px rgba(0,0,0,.13);color:#044D7E;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .35s}
+.wk-view svg{width:28px;height:28px}
+.wk-view.away:not(:focus-visible){transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden}
+@media (max-width:640px){body:has(.pd-find:focus-within) .wk-view{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.wk-view{transition:none}}
+.wk-view:focus-visible,.wk a:focus-visible{outline:2px solid var(--wk-ink);outline-offset:3px}
 
 .wk ul{list-style:none;margin-block:0;padding:0}
 .wk [hidden]{display:none !important}
@@ -61,6 +62,19 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-photo>picture img{object-fit:cover;object-position:var(--pos,50% 50%)}
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
+
+/* The list as capsules. Each round end is as tall as the capsule, so the work sits flush in it. */
+.wk-list.rows{display:flex;flex-direction:column;gap:14px}
+.wk-row{--h:132px;position:relative;display:flex;align-items:center;height:var(--h);border-radius:999px;background:var(--wk-pill);color:var(--t);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.wk-says{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em);column-gap:24px;align-items:baseline;padding:0 28px 0 calc(var(--h)*.36)}
+.wk-row .wk-about{grid-column:1;margin:2px 0 0}
+.wk-where{grid-column:2;grid-row:1;font:var(--fine);color:var(--w)}
+.wk-art{display:flex;justify-content:flex-end;flex:none;height:100%;width:calc(var(--h)*2)}
+.wk-art.many img{width:calc(var(--h)*.66)}
+.wk-art img{height:var(--h);width:var(--h);object-fit:contain}
+.wk-art .full{object-fit:cover;border-radius:50%}
+.wk-art .loose{padding:calc(var(--h)*.15)} /* square corners stay inside the round end */
+.wk-row .wk-go{right:calc(var(--h)*.146);bottom:calc(var(--h)*.146);width:26px;height:26px;transform:translate(35%,35%)}
 
 /* Gallery: large projects with bubbles between them, in the colours of the dots at the bottom of the live page. JS places them (lay, below).
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
@@ -107,6 +121,19 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-gallery .wk-dot.link.hush{opacity:.14}
 .wk-gallery.ink{--stage:#14161a}
 .wk-gallery.ink .wk-duo{background:#14161a}
+.close .wk-duo>*,.cover .wk-duo>*{flex:none}
+.close .wk-3d+*,.cover .wk-3d+*{margin-left:calc(-1*var(--lap))}
+.cover .wk-3d{z-index:1;background:none;overflow:visible}
+.edge [data-edge=l] .wk-duo{flex-direction:row-reverse;border-radius:0 999px 999px 0}
+.edge [data-edge=r] .wk-duo{border-radius:999px 0 0 999px}
+.edge .wk-3d{flex:none}
+.edge .wk-3d+*{flex:1;min-width:0;aspect-ratio:auto}
+.edge .wk-film>.wk-orb{width:100%;aspect-ratio:auto}
+.edge [data-edge=l] .wk-duo>:last-child,.edge [data-edge=l] .wk-duo :is(.wk-orb,.wk-orb>img,video){border-radius:0 999px 999px 0}
+.edge [data-edge=r] .wk-duo>:last-child,.edge [data-edge=r] .wk-duo :is(.wk-orb,.wk-orb>img,video){border-radius:999px 0 0 999px}
+.edge [data-edge=l]>:first-child{transform-origin:0 50%}
+.edge [data-edge=r]>:first-child{transform-origin:100% 50%}
+.edge [data-edge=r] .wk-duo .wk-go{right:max(16px,env(safe-area-inset-right));transform:translate(0,35%)}
 /* Over: one wide scene. The photo or film is sharp on the right, a soft mirrored copy of it carries on behind the model
    (backdrops, below), and the model floats on top with nothing solid behind it. */
 .wk-back{display:none}
@@ -126,8 +153,7 @@ body[framestack-theme="dark"] .wk-card,body[data-framer-theme="dark"] .wk-card{b
 body[framestack-theme="dark"] .wk-say,body[data-framer-theme="dark"] .wk-say{color:var(--say-d)}
 body[framestack-theme="dark"] .wk-gallery,body[data-framer-theme="dark"] .wk-gallery{--stage:#1a1a1a}
 body[framestack-theme="dark"] .wk-orb.disc,body[data-framer-theme="dark"] .wk-orb.disc{background:#1a1a1a}
-body[framestack-theme="dark"] .wk-switch,body[data-framer-theme="dark"] .wk-switch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
+body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="dark"] .wk-card:not(.wk-photo){--t:var(--t-d);--w:var(--w-d)}
 
 @media (max-width:1023px){
   .wk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -137,16 +163,19 @@ body[framestack-theme="dark"] .wk-card:not(.wk-photo),body[data-framer-theme="da
   .wk-list{grid-template-columns:minmax(0,1fr)}
   .wk-h{font-size:clamp(56px,18.4vw,72px)}
   .wk-list>li{grid-column:auto}
+  .wk-row{--h:104px}.wk-says{display:block;padding-right:10px}.wk-says>*{display:block}.wk-row .wk-name{font-size:19px;line-height:1.15;letter-spacing:-.01em}.wk-row .wk-about{display:none}.wk-row .wk-where{font-size:13px;margin-top:4px}
+  .wk-art{width:auto}.wk-art img+img{margin-left:calc(var(--h)*-.42)}.wk-art.many img+img{margin-left:-14px}.wk-art.many{padding-right:8px}
   .wk-brief{display:inline}.wk-brief+.wk-long{display:none}
   .wk-pic.two img{width:100%}.wk-pic.two img+img{display:none}
   .wk-collage>picture img{object-fit:contain;object-position:50% 100%;background:#efe8de}
 }
 `;
 
-const VIEWS = [
-  ["gallery", "Gallery", "M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"],
-  ["list", "List", "M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM48,52A12,12,0,1,0,60,64,12,12,0,0,0,48,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,48,180Z"],
-];
+// Each view's icon is a small drawing of it: touching circles among bubbles of every size, and the wide and narrow cards.
+const VIEWS = {
+  gallery: ["gallery", "Show the gallery", '<circle cx="8.500" cy="8" r="5.500"/><circle cx="19.500" cy="8" r="5.500"/><circle cx="5" cy="19" r="2.600" opacity=".55"/><rect x="10.500" y="16" width="8" height="9.500"/><circle cx="23.300" cy="18" r="2.700" opacity=".55"/><circle cx="22.500" cy="24" r="1.600" opacity=".55"/><circle cx="6.500" cy="24.600" r="1.500" opacity=".55"/>'],
+  list: ["list", "Show the list", '<rect x="2.500" y="4" width="14.500" height="9" rx="2.600"/><rect x="19" y="4" width="6.500" height="9" rx="2.600" opacity=".55"/><rect x="2.500" y="15" width="6.500" height="9" rx="2.600" opacity=".55"/><rect x="11" y="15" width="14.500" height="9" rx="2.600"/>'],
+};
 // The chevron circle from the Work cards.
 const CHEVRON = 'fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" d="M8.4 6.2 12.2 10l-3.8 3.8"';
 const GO = `<svg class="wk-go" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" fill-opacity=".88"/><path ${CHEVRON}/></svg>`;
@@ -181,10 +210,20 @@ function card(p, i) {
   return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
 }
 
+// The same projects as horizontal capsules. The words start on the left, and the work fills the round end on the right.
+function row(p) {
+  const img = (f, cls = "") => `<img class="${cls}" src="${src(f)}" alt="" loading="lazy" decoding="async"${p.focus && cls === "full" ? ` style="object-position:${esc(p.focus)}"` : ""}>`;
+  const art = p.model ? img(p.still) + img(p.photo, "full") : p.pieces ? p.pieces.slice(0, 3).map(f => img(f)).join("") : img(p.gallery || p.cover, p.shape === "round" ? "full" : p.shape === "disc" ? "" : "loose");
+  // The project's colour, deepened where small words in it would be too pale to read on white.
+  const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: CARD.light, target: AA.large })};--w:${readableText(p.color, { on: CARD.light })};--t-d:${readableText(d, { on: CARD.dark, target: AA.large })};--w-d:${readableText(d, { on: CARD.dark })}`;
+  const tag = p.link ? "a" : "div";
+  return `<li><${tag} class="wk-row"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${ink}"><span class="wk-says"><span class="wk-name" role="heading" aria-level="2">${esc(p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></span><span class="wk-art${p.pieces ? " many" : ""}">${art}</span>${p.link ? GO_RIM : ""}</${tag}></li>`;
+}
+
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-const seeThrough = () => pill === "over" && !headset;
+const seeThrough = () => (pill === "over" || pill === "cover") && !headset;
 const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: seeThrough() }) + arButtonHTML(p.model, "wk-ar", CUBE);
 
 function orb(p) {
@@ -232,8 +271,12 @@ function cornerOf(file, fit) {
 // "calm" has fewer, softer bubbles, "full" has all of them in full colour. Kunal is choosing between them.
 let mood = "calm";
 // A capsule's model and photo are two circles "touching" or "apart", or touch with the model on "dark", or
-// touch inside a "pappus" chain of bubbles, or the model floats "over" the photo. Vision Pro shows "over" as "touching". Being compared too.
+// touch inside a "pappus" chain of bubbles, or the model floats "over" the photo.
+// "close" tucks the photo's circle into the model's empty margin, "cover" lets the model stand partly in front of it, and
+// "edge" runs the capsule off the side of the page. Vision Pro shows "over" and "cover" as "touching". Being compared too.
 let pill = "touching";
+// The list as "cards", Kunal's own, or as horizontal capsules.
+let rows = false;
 
 // Places everything. `salt` 0 keeps the project order; any other number is a shuffle.
 function lay(list, salt = 0) {
@@ -246,11 +289,14 @@ function lay(list, salt = 0) {
   list.classList.toggle("pappus", pill === "pappus");
   list.classList.toggle("over", pill === "over" && !headset);
   list.classList.toggle("ink", pill === "dark");
-  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: ["touching", "dark", "over"].includes(pill), pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
+  for (const n of ["close", "cover", "edge"]) list.classList.toggle(n, pill === n && !(n === "cover" && headset));
+  const g = bubbles(w, cells, rand, { calm: mood === "calm", meet: { touching: 1, dark: 1, over: 1, close: .8, cover: headset ? 1 : .68 }[pill], edge: pill === "edge", pappus: pill === "pappus" }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take
   });
   const place = (el, x, y, size, wide = 0) => { const s = el.style; s.setProperty("--d", `${size.toFixed(1)}px`); s.setProperty("--w", `${(size + wide).toFixed(1)}px`); s.left = `${(x - size / 2).toFixed(1)}px`; s.top = `${(y - size / 2).toFixed(1)}px`; };
+  list.style.setProperty("--lap", `${(g.size - g.step).toFixed(1)}px`);
+  things.forEach((li, i) => { li.dataset.edge = pill === "edge" && g.things[i].side || ""; });
   things.forEach((li, i) => place(li, g.things[i].x, g.things[i].y, g.size, cells[i] > 1 ? g.step : 0));
   const bed = list.querySelector(".wk-dots");
   while (bed.children.length > g.dots.length) bed.lastChild.remove();
@@ -259,24 +305,40 @@ function lay(list, salt = 0) {
   list.style.height = `${Math.ceil(g.height)}px`;
 }
 
-// Names come in on hover and keyboard focus. With a finger, the first tap shows the name and the next one opens the
-// project; the chevron always opens it.
+// Names come in on hover and keyboard focus. With a finger, the first tap anywhere on a project shows its name and the
+// second one opens it, its 3D model and chevron included. Dragging a model still turns it.
 function nameThings(list) {
-  let on = null, touch = false;
-  const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82))]));
+  let on = null, touch = false, closed = false;
+  const all = new Map([...list.querySelectorAll("li")].map(li => [li, ringLabel(li, li.dataset.name, () => {
+    // A capsule at the side of the page shrinks towards that side, so its name does too.
+    const pull = { l: -.09, r: .09 }[li.dataset.edge] * li.offsetWidth || 0;
+    return outlineOf(li, li.offsetHeight, li.offsetWidth - li.offsetHeight, .82).map(([x, y]) => [x + pull, y]);
+  })]));
   const set = li => { if (li === on) return; on && all.get(on).hide(); on = li; on && all.get(on).show(); list.querySelectorAll(".wk-dot").forEach(d => d.classList.toggle("hush", !!on && d.of === on)); };
   const of = e => e.target.closest?.(".wk-gallery li") || null;
   list.addEventListener("pointerover", e => e.pointerType === "mouse" && set(of(e)));
   list.addEventListener("pointerleave", e => e.pointerType === "mouse" && set(null));
   list.addEventListener("focusin", e => e.target.matches(":focus-visible") && set(of(e)));
   list.addEventListener("focusout", e => list.contains(e.relatedTarget) || set(null));
-  addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; if (touch && on && !on.contains(e.target)) set(null); }, { passive: true });
+  addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; closed = touch && !!on && !on.contains(e.target); if (closed) set(null); }, { passive: true });
   list.addEventListener("click", e => {
     const li = of(e);
-    if (!touch || !li || li === on || e.target.closest(".wk-go,button")) return;
+    if (closed && e.target.closest(".wk-dot")) { e.stopPropagation(); return; } // that tap only put the name away
+    if (!touch || !li || e.target.closest("button,.wk-3d")) return;
+    if (li === on) return;
     if (e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); }
     set(li);
   }, true);
+  // A model isn't a link, and a browser's own 3D element may keep the click to itself, so its taps are told from drags here.
+  let down = null;
+  list.addEventListener("pointerdown", e => { down = e.pointerType !== "mouse" && e.target.closest(".wk-3d") && !e.target.closest("button") ? { x: e.clientX, y: e.clientY, t: e.timeStamp, li: of(e) } : null; }, true);
+  list.addEventListener("pointerup", e => {
+    const d = down;
+    down = null;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 500) return;
+    if (d.li === on) d.li.querySelector("a")?.click(); else set(d.li);
+  }, true);
+  return () => set(null);
 }
 
 
@@ -340,19 +402,23 @@ export function renderWork(root, d) {
   <div class="wk">
     <header class="wk-head">
       <h1 class="wk-h">${esc(d.title)}</h1>
-      <div class="wk-switch" role="group" aria-label="View">${VIEWS.map(([id, name, path]) => `<button type="button" data-view="${id}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join("")}</div>
     </header>
-    <ul class="wk-list">${d.projects.map(card).join("")}</ul>
+    <ul class="wk-list${rows ? " rows" : ""}">${d.projects.map(rows ? row : card).join("")}</ul>
     <p class="wk-none" role="status" hidden></p>
     <div class="wk-gallery" hidden></div>
+    <button type="button" class="wk-view"></button>
   </div>`;
   const list = root.querySelector(".wk-list"), gallery = root.querySelector(".wk-gallery");
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
   const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
-  let offered = null, salt = 0, scene = null;
+  let offered = null, salt = 0, scene = null, quiet = null;
+  let last = scrollY;
   const offer = () => {
     if (!root.isConnected) return stop();
+    // The view button leaves while you read down the page and comes back when you scroll up.
+    const y = Math.max(0, scrollY);
+    if (Math.abs(y - last) > 6) { root.querySelector(".wk-view").classList.toggle("away", y > last && y > 80); last = y; }
     const want = !list.hidden && scrollY > 160;
     if (want !== offered) dispatchEvent(new CustomEvent("kd-page-search", { detail: { on: offered = want, label: "Search the work" } }));
   };
@@ -364,9 +430,12 @@ export function renderWork(root, d) {
     none.textContent = hits ? "" : `Nothing matches “${e.detail}”.`;
     if (words.length && list.getBoundingClientRect().top < 0) root.scrollIntoView();
   };
+  const fill = () => { list.classList.toggle("rows", rows); list.innerHTML = d.projects.map(rows ? row : card).join(""); };
   const remood = e => {
     const was = seeThrough();
+    if (e.detail.rows) { rows = e.detail.rows === "capsules"; fill(); return; }
     ({ mood = mood, pill = pill } = e.detail);
+    quiet?.();
     // Safari swaps its own <model> for the see-through viewer, or back.
     if (was !== seeThrough() && "HTMLModelElement" in window) { const models = d.projects.filter(p => p.model); gallery.querySelectorAll(".wk-3d").forEach((box, i) => { box.innerHTML = stage(models[i]); watchModels(box); }); }
 gallery.hidden || lay(gallery, salt); scene?.(); };
@@ -377,25 +446,33 @@ gallery.hidden || lay(gallery, salt); scene?.(); };
   const show = view => {
     list.hidden = view !== "list";
     gallery.hidden = view !== "gallery";
-    root.querySelectorAll(".wk-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    // The button shows the other view, drawn the way it looks.
+    const [id, label, art] = VIEWS[view === "gallery" ? "list" : "gallery"], button = root.querySelector(".wk-view");
+    button.dataset.view = id;
+    button.setAttribute("aria-label", label);
+    button.innerHTML = `<svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">${art}</svg>`;
+    button.classList.remove("away");
+    dispatchEvent(new CustomEvent("kd-work-view", { detail: view }));
     offer();
     if (view !== "gallery") return;
     // Made on the first visit, so nobody downloads a 3D model for the list.
-    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); nameThings(gallery); dance(gallery); scene = backdrops(gallery); }
+    if (!gallery.children.length) { gallery.innerHTML = `<div class="wk-dots" aria-hidden="true"></div><ul>${mix(d.projects)}</ul>`; watchModels(gallery); playFilms(gallery); quiet = nameThings(gallery); dance(gallery); scene = backdrops(gallery); }
     lay(gallery, salt);
   };
-  root.querySelector(".wk-switch").addEventListener("click", e => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    show(b.dataset.view);
+  const button = root.querySelector(".wk-view");
+  button.addEventListener("click", () => {
+    const view = button.dataset.view;
+    show(view);
+    scrollTo({ top: 0 });
     // Same page, same history entry. Keeps whatever Framer's router stored there.
     const u = new URL(location.href);
-    b.dataset.view === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
+    view === "list" ? u.searchParams.set("view", "list") : u.searchParams.delete("view");
     try { history.replaceState(history.state, "", u); } catch (e) { /* a sandboxed preview can't change its address */ }
   });
   gallery.addEventListener("click", e => {
     if (!e.target.closest(".wk-dot")) return;
     salt = Date.now() >>> 0;
+    quiet();
     lay(gallery, salt);
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches) gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "ease-out" });
   });

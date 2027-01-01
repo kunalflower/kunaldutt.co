@@ -11,6 +11,7 @@ into a small picture of swatches, and points each part at its own swatch. `--sol
 `--plain` only repairs, and is how bus-stop-vision.usdz was made, because that one already looked right. `--light` writes the soft, even studio light the models are shown in."""
 import math, struct, sys, tempfile, zipfile
 from pathlib import Path
+import numpy as np
 from PIL import Image
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
 
@@ -23,8 +24,77 @@ def stronger(color, opacity):
     tinted = hi - lo > .2
     if not tinted:
         return color, opacity
-    power = max(1.7, math.log(.35) / math.log(max(lo, .004) / hi))  # pale pinks need more than strong blues
-    return Gf.Vec3f(*[hi * (max(c, .004) / hi) ** power for c in color]), min(.86, max(.62, opacity + .3))
+    ratio = max(lo, .004) / hi
+    if color[2] == hi:  # blues, which the headset greys the most
+        power = max(1, min(2.6, math.log(.05) / math.log(ratio)))
+    else:  # pale pinks need more than strong ones
+        power = max(1.7, math.log(.35) / math.log(ratio))
+    return Gf.Vec3f(*[hi * (max(c, .004) / hi) ** power for c in color]), min(.86, max(.66, opacity + .3))
+
+
+def pieces(stage):
+    """Vision Pro draws see-through parts in order of their centres. Panels saved as one part that wraps the whole box
+    share a centre, so the far ones can land on top of the near ones. This gives every panel a part of its own."""
+    made = 0
+    for prim in [p for p in stage.TraverseAll() if p.IsA(UsdGeom.Mesh)]:
+        material = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
+        opacity = material and material.ComputeSurfaceSource()[0].GetInput("opacity")
+        if not opacity or (opacity.Get() or 1) >= 1:
+            continue
+        mesh = UsdGeom.Mesh(prim)
+        points = np.array(mesh.GetPointsAttr().Get())
+        faces = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
+        _, weld = np.unique(np.round(points, 6), axis=0, return_inverse=True)
+        weld = weld.ravel()
+        parent = list(range(weld.max() + 1))
+
+        def root(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for a, b, c in weld[faces]:
+            parent[root(a)] = root(b)
+            parent[root(b)] = root(c)
+        owner = np.array([root(i) for i in weld[faces[:, 0]]])
+        groups = np.unique(owner)
+        if len(groups) < 2:
+            continue
+        layer, path = stage.GetRootLayer(), prim.GetPath()
+        whole = {}
+        for a in prim.GetAttributes():
+            v = a.Get()
+            if v is not None and hasattr(v, "__len__") and not isinstance(v, str) and len(v) == len(points):
+                whole[a.GetName()] = (type(v), np.array(v))
+        for n, g in enumerate(groups):
+            to = path if n == len(groups) - 1 else path.ReplaceName(f"{prim.GetName()}_piece_{n}")
+            if to != path:
+                Sdf.CopySpec(layer, path, layer, to)
+            part, mine = UsdGeom.Mesh(stage.GetPrimAtPath(to)), faces[owner == g]
+            used, index = np.unique(mine, return_inverse=True)
+            for name, (kind, value) in whole.items():
+                part.GetPrim().GetAttribute(name).Set(kind.FromNumpy(value[used]))
+            part.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(index.reshape(-1).astype(np.int32)))
+            part.GetFaceVertexCountsAttr().Set(Vt.IntArray(len(mine), 3))
+            part.GetExtentAttr().Set(UsdGeom.PointBased.ComputeExtent(part.GetPointsAttr().Get()))
+            made += 1
+    return made
+
+
+TURN = {"bubble-box": 45}  # degrees, so the headset meets the side with the wand, as in the photo
+
+
+def turn(stage, degrees):
+    up = Gf.Vec3d(0, 0, 1) if UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z else Gf.Vec3d(0, 1, 0)
+    spin = np.array(Gf.Matrix3d(Gf.Rotation(up, degrees)))
+    for prim in stage.TraverseAll():
+        if prim.IsA(UsdGeom.Xformable):
+            assert not UsdGeom.Xformable(prim).GetOrderedXformOps(), "only for models without moved parts"
+        if prim.IsA(UsdGeom.Mesh):
+            mesh = UsdGeom.Mesh(prim)
+            for a in (mesh.GetPointsAttr(), mesh.GetNormalsAttr()):
+                a.Set(Vt.Vec3fArray.FromNumpy((np.array(a.Get()) @ spin).astype(np.float32)))
+            mesh.GetExtentAttr().Set(UsdGeom.PointBased.ComputeExtent(mesh.GetPointsAttr().Get()))
 
 
 def srgb(c):
@@ -98,8 +168,14 @@ def convert(name, out, plain=False, **look):
                 fixed += 1
             if not plain and opacity and color and not color.HasConnectedSource() and 0 < (opacity.Get() or 0) < 1:
                 c, o = stronger(color.Get(), opacity.Get())
+                if o != opacity.Get():  # a little light of its own keeps the tint when the room washes it out
+                    shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*[x * .3 for x in c]))
                 color.Set(c); opacity.Set(o)
                 tints += 1
+        if not plain:
+            print(f"{pieces(stage)} see-through pieces set apart")
+            if name in TURN:
+                turn(stage, TURN[name])
         if not plain and (n := paint(stage, tmp, **look)):
             files.append("swatches.png")
             print(f"{n} colours painted into a picture")

@@ -10,6 +10,7 @@ const CSS = `
 .ms-round{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--token-9fdb3344-18e9-42cb-9795-df4d7b19463f,#fff)}
 .ms .m3d{position:absolute;inset:-3%;width:106%;height:106%}
 .ms .m3d>img{width:100%;height:100%;object-fit:contain;padding:9%;background:none;border-radius:0}
+.ms-wide{width:100%;aspect-ratio:3/2;border-radius:0;background:none}.ms-wide .m3d{inset:-24% -10%;width:120%;height:148%}.ms:has(.ms-wide){margin-block:clamp(16px,3vw,32px)}
 .ms model-viewer{cursor:grab}.ms model-viewer:active{cursor:grabbing}
 .ms-under{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:20px 0 0}
 .ms button{min-height:44px;padding:0 18px!important;border:0;border-radius:999px;font:500 1rem/1 "Jost KD",Jost,Futura,sans-serif!important;font-feature-settings:"ss01";cursor:pointer;touch-action:manipulation}
@@ -20,10 +21,11 @@ body[framestack-theme="dark"] .ms-room,body[data-framer-theme="dark"] .ms-room,b
 @media (any-pointer:coarse) and (min-width:1000px){.ms button{min-height:60px;padding:0 26px!important}}
 `;
 
-/** The markup. `still` is the picture shown until the model is ready, `color` and `dark` are the project's. */
-export function stageHTML(name, title, { still, color, dark } = {}) {
+/** The markup. `still` is the picture shown until the model is ready, `color` and `dark` are the project's. `wide` is a wide
+ *  space with no circle, for a wide model on a white page. */
+export function stageHTML(name, title, { still, color, dark, wide } = {}) {
   const ink = [color && `--ms-ink:${color}`, dark && `--ms-ink-dark:${dark}`].filter(Boolean).join(";");
-  return `<div class="ms"${ink ? ` style="${ink}"` : ""}><div class="ms-round">${modelHTML(name, title, { still, clear: true, whole: true })}</div><div class="ms-under">${MODEL_INFO[name]?.speeds ? moodsHTML(name, title) : ""}<p class="ms-says">Drag to turn it.</p>${arButtonHTML(name, "ms-room")}</div></div>`;
+  return `<div class="ms"${ink ? ` style="${ink}"` : ""}><div class="ms-round${wide ? " ms-wide" : ""}">${modelHTML(name, title, { still, clear: true, whole: true })}</div><div class="ms-under">${MODEL_INFO[name]?.speeds ? moodsHTML(name, title) : ""}<p class="ms-says">Drag to turn it.</p>${arButtonHTML(name, "ms-room")}</div></div>`;
 }
 
 /** Call once the markup is on the page. */

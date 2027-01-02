@@ -18,7 +18,7 @@ main{display:grid;gap:20px;width:min(1120px,100% - 32px);margin:0 auto;padding:2
 h1{font-weight:500;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 4px}
 p{margin:0}
 .stage{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;justify-self:stretch}
-.screen{position:relative;margin:0 auto;height:min(44vh,100vw - 32px);width:fit-content;border-radius:24px;overflow:hidden;background:var(--pill);container-type:size;aspect-ratio:1}
+.screen{position:relative;margin:0 auto;height:min(44vh,(100vw - 32px)/var(--ar,1));width:fit-content;border-radius:24px;overflow:hidden;background:var(--pill);container-type:size;aspect-ratio:1}
 canvas{display:block;width:100%;height:100%;object-fit:contain}
 video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
 .title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:600;font-size:14cqw;line-height:1.3;opacity:0;pointer-events:none}
@@ -42,7 +42,7 @@ li.now{background:#fff}
 .bar button{pointer-events:auto;min-height:52px;padding:0 28px;background:var(--on);box-shadow:0 2px 14px rgba(0,0,0,.14)}
 #picks{width:100%;min-height:170px;margin-top:10px;border:0;border-radius:20px;padding:14px;background:#fff;color:inherit;font:inherit;font-size:16px}
 [hidden]{display:none!important}
-@media (min-width:900px){html{scroll-padding:20px 0 100px}main{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:0 48px}.head{grid-column:1/-1}.stage{align-self:start;top:0;padding-top:24px}.screen{height:min(70vh,560px)}}
+@media (min-width:900px){html{scroll-padding:20px 0 100px}main{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:0 48px}.head{grid-column:1/-1}.stage{align-self:start;top:0;padding-top:24px}.screen{height:min(70vh,560px,min(592px,100vw - 560px)/var(--ar,1))}}
 @media (prefers-color-scheme:dark){:root{--ink:#91C2EE;--bg:#0a0a0b;--pill:#12324a;--on:#1b5c8c}.bar button{color:#fff}li.now,#picks{background:#17181a}}
 </style>
 </head>
@@ -126,7 +126,7 @@ const load = m => new Promise(go => {
   const src = m.src || "film-clean.mp4", size = m.size || [720, 720]; clip = m.src ? m : null;
   if (video.dataset.src === src) return go();
   video.dataset.src = src; [canvas.width, canvas.height] = size; gl.viewport(0, 0, ...size);
-  document.querySelector(".screen").style.aspectRatio = size.join("/");
+  document.querySelector(".screen").style.cssText = `aspect-ratio:${size.join("/")};--ar:${size[0] / size[1]}`;
   video.loop = !!clip; video.src = src; video.addEventListener("loadeddata", go, { once: true }); video.load();
 });
 async function play(m) { now = m; whole = false; video.muted = true; mark(); await load(m); if (now !== m || whole) return; video.currentTime = m.from || 0; video.play().catch(() => {}); }

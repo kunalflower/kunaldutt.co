@@ -52,6 +52,7 @@ Those scripts load the rest of `assets/`, `data/type.json` (the type scale) and 
 | The CV | `data/cv.json` | `sh scripts/cv-pdf.sh` remakes the PDF (on a Mac with Chrome) |
 | About | `data/about.json` | |
 | A case study | `cases/<slug>/index.md` | `python3 scripts/check-copy.py` |
+| The opening of a case study or About | as above | `node scripts/page-text.mjs`, then copy `framer/PageText.tsx` to Framer, so search engines get the new words |
 | The menu | `data/nav.json` | `python3 scripts/sync-nav-fallback.py`, then copy `framer/NavPill.tsx` to Framer |
 | A project's colours | `data/work.json`, and the front matter in `cases/<slug>/index.md` | `node scripts/contrast.mjs` |
 

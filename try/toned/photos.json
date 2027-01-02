@@ -1,0 +1,231 @@
+{
+ "gallery": {
+  "cases/rainbow-bubbles/cover.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-cover.webp",
+  "cases/rainbow-bubbles/card-phone.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-card-phone.webp",
+  "cases/rainbow-bubbles/lights.jpg": "../work-gallery/work/covers/toned/rainbow-bubbles-lights.webp",
+  "cases/ceramics/cover-wide.jpg": "../work-gallery/work/covers/toned/ceramics-cover-wide.webp",
+  "cases/ceramics/cover.jpg": "../work-gallery/work/covers/toned/ceramics-cover.webp",
+  "work/covers/ceramics/03.webp": "../work-gallery/work/covers/toned/ceramics-03.webp",
+  "work/covers/ceramics/05.webp": "../work-gallery/work/covers/toned/ceramics-05.webp",
+  "work/covers/ceramics/07.webp": "../work-gallery/work/covers/toned/ceramics-07.webp",
+  "work/covers/ceramics/11.webp": "../work-gallery/work/covers/toned/ceramics-11.webp",
+  "work/covers/ceramics/15.webp": "../work-gallery/work/covers/toned/ceramics-15.webp",
+  "work/covers/ceramics/16.webp": "../work-gallery/work/covers/toned/ceramics-16.webp",
+  "work/covers/ceramics/19.webp": "../work-gallery/work/covers/toned/ceramics-19.webp",
+  "work/covers/ceramics/20.webp": "../work-gallery/work/covers/toned/ceramics-20.webp"
+ },
+ "films": {
+  "work/covers/rainbow-bubbles-film-720.mp4": "../work-gallery/work/covers/toned/rainbow-bubbles-film-720.mp4",
+  "work/covers/rainbow-bubbles-film-1080.mp4": "../work-gallery/work/covers/toned/rainbow-bubbles-film-1080.mp4"
+ },
+ "every": [
+  {
+   "title": "Rainbow Bubbles",
+   "photos": [
+    [
+     "cases/rainbow-bubbles/cover.jpg",
+     "every/rainbow-bubbles-cover.webp",
+     800,
+     500
+    ],
+    [
+     "cases/rainbow-bubbles/bench-1.jpg",
+     "every/rainbow-bubbles-bench-1.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/first-machine.jpg",
+     "every/rainbow-bubbles-first-machine.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/giant-bubble.jpg",
+     "every/rainbow-bubbles-giant-bubble.webp",
+     800,
+     559
+    ],
+    [
+     "cases/rainbow-bubbles/kid.jpg",
+     "every/rainbow-bubbles-kid.webp",
+     800,
+     516
+    ],
+    [
+     "cases/rainbow-bubbles/lights.jpg",
+     "every/rainbow-bubbles-lights.webp",
+     800,
+     600
+    ],
+    [
+     "cases/rainbow-bubbles/midterm.jpg",
+     "every/rainbow-bubbles-midterm.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/now.jpg",
+     "every/rainbow-bubbles-now.webp",
+     800,
+     600
+    ],
+    [
+     "cases/rainbow-bubbles/park.jpg",
+     "every/rainbow-bubbles-park.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/sagrada.jpg",
+     "every/rainbow-bubbles-sagrada.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/shell-1.jpg",
+     "every/rainbow-bubbles-shell-1.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/shell-2.jpg",
+     "every/rainbow-bubbles-shell-2.webp",
+     600,
+     800
+    ],
+    [
+     "cases/rainbow-bubbles/tricycle.jpg",
+     "every/rainbow-bubbles-tricycle.webp",
+     600,
+     400
+    ]
+   ]
+  },
+  {
+   "title": "Ceramics",
+   "photos": [
+    [
+     "cases/ceramics/piece-01.webp",
+     "every/ceramics-piece-01.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-02.webp",
+     "every/ceramics-piece-02.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-03.webp",
+     "every/ceramics-piece-03.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-04.webp",
+     "every/ceramics-piece-04.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-05.webp",
+     "every/ceramics-piece-05.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-06.webp",
+     "every/ceramics-piece-06.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-07.webp",
+     "every/ceramics-piece-07.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-08.webp",
+     "every/ceramics-piece-08.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-09.webp",
+     "every/ceramics-piece-09.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-10.webp",
+     "every/ceramics-piece-10.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-11.webp",
+     "every/ceramics-piece-11.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-12.webp",
+     "every/ceramics-piece-12.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-13.webp",
+     "every/ceramics-piece-13.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-14.webp",
+     "every/ceramics-piece-14.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-15.webp",
+     "every/ceramics-piece-15.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-16.webp",
+     "every/ceramics-piece-16.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-17.webp",
+     "every/ceramics-piece-17.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-18.webp",
+     "every/ceramics-piece-18.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-19.webp",
+     "every/ceramics-piece-19.webp",
+     1000,
+     1000
+    ],
+    [
+     "cases/ceramics/piece-20.webp",
+     "every/ceramics-piece-20.webp",
+     1000,
+     1000
+    ]
+   ]
+  }
+ ]
+}

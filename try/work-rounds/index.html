@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Temporary copies of every Work gallery round, for trying on real devices. Nothing links here and the live site loads none of it. Delete the folder any time. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work gallery rounds test</title>
+<meta name="robots" content="noindex,nofollow">
+<style>body{margin:0;background:#f5f5f5}body[framestack-theme="dark"]{background:#0a0a0b}@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]){background:#0a0a0b}}
+.sr{position:absolute;top:12px;right:max(16px,calc(50% - 584px));display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(145,194,238,.28);font:500 14px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01";color:#466F9D}
+.sr button{min-height:32px;padding:0 12px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-feature-settings:inherit;cursor:pointer}
+.sr button[aria-pressed=true]{background:#91C2EE;color:#044D7E}
+@media (max-width:640px){.sr{position:static;flex-wrap:wrap;margin:10px 12px 0;border-radius:20px;font-size:13px}.sr button{padding:0 9px;min-height:28px}}
+body[framestack-theme="dark"] .sr{color:#91C2EE}body[framestack-theme="dark"] .sr button[aria-pressed=true]{color:#044D7E}
+body .wk-3d .wk-ar{--b:clamp(22px,14%,32px);--at:calc(14.65% - .1464*var(--b) + 7px);right:auto;bottom:auto;left:var(--at);top:var(--at);width:var(--b);transform:none}
+/* Vision Pro: 60 points to look at and pinch, and the bigger menu */
+.vp .sr{position:static;flex-wrap:wrap;gap:4px;margin:16px 24px 0;border-radius:36px;font-size:20px}.vp .sr button{min-height:60px;min-width:72px;padding:0 20px}
+.vp body .wk-3d .wk-ar{--b:60px}.vp body .wk-film .wk-ar{width:60px}.vp .pd,.vp .wk-view{zoom:2}
+</style>
+<script>if ("HTMLModelElement" in window && "xr" in navigator) document.documentElement.classList.add("vp")</script>
+</head>
+<body>
+<div class="sr" role="group" aria-label="Saved rounds"></div>
+<main id="work"></main>
+<script type="module">
+import { mountPill } from "./work/pill.js";
+mountPill();
+// Each round keeps its own copy of the code. To save another, add its files and a line here.
+const ROUNDS = [["Even", "r1", "kd-work-grid", "even"], ["Square", "r1", "kd-work-grid", "square"], ["Bubbles", "r2", "kd-work-mood", "full"], ["Calm", "r2", "kd-work-mood", "calm"], ["Melt", "r3", "kd-work-mood", { mood: "calm", pill: "tint" }], ["Pappus", "r3", "kd-work-mood", { mood: "calm", pill: "pappus" }], ["Over", "r4", "kd-work-mood", { mood: "calm", pill: "over" }], ["Dark", "r4", "kd-work-mood", { mood: "calm", pill: "dark" }], ["Close", "r5", "kd-work-mood", { mood: "calm", pill: "close" }], ["Cover", "r5", "kd-work-mood", { mood: "calm", pill: "cover" }], ["Edge", "r5", "kd-work-mood", { mood: "calm", pill: "edge" }], ["Glass", "r6", "kd-work-mood", { mood: "glass" }], ["Capsule list", "r5", "kd-work-mood", { rows: "capsules" }]];
+const bar = document.querySelector(".sr");
+bar.innerHTML = ROUNDS.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join("");
+let now = null, turn = 0;
+async function open(i) {
+  const [, round, event, detail] = ROUNDS[i], mine = ++turn;
+  bar.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  if (round !== now) {
+    const { mountWork } = await import(`./assets/${round}-work.js?v=20270103b`);
+    if (mine !== turn) return;
+    document.getElementById("wk-css")?.remove();
+    const m = Object.assign(document.createElement("main"), { id: "work" });
+    document.getElementById("work").replaceWith(m);
+    now = round;
+    await mountWork(m);
+    if (mine !== turn) return;
+  }
+  dispatchEvent(new CustomEvent(event, { detail }));
+  const list = document.querySelector(".wk-list"), view = document.querySelector(".wk-view");
+  if (!view && !list.hidden) document.querySelector(".wk-switch [data-view=gallery]")?.click(); // earlier rounds had their switch on the page
+  if (view && list.hidden === !!detail.rows) view.click(); // the capsule list needs the list showing, the others the gallery
+}
+bar.addEventListener("click", e => { const b = e.target.closest("button"); if (b) open(+b.dataset.i); });
+addEventListener("kd-pill-word", () => scrollTo({ top: 0, behavior: "smooth" }));
+const theme = () => { const t = document.documentElement.dataset.theme; t ? document.body.setAttribute("framestack-theme", t) : document.body.removeAttribute("framestack-theme"); };
+theme();
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+open(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+{
+ "note": "The site menu. Both the GitHub site and the Framer NavPill component read this file. sections show in the menu; projects only show when someone searches. children open inside their parent in the menu. aliases are other addresses for the same page (so the pill still knows it is on that project). back (with backLabel) is where a project’s close button goes, if not Work. hidden: true keeps a page out of the menu lists (search still finds it); hidden pages that close back to a page show under it on hover. searchable: false keeps a page out of search too (the essays: people find them through Thoughts). pieces: true on a page (Thoughts) makes hovering it in the desktop menu show the hidden pages that close back to it.",
+ "workHref": "/work",
+ "sections": [
+  {
+   "label": "Home",
+   "href": "/"
+  },
+  {
+   "label": "Work",
+   "href": "/work",
+   "keywords": "projects portfolio"
+  },
+  {
+   "label": "About",
+   "href": "/about"
+  },
+  {
+   "label": "Thoughts",
+   "href": "/thoughts",
+   "keywords": "writing essays papers blog",
+   "pieces": true
+  },
+  {
+   "label": "Contact",
+   "keywords": "email linkedin cv resume",
+   "children": [
+    {
+     "label": "hello@kunaldutt.co",
+     "href": "mailto:hello@kunaldutt.co"
+    },
+    {
+     "label": "LinkedIn",
+     "href": "https://www.linkedin.com/in/kunaldutt27"
+    },
+    {
+     "label": "CV",
+     "href": "/resume"
+    }
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "label": "Please Look Inside",
+   "href": "/pleaselookinside",
+   "keywords": "bus stop pitzer equity acrylic flowers"
+  },
+  {
+   "label": "Presidio",
+   "href": "/presidi",
+   "keywords": "painting golden gate trees",
+   "aliases": [
+    "/presidio"
+   ]
+  },
+  {
+   "label": "Painting System",
+   "href": "/paintingsystem",
+   "keywords": "painting workspace modular laser"
+  },
+  {
+   "label": "Translucent Horizons",
+   "href": "/translucenthorizons",
+   "keywords": "glass acrylic sonoma painting"
+  },
+  {
+   "label": "Rainbow Bubbles",
+   "href": "/rainbowbubbles",
+   "keywords": "bubble machine arduino"
+  },
+  {
+   "label": "Rainbow Sensing",
+   "href": "/rainbowsensing",
+   "keywords": "radar base electronics esp32 bubble"
+  },
+  {
+   "label": "Snoopy",
+   "href": "/snoopy",
+   "keywords": "painting"
+  },
+  {
+   "label": "Sonoma",
+   "href": "/sonoma",
+   "keywords": "painting landscape",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "Sensory Garden",
+   "href": "/sensorygarden",
+   "keywords": "garden"
+  },
+  {
+   "label": "Summer House",
+   "href": "/summer-house",
+   "keywords": "house",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "The Bay School Yearbook",
+   "href": "/bayschool",
+   "keywords": "book yearbook"
+  },
+  {
+   "label": "Strive2Thrive",
+   "href": "/strive2thrive",
+   "keywords": "nonprofit"
+  },
+  {
+   "label": "Major Studio 1",
+   "href": "/majorstudio1",
+   "keywords": "parsons",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "Ceramics",
+   "href": "/ceramics",
+   "keywords": "clay pottery wheel glaze college of marin summer"
+  },
+  {
+   "label": "Butterfly Manifesto",
+   "href": "/butterfly-manifesto",
+   "keywords": "paper milkweed servo manifesto"
+  },
+  {
+   "label": "How this site was made",
+   "href": "/colophon",
+   "keywords": "colophon jost futura optical spacing framer github claude",
+   "back": "/about",
+   "backLabel": "About",
+   "hidden": true
+  },
+  {
+   "label": "Intentional fatherhood",
+   "href": "/thoughts/intentional-fatherhood",
+   "keywords": "thoughts essay gay fathers fatherhood surrogacy adoption",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "School design in India",
+   "href": "/thoughts/school-design-india",
+   "keywords": "thoughts essay india schools architecture children",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "Designing for Children",
+   "href": "/thoughts/designing-for-children",
+   "keywords": "thoughts essay children child development human centered design",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "The future of art in the United States",
+   "href": "/thoughts/future",
+   "keywords": "thoughts essay mapplethorpe queer art",
+   "tone": "clear",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "Minimalism is a force for good",
+   "href": "/thoughts/minimalism",
+   "keywords": "thoughts essay asawa hesse chave minimalism",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  },
+  {
+   "label": "American Progress",
+   "href": "/thoughts/american-progress",
+   "keywords": "thoughts essay american progress gast manifest destiny columbia mask of elegance",
+   "back": "/thoughts",
+   "backLabel": "Thoughts",
+   "hidden": true,
+   "searchable": false
+  }
+ ]
+}

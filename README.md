@@ -40,7 +40,7 @@ Those scripts load the rest of `assets/`, `data/type.json` (the type scale) and 
 | `projects/`, `imports/` | Prototype project pages, and the markdown drafts they're built from (`data/projects.json`) |
 | `framer/` | Copies of the Framer code components |
 | `backups/framer/` | Copies of the content stored in Framer. [What's covered](backups/framer/README.md) |
-| `archive/2023/` | The 2023 site, kept as it was |
+| `archive/` | Old versions of the site that still open in a browser. `2023/` is the whole Readymag site, `2027-01/` is the Work page and menu before the gallery |
 | `scripts/`, `tools/` | Checks and helpers, below, and the type playground |
 
 `index.html` sends visitors to the CV until the homepage moves over.

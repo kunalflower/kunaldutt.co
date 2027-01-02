@@ -126,6 +126,16 @@
    "keywords": "paper milkweed servo manifesto"
   },
   {
+   "label": "Rainbow Bike",
+   "href": "/rainbowbike",
+   "keywords": "self portrait drawing illustration bike"
+  },
+  {
+   "label": "2D Design",
+   "href": "/2ddesign",
+   "keywords": "posters typography color studies pomona"
+  },
+  {
    "label": "How this site was made",
    "href": "/colophon",
    "keywords": "colophon jost futura optical spacing framer github claude",

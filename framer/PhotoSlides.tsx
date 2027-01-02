@@ -6,7 +6,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // Each photo is "url" or "url | object-position" (to keep a subject in frame on narrow screens).
 
 // The wide Home card (711 by 520, from 1440px up) uses wide crops instead, set in Framer on its variants:
-// c6oqcOViFZjDKL1UGX3eniNAL20.jpg (home/toolbox-wide.jpg) and 5bdaJXMrdO09tltRQEgyzuxClxM.jpg (home/oski-sheep-wide.jpg).
+// dwTezYL79DPxrogPtVojXtPGY.jpg (home/toolbox-wide.jpg) and eormuRCFsvkuJjEfCp8AwBD7krY.jpg (home/oski-sheep-wide.jpg).
 const PHOTOS = [
     "https://framerusercontent.com/images/P5yfAthwmoNN0C7O3bYx3ozWNY.jpg | 50% 6%", // home/toolbox.jpg
     "https://framerusercontent.com/images/14H8rxixeWeRrl6UJcfsqHx4pc.jpg | 50% 90%", // home/oski-sheep.jpg

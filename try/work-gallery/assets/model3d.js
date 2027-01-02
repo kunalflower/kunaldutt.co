@@ -87,16 +87,16 @@ const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
-    `still` is a picture to use in place of the usual poster. `clear` asks for a model you can see through to the page
+    `still` is a picture to use in place of the usual poster. `whole` stands back until all of the model shows. `clear` asks for a model you can see through to the page
     behind, which Apple's <model> can't do, so it uses model-viewer everywhere. `vision` shows Vision Pro the copy made for
     it, <name>-vision.usdz (tools/ar/vision.py), over <name>-vision.webp, a picture from the same side and at the same size.
     No environmentmap: with one, models sometimes came up black in the simulator. */
-export function modelHTML(name, label, { orbit = true, still, clear = false, vision = false } = {}) {
+export function modelHTML(name, label, { orbit = true, still, clear = false, vision = false, whole = false } = {}) {
   const src = MODELS + esc(name), text = `${esc(label)}, 3D model`;
   const poster = `<img src="${still ? esc(still) : `${src}.jpg`}" alt="${text}" loading="lazy">`;
   return native && !clear
     ? `<model data-m3d-native="${src}" loop ${orbit ? 'stagemode="orbit"' : ""} aria-label="${text}"><source src="${src}${vision && headset ? "-vision.usdz?v=7" : ".usdz"}" type="model/vnd.usdz+zip">${poster}</model>${vision && headset ? `<img class="m3d-wait" src="${src}-vision.webp?v=6" alt="">` : ""}`
-    : `<div class="m3d" data-m3d="${src}"${clear ? " data-tint" : ""} data-label="${text}">${poster}</div>`;
+    : `<div class="m3d" data-m3d="${src}"${clear ? " data-tint" : ""}${whole ? " data-whole" : ""} data-label="${text}">${poster}</div>`;
 }
 
 /** A button that puts the model in the visitor's room. Hidden until the device says it can. `icon` shows in place of the words. */
@@ -142,6 +142,7 @@ async function show(box, button, moods) {
   const v = document.createElement("model-viewer");
   const set = { ...viewOf(src.split("/").pop()), src: src + ".glb", "ios-src": arFile(src), alt: box.dataset.label, "camera-controls": "", "disable-zoom": "", "touch-action": "pan-y",
     "interaction-prompt": "none", ar: "", "ar-modes": "webxr scene-viewer quick-look" };
+  if ("whole" in box.dataset) set["camera-orbit"] = set["camera-orbit"].replace(/\S+$/, "auto");
   for (const [k, value] of Object.entries(set)) v.setAttribute(k, value);
   v.innerHTML = '<span slot="ar-button"></span><span slot="progress-bar"></span>'; // our own button and poster instead
   v.addEventListener("load", () => {

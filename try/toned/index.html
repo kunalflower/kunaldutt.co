@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- A temporary test page, the Work gallery with its photos toned (the colour wash, PR 3, DESIGN.md rule 23), its ceramics
+     brightened, and every project missing from
+     photos.json left in its original colors. It loads the gallery itself from ../work-gallery/, toned pictures included, and adds the
+     switch back to the originals. Only the pictures for Every photo are kept here.
+     Nothing links here and the live site loads none of it. Delete the folder any time. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toned gallery test</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+body{margin:0;background:#f5f5f5}body[framestack-theme="dark"]{background:#0a0a0b}@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]){background:#0a0a0b}}
+[hidden]{display:none!important}
+.tn{position:sticky;top:0;z-index:2147482000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 12px;font:500 16px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01";pointer-events:none}
+.tn>div{display:flex;padding:4px;border-radius:99px;background:rgba(214,232,248,.94);box-shadow:0 2px 12px rgba(0,0,0,.1);pointer-events:auto}
+.tn button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:none;color:#044D7E;font:inherit;font-feature-settings:inherit;cursor:pointer}
+.tn button[aria-pressed=true]{background:#91C2EE}
+.tn button:focus-visible{outline:2px solid #044D7E;outline-offset:2px}
+.wk-vision .tn{font-size:22px}.wk-vision .tn button{min-height:60px}
+@media (max-width:480px){.tn{font-size:15px}.tn button{padding:0 13px}}
+#every{width:min(1168px,100% - 32px);margin:12px auto 160px;font-family:"Jost KD",Jost,sans-serif;font-feature-settings:"ss01";color:#466F9D}
+#every h2{font-weight:500;font-size:28px;margin:44px 0 14px}
+#every ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+#every li{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
+#every img{display:block;width:100%;height:auto}
+body[framestack-theme="dark"] #every{color:#91C2EE}
+@media (prefers-color-scheme:dark){body:not([framestack-theme="light"]) #every{color:#91C2EE}}
+</style>
+</head>
+<body>
+<div class="tn">
+  <div role="group" aria-label="Photos" id="tn-look"><button type="button" data-v="original" aria-pressed="false">Original</button><button type="button" data-v="toned" aria-pressed="true">Toned</button></div>
+  <div role="group" aria-label="Page" id="tn-view"><button type="button" data-v="gallery" aria-pressed="true">Gallery</button><button type="button" data-v="every" aria-pressed="false">Every photo</button></div>
+</div>
+<main id="work"></main>
+<section id="every" hidden></section>
+<script type="module">
+import { mountWork } from "../work-gallery/assets/work.js?v=20270103d";
+import { mountPill } from "../work-gallery/work/pill.js?v=20270103d";
+const $ = id => document.getElementById(id), at = p => new URL(p, import.meta.url).href;
+
+// The nav's own view switch belongs to the gallery, so it steps aside while every photo is showing.
+let views = null;
+addEventListener("kd-page-views", e => { if (e.detail?.views?.length) views = e.detail; });
+mountPill();
+
+// photos.json pairs each gallery picture and film with its toned copy. The originals are never changed.
+const list = await (await fetch("./photos.json?v=6")).json();
+const there = new Map(Object.entries({ ...list.gallery, ...list.films }).map(([a, b]) => [at("../work-gallery/" + a), at(b)]));
+const back = new Map([...there].map(([a, b]) => [b, a]));
+let toned = true;
+const swap = () => {
+  const to = url => (toned ? there : back).get(new URL(url, location.href).href);
+  document.querySelectorAll("#work img[src]").forEach(i => { const u = to(i.src); if (u) i.src = u; });
+  document.querySelectorAll("#work source[srcset]").forEach(i => { const u = to(i.srcset); if (u) i.srcset = u; });
+  document.querySelectorAll("#work video[src]").forEach(v => {
+    const large = v.dataset.large && to(v.dataset.large), u = to(v.src);
+    if (large) v.dataset.large = large;
+    if (!u) return;
+    // The film carries on from the same moment in its other look.
+    const time = v.currentTime, playing = !v.paused;
+    v.src = u;
+    if (time) v.addEventListener("loadedmetadata", () => { v.currentTime = time; }, { once: true });
+    if (playing) v.play().catch(() => {});
+  });
+};
+new MutationObserver(swap).observe(document.body, { childList: true, subtree: true });
+
+const pick = (id, then) => $(id).addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.getAttribute("aria-pressed") === "true") return;
+  for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
+  then(b.dataset.v);
+});
+pick("tn-look", v => { toned = v === "toned"; swap(); });
+pick("tn-view", v => {
+  const on = v === "every", every = $("every");
+  every.hidden = !on; $("work").hidden = on; $("tn-look").hidden = on;
+  scrollTo(0, 0);
+  dispatchEvent(new CustomEvent("kd-page-views", { detail: on ? {} : views }));
+  if (!on || every.children.length) return;
+  for (const g of list.every) {
+    const h = Object.assign(document.createElement("h2"), { textContent: g.title }), ul = document.createElement("ul");
+    for (const [a, b, width, height] of g.photos) {
+      const li = document.createElement("li");
+      [[at("../../" + a), "original"], [at(b), "toned"]].forEach(([src, k]) => li.append(Object.assign(new Image(), { loading: "lazy", width, height, src, alt: `${g.title}, ${k}` })));
+      ul.append(li);
+    }
+    every.append(h, ul);
+  }
+});
+
+// Rainbow Bike's page opens in place here; "work" in the pill comes back.
+const fresh = () => { const m = document.createElement("main"); m.id = "work"; $("work").replaceWith(m); scrollTo(0, 0); return m; };
+let away = false;
+addEventListener("click", async e => {
+  const a = e.target.closest?.('a[href*="cases/rainbow-bike"]');
+  if (!a) return;
+  e.preventDefault();
+  const { mountCase } = await import("../work-gallery/assets/case.js");
+  away = true; dispatchEvent(new CustomEvent("kd-page-views"));
+  mountCase(fresh(), "rainbow-bike");
+});
+addEventListener("kd-pill-word", () => { if (away) { away = false; mountWork(fresh()); } else scrollTo({ top: 0, behavior: "smooth" }); });
+mountWork($("work"));
+</script>
+</body>
+</html>

@@ -92,6 +92,7 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .rows:not(.grid,.between) .wk-3d .m3d[data-m3d$="bus-stop"]{inset:-22% auto auto -7%;width:136%;height:136%} /* most of the reach goes over its own photo, never over the next project */
 /* Small pieces stand side by side along the whole pill. */
 .wk-line{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wk-line img{width:82%;height:auto}
+.paper .wk-disc img{filter:drop-shadow(2px 4px 12px rgba(0,0,0,.08))} /* the one shadow in DESIGN.md */
 .lined .wk-disc{visibility:hidden}.grid .lined .wk-disc{visibility:visible}.grid .wk-line{display:none}
 .wk-art .wk-go{right:calc(14.6%/var(--n));bottom:14.6%;width:clamp(22px,calc(14%/var(--n)),36px);height:auto;aspect-ratio:1;transform:translate(35%,35%);z-index:3;pointer-events:none}
 .wk-says{min-width:0;color:inherit;text-decoration:none}
@@ -245,7 +246,7 @@ function row(p) {
   const tag = p.link ? "a" : "div";
   const size = Math.min(two.wide || p.size || 1, two.third ? 3 : 2), three = size > 2 ? `<div class="wk-end three">${disc(two.third, two.round ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "")}</div>` : "";
   const alone = (p.film && !p.model) || (two.round && two.left) || two.photo ? "two" : "one", hide = ` solo-${alone}${size > 1 ? "" : ` only-${alone}`}`;
-  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art${two.round && size > 1 ? " air" : ""}${two.line ? " lined" : ""}"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${two.line ? `<span class="wk-line">${picture(two.line, "")}</span>` : ""}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-where">${esc(p.year)} | ${esc(p.school)}</span></${tag}></div></li>`;
+  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art${two.round && size > 1 ? " air" : ""}${two.line ? " lined" : ""}${two.shadow ? " paper" : ""}"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${two.line ? `<span class="wk-line">${picture(two.line, "")}</span>` : ""}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-where">${esc(p.year)} | ${esc(p.school)}</span></${tag}></div></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files

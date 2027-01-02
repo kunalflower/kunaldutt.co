@@ -5,6 +5,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
 import { applyPill, readableText, AA } from "./palette.js?v=20261230a";
+import { stageHTML, startStages } from "./model-stage.js?v=20270102a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -139,6 +140,8 @@ export function renderBubbles(root, d) {
 
     ${d.facts ? `<div class="bb-facts">${d.facts.map(f => `<div class="bb-fact"><b>${esc(f.n)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>` : ""}
 
+    ${d.model ? stageHTML(d.model, d.title, { still: `${ROOT}work/covers/${d.model}.webp`, color: esc(d.color), dark: esc(d.colorDark) }) : ""}
+
     ${d.videos ? `<h2 class="bb-h">${esc(d.videos.title)}</h2>
     ${d.videos.intro ? `<p class="bb-lede">${esc(d.videos.intro)}</p>` : ""}
     <ul class="bb-vids">${d.videos.clips.map(v => `<li><figure style="margin:0">${clip(v)}<figcaption>${esc(v.caption)}</figcaption></figure></li>`).join("")}</ul>` : ""}
@@ -183,6 +186,7 @@ export function renderBubbles(root, d) {
   </article>`;
   const ready = opticalHeadings(root); // every display heading, not just the title
   wireClips(root);
+  startStages(root);
   return ready;
 }
 

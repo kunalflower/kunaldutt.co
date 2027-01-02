@@ -5,6 +5,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { chevron } from "./icons.js?v=20261226c";
 import { applyPill, darkRoles, readableText, AA } from "./palette.js?v=20261230a";
+import { stageHTML, startStages } from "./model-stage.js?v=20270102a";
 
 const CSS = `
 /* Squircle corners on cards and images, DESIGN.md rule 4b */
@@ -118,7 +119,7 @@ function parse(src) {
   return { data, body: m ? m[2] : src };
 }
 
-function story(body, base, whole = false) {
+function story(body, base, whole = false, ink = {}) {
   const url = u => esc(new URL(u, base).href);
   const vid = (u, a) => /#film$/i.test(u) ? film(new URL(u.replace(/#film$/i, ""), base).href, a) : video(new URL(u, base).href, a);
   const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -131,6 +132,11 @@ function story(body, base, whole = false) {
         if (!c) return `<span role="listitem" class="big" style="font-size:calc(${z} * ${fs})"><b>So many</b> <i>ideas…</i></span>`;
         return `<span role="listitem" class="${on === "on" ? "on" : "off"}" style="--c:${esc(c)};--cd:${esc(readableText(c, { target: AA.large }))};font-size:calc(${z} * ${fs})">${esc(t)}</span>`;
       }).join("")}</div>`;
+    }
+    // "%%model bubble-machine | Rainbow Bubbles" is a 3D model from spatial/models.
+    if (b.startsWith("%%model ")) {
+      const [name, title] = b.slice(8).split("|").map(x => x.trim());
+      return stageHTML(name, title, { still: `${ROOT}work/covers/${name}.webp`, ...ink });
     }
     const h = b.match(/^(#{2,3})\s+(.*)$/);
     if (h) return `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
@@ -195,11 +201,12 @@ export function renderCase(root, src, base) {
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">${chevron("left", "16")}</button><button type="button" aria-label="Next">${chevron("right", "16")}</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-  <div class="cs-story">${story(body, base, d.figures === "whole")}</div>
+  <div class="cs-story">${story(body, base, d.figures === "whole", { color: esc(d.color), dark: esc(dk.link) })}</div>
 </article>`;
   // The colour engine gives this page's pill the project's hue at Ultra Blue's lightness and loudness
   // (assets/palette.js). No colour, or a grey one, keeps Ultra Blue. The pill drops it when the page goes.
   applyPill(root, { color: d.color, colorDark: d.color_dark });
+  startStages(root);
   const round = root.querySelector(".cs-vid.round"); if (round) playCircle(round);
   const ready = opticalHeadings(root); // every display heading, not just the title
   root.querySelectorAll(".cs-figs.whole img").forEach(img => {

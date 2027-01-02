@@ -1,7 +1,7 @@
 // Rainbow Sensing: the base under Rainbow Bubbles, as a playable floor plan.
 // Drawn 1:1 in millimetres from the Base v16 CAD section (z −10). Drag the three parts, rotate them,
 // and it tells you if anything hits the wall, the slip-ring zone or another part.
-// Same building blocks as the Baby Bubbles page: the site's type scale, page/card colours and 24px cards.
+// Same building blocks as the Little Bubbles page: the site's type scale, page/card colours and 24px cards.
 import { ROOT, esc, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";

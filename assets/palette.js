@@ -80,7 +80,7 @@ function readable(lch, chipRgb, target, towardLight) {
 // The pill for one project. `color` is the case page's colour, `colorDark` its dark-mode one.
 // `surface` is the page's own background, for older pages painted in their project colour. When the pill would
 // sit at almost the page's lightness it blends in, so it goes deeper (DEEP_GAP darker than the page).
-// mode "project" (Baby Bubbles) uses the colours exactly as written, dark mode included, at full strength.
+// mode "project" (Little Bubbles) uses the colours exactly as written, dark mode included, at full strength.
 const DEEP_GAP = 0.23;
 export function pillFor({ color, colorDark, surface, mode = TUNING.mode, iconContrast = TUNING.iconContrast, loudness = TUNING.loudness } = {}) {
   const ultra = p3ToOklch(ULTRA_P3);

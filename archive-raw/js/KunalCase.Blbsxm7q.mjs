@@ -1,0 +1,4 @@
+import{t as e}from"./rolldown-runtime.CsN_8e7u.mjs";import{D as t,S as n,c as r,l as i,x as a}from"./react.C8VNnM2h.mjs";import{J as o,O as s,s as c}from"./framer.BcoC_MZ_.mjs";function l({slug:e=`ability-first`,src:t=u,style:i}){let o=n(null);return a(()=>{let n=!1;return import(
+/* @vite-ignore */
+t).then(t=>!n&&o.current&&t.mountCase(o.current,e)).catch(e=>{o.current&&(o.current.innerHTML=`<p style="padding:24px;font-family:Jost,sans-serif">Could not load this case study.</p>`),console.error(e)}),()=>{n=!0}},[t,e]),/*#__PURE__*/ r(`div`,{ref:o,style:{width:`100%`,minHeight:400,...i}})}var u;function d(){return(d=e((()=>{i(),t(),o(),u=`https://kunalflower.github.io/kunaldutt.co/assets/case.js`,s(l,{slug:{type:c.String,title:`Case`,defaultValue:`ability-first`},src:{type:c.String,title:`Renderer`,defaultValue:u}})})))()}export{d as n,l as t};
+//# sourceMappingURL=KunalCase.Blbsxm7q.mjs.map

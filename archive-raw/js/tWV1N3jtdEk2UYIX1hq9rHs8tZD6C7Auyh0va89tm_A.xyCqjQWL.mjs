@@ -1,0 +1,7 @@
+import{t as e}from"./rolldown-runtime.CsN_8e7u.mjs";async function t(e,t,i){let a=r[e],o=a?await a(t,i):void 0,s={bodyEnd:[],bodyStart:[],headEnd:[],headStart:[]};for(let t of n){if(t.pageIds&&!t.pageIds.has(e))continue;let n=t.code(o,i);n&&s[t.placement].push({...t,code:n})}return s}var n,r,i,a;function o(){return(o=e((()=>{n=[{code:(e,t)=>`<!-- Thoughts: written for people. Ask search engines and AI crawlers not to index or train on these pages. -->
+<meta name="robots" content="noindex, noai, noimageai">
+<meta name="googlebot" content="noindex">
+<meta name="GPTBot" content="noindex, nofollow">
+<meta name="ClaudeBot" content="noindex, nofollow">
+<meta name="CCBot" content="noindex, nofollow">`,id:`WSvz9BCId`,loadMode:`once`,name:`Thoughts: for people, not crawlers`,pageIds:/* @__PURE__ */ new Set([`Td4KvfQm7`,`YPKUuPQ8L`,`pEMuaSdaU`,`WysybazNu`,`XOhU6X7ce`,`KCAifSCKl`,`l7viEWjxO`]),placement:`headEnd`}],r={},i={bodyEnd:[`cwhPWP_28`],bodyStart:[],headEnd:[`WSvz9BCId`],headStart:[]},a={exports:{snippetsSorting:{type:`variable`,annotations:{framerContractVersion:`1`}},getSnippets:{type:`function`,isAsync:!0,annotations:{framerContractVersion:`1`}},__FramerMetadata__:{type:`variable`}}}})))()}o();export{a as __FramerMetadata__,t as getSnippets,i as snippetsSorting};
+//# sourceMappingURL=tWV1N3jtdEk2UYIX1hq9rHs8tZD6C7Auyh0va89tm_A.xyCqjQWL.mjs.map

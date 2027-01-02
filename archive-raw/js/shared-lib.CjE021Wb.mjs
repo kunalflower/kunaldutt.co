@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime.CsN_8e7u.mjs";function t(e,t){return{description:`I’m Kunal Dutt`,favicon:`https://framerusercontent.com/assets/EbA1n2GvSoJJ7xTcBNK9P2ToE.png`,robots:`max-image-preview:large`,socialImage:`https://framerusercontent.com/assets/fEHi1haZsl3KHTrGquc49NBA0w.jpg`,title:`Kunal Dutt`}}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
+//# sourceMappingURL=shared-lib.CjE021Wb.mjs.map

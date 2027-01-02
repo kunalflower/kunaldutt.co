@@ -7,11 +7,16 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 // The wide Home card (711 by 520, from 1440px up) uses wide crops instead, set in Framer on its variants:
 // NlTJIigKKjXX11j4t6AX5XPG8.jpg (home/maker-wide.jpg),
-// eormuRCFsvkuJjEfCp8AwBD7krY.jpg (home/oski-sheep-wide.jpg) and dwTezYL79DPxrogPtVojXtPGY.jpg (home/toolbox-wide.jpg).
+// eormuRCFsvkuJjEfCp8AwBD7krY.jpg (home/oski-sheep-wide.jpg), dwTezYL79DPxrogPtVojXtPGY.jpg (home/toolbox-wide.jpg),
+// Sa8zsqpIGESER09JJ9jycMTag.jpg (home/solution-wide.jpg), p7wU8SrpeqworfK8Jj0pI1TWQ.jpg (home/base-plate-wide.jpg)
+// and vbxYfjHi8RvSVNkB7uuwDvmA.jpg (home/garden-bench-wide.jpg).
 const PHOTOS = [
     "https://framerusercontent.com/images/AEGjKSCOEWLdftkX5TvMGIzXk.jpg | 42% 50%", // home/maker.jpg
     "https://framerusercontent.com/images/14H8rxixeWeRrl6UJcfsqHx4pc.jpg | 50% 90%", // home/oski-sheep.jpg
     "https://framerusercontent.com/images/P5yfAthwmoNN0C7O3bYx3ozWNY.jpg | 50% 6%", // home/toolbox.jpg
+    "https://framerusercontent.com/images/hYpnZZvVtLHE0kt2ol9EfXVnAtM.jpg | 50% 0%", // home/solution.jpg
+    "https://framerusercontent.com/images/3af50oGuFsXl9nb3umFvynl0jOA.jpg | 50% 0%", // home/base-plate.jpg
+    "https://framerusercontent.com/images/TdV9YppM8fZQhLnAFpmYrVDfp8.jpg | 50% 0%", // home/garden-bench.jpg
     "https://framerusercontent.com/images/eDcqoGP7EuoiZ4shmKXQ6mxNG8Y.png",
     "https://framerusercontent.com/images/eyez54jpohvC6QWOkZTRD1mycyw.png",
     "https://framerusercontent.com/images/cNIB9kn9NeMUAtI8yhEKmZVw8w.png",

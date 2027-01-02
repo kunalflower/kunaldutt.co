@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270104a";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270105a";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270105b";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -86,11 +86,18 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-disc.near.mat img{object-position:50% 0}
 .wk-disc.mat{background:color-mix(in srgb,var(--t) 13%,var(--wk-pill))}
 .wk-end .wk-3d{z-index:2}
+/* A model is an object, so it may reach past its circle. Not on Vision Pro, whose own models sit on a solid colour. */
+.rows .wk-3d:has(.m3d){overflow:visible;background:none}
+.rows .wk-3d .m3d{inset:-12% auto auto -9%;width:118%;height:118%}
+.rows:not(.grid,.between) .wk-3d .m3d[data-m3d$="bus-stop"]{inset:-22% auto auto -7%;width:136%;height:136%} /* most of the reach goes over its own photo, never over the next project */
+/* Small pieces stand side by side along the whole pill. */
+.wk-line{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wk-line img{width:82%;height:auto}
+.lined .wk-disc{visibility:hidden}.grid .lined .wk-disc{visibility:visible}.grid .wk-line{display:none}
 .wk-art .wk-go{right:calc(14.6%/var(--n));bottom:14.6%;width:clamp(22px,calc(14%/var(--n)),36px);height:auto;aspect-ratio:1;transform:translate(35%,35%);z-index:3;pointer-events:none}
 .wk-says{min-width:0;color:inherit;text-decoration:none}
 a.wk-says::after{content:"";position:absolute;z-index:1;inset:0;border-radius:36px} /* the whole row opens the project, a model still turns */
 .wk a.wk-says:focus-visible{outline:0}.wk a.wk-says:focus-visible::after{outline:2px solid var(--wk-ink);outline-offset:3px}
-.wk-says>*{display:block;text-wrap:balance}
+.wk-says>*{position:relative;z-index:3;display:block;text-wrap:balance} /* over a model that reaches past its own row */
 .wk-row .wk-name{font-size:28px;line-height:1.12}
 .wk-where{font:var(--fine);font-weight:500;color:var(--w);margin-top:3px}
 .wk-says{display:block;padding:14px 8px 0;text-align:center}
@@ -159,7 +166,7 @@ body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,bod
   .wk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wk-list>li{grid-column:span var(--s2,1)}
   .wk-list.rows{--most:2;gap:36px 20px}
-  .wk-list.rows>li{flex-basis:calc(var(--n)*45%);max-width:calc(var(--n)*50%)}
+  .wk-list.rows>li{order:var(--small);flex-basis:calc(var(--n)*45%);max-width:calc(var(--n)*50%)}
   .wk-end.three{display:none}
   .rows.grid>li:first-child{--n:2}.rows.grid>li:first-child .wk-end{display:block}
 }
@@ -171,7 +178,7 @@ body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,bod
   .wk-says{padding:10px 2px 0}.wk-row .wk-name{font-size:20px;letter-spacing:-.01em}.wk-where{font-size:13px;line-height:1.3}
   .rows.between{--h:min(112px,28vw);gap:14px}
   .rows.between>li{--n:1;flex:0 0 100%;max-width:100%}
-  .between .wk-art{justify-content:space-between}
+  .between .wk-art{justify-content:space-between}.between .lined .wk-disc{visibility:visible}.between .wk-line{display:none}
   .between .wk-end{display:block;flex:0 0 var(--h)}.between .three{display:none}
   .between .wk-says{position:absolute;inset:0 var(--h);display:flex;flex-direction:column;justify-content:center;padding:0 6px}
   .between a.wk-says::after{inset:0 calc(-1*var(--h));border-radius:999px}
@@ -229,7 +236,7 @@ function card(p, i) {
 function row(p) {
   const two = p.pair || {}, disc = (f, cls, vars = "") => `<span class="wk-disc ${cls}" style="${vars}"><img src="${src(f)}" alt="" loading="lazy" decoding="async"></span>`;
   const near = two.zoom ? `--zoom:${+two.zoom};--at:${esc(two.at || "50% 50%")}` : two.at ? `--pos:${esc(two.at)}` : "";
-  const one = p.model ? `<div class="wk-3d">${stage(p)}</div>` : disc(two.left || p.pieces?.[0] || p.gallery || p.cover, two.round || (/round/.test(p.shape) && !two.fit) ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "");
+  const one = p.model && !two.photo ? `<div class="wk-3d">${stage(p, true)}</div>` : two.photo ? disc(p.still, "whole", "--fit:88%") : disc(two.left || p.pieces?.[0] || p.gallery || p.cover, two.round || (/round/.test(p.shape) && !two.fit) ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "");
   const photo = p.photo || two.right || p.cover, other = p.film
     ? `<div class="wk-film"${p.bloom ? " data-bloom" : ""}><div class="wk-orb round" style="--pos:${esc(p.focus || "50% 50%")}">${picture(photo, "")}<video src="${src(p.film)}"${p.filmLarge ? ` data-large="${src(p.filmLarge)}"` : ""} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>`
     : disc(photo, two.whole ? "whole" : `${two.zoom ? "near" : ""}${two.mat ? " mat" : ""}`, two.whole ? `--fit:${esc(two.whole)}` : near || (p.focus ? `--pos:${esc(p.focus)}` : ""));
@@ -237,14 +244,14 @@ function row(p) {
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: PAGE.surface, target: AA.large })};--w:${readableText(p.color, { on: PAGE.surface })};--t-d:${readableText(d, { on: PILL_DARK, target: AA.large })};--w-d:${readableText(d, { on: PILL_DARK })}`;
   const tag = p.link ? "a" : "div";
   const size = Math.min(two.wide || p.size || 1, two.third ? 3 : 2), three = size > 2 ? `<div class="wk-end three">${disc(two.third, two.round ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "")}</div>` : "";
-  const alone = (p.film && !p.model) || (two.round && two.left) ? "two" : "one", hide = ` solo-${alone}${size > 1 ? "" : ` only-${alone}`}`;
-  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art${two.round && size > 1 ? " air" : ""}"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-where">${esc(p.year)} | ${esc(p.school)}</span></${tag}></div></li>`;
+  const alone = (p.film && !p.model) || (two.round && two.left) || two.photo ? "two" : "one", hide = ` solo-${alone}${size > 1 ? "" : ` only-${alone}`}`;
+  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art${two.round && size > 1 ? " air" : ""}${two.line ? " lined" : ""}"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${two.line ? `<span class="wk-line">${picture(two.line, "")}</span>` : ""}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-where">${esc(p.year)} | ${esc(p.school)}</span></${tag}></div></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-const stage = p => modelHTML(p.model, p.title, { still: ROOT + p.still, clear: !headset, vision: true }) + arButtonHTML(p.model, "wk-ar", CUBE);
+const stage = (p, whole = false) => modelHTML(p.model, p.title, { still: ROOT + (whole && p.stillWhole || p.still), clear: !headset, vision: true, whole }) + arButtonHTML(p.model, "wk-ar", CUBE);
 
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
@@ -439,7 +446,7 @@ export function renderWork(root, d) {
   }
   document.documentElement.classList.toggle("wk-vision", GRAND);
   // The list has its own order, so its rows balance. Anything it doesn't name comes last.
-  const at = p => { const i = (d.list || []).indexOf(p.title); return i < 0 ? 999 : i; }, shown = rows ? [...d.projects].sort((a, b) => at(a) - at(b)) : d.projects;
+  const at = (p, order = d.list) => { const i = (order || []).indexOf(p.title); return i < 0 ? 999 : i; }, shown = rows ? [...d.projects].sort((a, b) => at(a) - at(b)) : d.projects;
   root.innerHTML = `
   <div class="wk">
     <header class="wk-head">
@@ -449,6 +456,7 @@ export function renderWork(root, d) {
     <p class="wk-none" role="status" hidden></p>
     <div class="wk-gallery" hidden></div>
   </div>`;
+  if (rows) [...root.querySelectorAll(".wk-list>li")].forEach((li, i) => li.style.setProperty("--small", at(shown[i], d.listSmall || d.list)));
   const list = root.querySelector(".wk-list"), gallery = root.querySelector(".wk-gallery");
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.

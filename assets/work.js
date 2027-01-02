@@ -71,6 +71,13 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-art{position:relative;display:flex;border-radius:999px;background:var(--wk-pill)}
 .wk-end{flex:1}
 .only-one .two,.only-two .one{display:none}
+/* Two photos that fill their circles get air between and round them. */
+.air .wk-end>*{transform:scale(.9)}
+.wk-art.air .wk-go{right:calc(18.1%/var(--n));bottom:18.1%}
+/* .grid is the same circle for every project, three to a row. On smaller screens the first stays a pill, so the rows come out full. */
+.rows.grid>li{--n:1}
+.grid .solo-one .two,.grid .solo-two .one,.grid .three{display:none}
+.grid .air .wk-end>*{transform:none}.grid .wk-art.air .wk-go{right:14.6%;bottom:14.6%}
 .wk-end{position:relative;min-width:0;aspect-ratio:1;border-radius:50%}
 .wk-end>.wk-disc{display:grid;grid-template:100%/100%;place-items:center;height:100%;border-radius:50%;overflow:hidden}
 .wk-disc img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
@@ -85,7 +92,6 @@ a.wk-says::after{content:"";position:absolute;z-index:1;inset:0;border-radius:36
 .wk a.wk-says:focus-visible{outline:0}.wk a.wk-says:focus-visible::after{outline:2px solid var(--wk-ink);outline-offset:3px}
 .wk-says>*{display:block;text-wrap:balance}
 .wk-row .wk-name{font-size:28px;line-height:1.12}
-.wk-row .wk-about{margin:5px 0 0}
 .wk-where{font:var(--fine);font-weight:500;color:var(--w);margin-top:3px}
 .wk-says{display:block;padding:14px 8px 0;text-align:center}
 
@@ -155,20 +161,21 @@ body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,bod
   .wk-list.rows{--most:2;gap:36px 20px}
   .wk-list.rows>li{flex-basis:calc(var(--n)*45%);max-width:calc(var(--n)*50%)}
   .wk-end.three{display:none}
+  .rows.grid>li:first-child{--n:2}.rows.grid>li:first-child .wk-end{display:block}
 }
 @media (max-width:640px){
   .wk-list{grid-template-columns:minmax(0,1fr)}
   .wk-h{font-size:clamp(56px,18.4vw,72px)}
   .wk-list>li{grid-column:auto}
   .wk-list.rows{gap:28px 14px}
-  .wk-says{padding:10px 2px 0}.wk-row .wk-name{font-size:20px;letter-spacing:-.01em}.wk-row .wk-about{font-size:14px;line-height:1.3;margin-top:3px}.wk-where{font-size:13px;line-height:1.3}
+  .wk-says{padding:10px 2px 0}.wk-row .wk-name{font-size:20px;letter-spacing:-.01em}.wk-where{font-size:13px;line-height:1.3}
   .rows.between{--h:min(112px,28vw);gap:14px}
   .rows.between>li{--n:1;flex:0 0 100%;max-width:100%}
   .between .wk-art{justify-content:space-between}
   .between .wk-end{display:block;flex:0 0 var(--h)}.between .three{display:none}
   .between .wk-says{position:absolute;inset:0 var(--h);display:flex;flex-direction:column;justify-content:center;padding:0 6px}
   .between a.wk-says::after{inset:0 calc(-1*var(--h));border-radius:999px}
-  .between .wk-row .wk-name{font-size:clamp(15px,4.6vw,18px)}.between .wk-where{font-size:clamp(12px,3.4vw,13px)}.between .wk-row .wk-about{display:none}
+  .between .wk-row .wk-name{font-size:clamp(15px,4.6vw,18px)}.between .wk-where{font-size:clamp(12px,3.4vw,13px)}
   .between .wk-go{right:calc(var(--h)*.146);width:22px}
   .wk-brief{display:inline}.wk-brief+.wk-long{display:none}
   .wk-pic.two img{width:100%}.wk-pic.two img+img{display:none}
@@ -222,15 +229,16 @@ function card(p, i) {
 function row(p) {
   const two = p.pair || {}, disc = (f, cls, vars = "") => `<span class="wk-disc ${cls}" style="${vars}"><img src="${src(f)}" alt="" loading="lazy" decoding="async"></span>`;
   const near = two.zoom ? `--zoom:${+two.zoom};--at:${esc(two.at || "50% 50%")}` : two.at ? `--pos:${esc(two.at)}` : "";
-  const one = p.model ? `<div class="wk-3d">${stage(p)}</div>` : disc(two.left || p.pieces?.[0] || p.gallery || p.cover, two.round || /round/.test(p.shape) ? "" : "whole", two.round ? "" : /round/.test(p.shape) ? "--fit:100%" : two.fit ? `--fit:${esc(two.fit)}` : p.pieces ? "--fit:76%" : "");
+  const one = p.model ? `<div class="wk-3d">${stage(p)}</div>` : disc(two.left || p.pieces?.[0] || p.gallery || p.cover, two.round || (/round/.test(p.shape) && !two.fit) ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "");
   const photo = p.photo || two.right || p.cover, other = p.film
     ? `<div class="wk-film"${p.bloom ? " data-bloom" : ""}><div class="wk-orb round" style="--pos:${esc(p.focus || "50% 50%")}">${picture(photo, "")}<video src="${src(p.film)}"${p.filmLarge ? ` data-large="${src(p.filmLarge)}"` : ""} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><button class="wk-ar" type="button" aria-label="Play the film">${PLAY}</button></div>`
-    : disc(photo, `${two.zoom ? "near" : ""}${two.mat ? " mat" : ""}`, near || (p.focus ? `--pos:${esc(p.focus)}` : ""));
+    : disc(photo, two.whole ? "whole" : `${two.zoom ? "near" : ""}${two.mat ? " mat" : ""}`, two.whole ? `--fit:${esc(two.whole)}` : near || (p.focus ? `--pos:${esc(p.focus)}` : ""));
   // The project's colour, deepened where small words in it would be too pale to read on the pill or the page.
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: PAGE.surface, target: AA.large })};--w:${readableText(p.color, { on: PAGE.surface })};--t-d:${readableText(d, { on: PILL_DARK, target: AA.large })};--w-d:${readableText(d, { on: PILL_DARK })}`;
   const tag = p.link ? "a" : "div";
-  const size = Math.min(p.size || 1, two.third ? 3 : 2), three = size > 2 ? `<div class="wk-end three">${disc(two.third, "whole", two.fit ? `--fit:${esc(two.fit)}` : "")}</div>` : "", hide = size > 1 ? "" : p.film && !p.model ? " only-two" : " only-one";
-  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></${tag}></div></li>`;
+  const size = Math.min(two.wide || p.size || 1, two.third ? 3 : 2), three = size > 2 ? `<div class="wk-end three">${disc(two.third, two.round ? "" : "whole", two.fit ? `--fit:${esc(two.fit)}` : "")}</div>` : "";
+  const alone = (p.film && !p.model) || (two.round && two.left) ? "two" : "one", hide = ` solo-${alone}${size > 1 ? "" : ` only-${alone}`}`;
+  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art${two.round && size > 1 ? " air" : ""}"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-where">${esc(p.year)} | ${esc(p.school)}</span></${tag}></div></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files
@@ -294,9 +302,9 @@ function cornerOf(file, fit) {
 const MEET = headset ? 1 : .68;
 // A window on Vision Pro has room to spare, so there the projects are far larger. ?vision shows that layout anywhere.
 const GRAND = headset || new URLSearchParams(location.search).has("vision");
-// The list is circles and pills. ?list=between is the phone's other version, ?list=cards still shows the live page's cards.
+// The list is circles and pills. ?list=grid is a strict grid and ?list=between the phone's other version, ?list=cards still shows the live page's cards.
 const asked = new URLSearchParams(location.search).get("list"), rows = asked !== "cards";
-let listing = asked === "between" ? "between" : "pair";
+let listing = ["grid", "between"].includes(asked) ? asked : "pair";
 
 // How bright the dots are and how many of them stay, in percent. It starts as Kunal liked it. An address can set them
 // (?bright=85&dots=100) and a page can send kd-work-tune to change them.
@@ -430,19 +438,21 @@ export function renderWork(root, d) {
     document.head.appendChild(st);
   }
   document.documentElement.classList.toggle("wk-vision", GRAND);
+  // The list has its own order, so its rows balance. Anything it doesn't name comes last.
+  const at = p => { const i = (d.list || []).indexOf(p.title); return i < 0 ? 999 : i; }, shown = rows ? [...d.projects].sort((a, b) => at(a) - at(b)) : d.projects;
   root.innerHTML = `
   <div class="wk">
     <header class="wk-head">
       <h1 class="wk-h">${esc(d.title)}</h1>
     </header>
-    <ul class="wk-list${rows ? ` rows ${listing}` : ""}">${d.projects.map(rows ? row : card).join("")}</ul>
+    <ul class="wk-list${rows ? ` rows ${listing}` : ""}">${shown.map(rows ? row : card).join("")}</ul>
     <p class="wk-none" role="status" hidden></p>
     <div class="wk-gallery" hidden></div>
   </div>`;
   const list = root.querySelector(".wk-list"), gallery = root.querySelector(".wk-gallery");
   // Search for the list lives in the site's pill. This page says when it is wanted (kd-page-search, once you scroll the
   // list) and the pill answers with what was typed (kd-page-query). With no pill listening, nothing shows.
-  const hay = d.projects.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
+  const hay = shown.map(p => [p.title, p.about, p.school, p.year, p.words].join(" ").toLowerCase()), none = root.querySelector(".wk-none");
   let offered = null;
   const offer = again => {
     if (!root.isConnected) return stop();
@@ -478,7 +488,7 @@ export function renderWork(root, d) {
   const retune = e => {
     if (!root.isConnected) return removeEventListener("kd-work-tune", retune);
     setTune(e.detail || {});
-    if (rows && ["pair", "between"].includes(e.detail?.list)) { list.classList.remove(listing); list.classList.add(listing = e.detail.list); }
+    if (rows && ["pair", "grid", "between"].includes(e.detail?.list)) { list.classList.remove(listing); list.classList.add(listing = e.detail.list); }
     if (gallery.children.length) thin(gallery);
   };
   addEventListener("kd-work-tune", retune);

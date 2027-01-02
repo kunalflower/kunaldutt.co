@@ -1,0 +1,18 @@
+{
+  "note": "The cards on kunaldutt.co/work, top to bottom, with each project's colour as a hex. 'color' is the project colour (titles, arrow, accents). 'cardText' is set only where the card prints its text in a different colour, e.g. white over a full-bleed photo. 'size' is large (two columns) or small (one). Mirrors the Framer cards as of Dec 2026; edit here first, then copy to Framer.",
+  "projects": [
+    { "title": "AbilityFirst Sensory Garden", "about": "Biomimicry Final Project", "year": 2026, "school": "Pitzer College", "link": "/sensorygarden", "size": "large", "color": "#A75A3A", "cardText": "#FFFFFF", "colorNote": "sampled from the redwood bench" },
+    { "title": "Baby Bubbles", "about": "Major Studio 1 Prototype", "year": 2026, "school": "Parsons School of Design", "link": "https://kunalflower.github.io/kunaldutt.co/bubbles/", "size": "small", "color": "#2C3983", "colorDark": "#AEB8F2", "colorNote": "sampled from the acrylic edges" },
+    { "title": "Rainbow Bubbles", "about": "Major Studio 1 Final Project", "year": 2026, "school": "Parsons School of Design", "link": "/rainbowbubbles", "size": "large", "color": "#2D69FF", "cardText": "#FFFFFF" },
+    { "title": "Presidio", "about": "Acrylic painting of the Presidio on Canvas", "year": 2024, "school": "Pitzer College", "link": "/presidi", "aliases": ["/presidio"], "size": "small", "color": "#00A4FF" },
+    { "title": "Please Look Inside", "about": "Design & Equity Final Project", "year": 2025, "school": "Pitzer College", "link": "/pleaselookinside", "size": "large", "color": "#77168E", "pageTitle": "#B4A9C0", "pageText": "#605074", "pageTextDark": "#C4BACF" },
+    { "title": "The Bay Yearbook", "about": "a reconnection to the mindful roots of Bay", "year": 2022, "school": "The Bay School of SF", "link": "/bayschool", "size": "small", "color": "#93B6D2" },
+    { "title": "Translucent Horizons", "about": "Painting of Sonoma County on layers of acrylic glass", "year": 2025, "school": "Pitzer College", "link": "/translucenthorizons", "size": "large", "color": "#019AD7" },
+    { "title": "Snoopy", "about": "Watercolor", "year": 2025, "school": "Pitzer College", "link": "/snoopy", "size": "small", "color": "#6EACD0" },
+    { "title": "Strive2Thrive", "about": "Redesigning wellness at Pitzer College", "year": 2026, "school": "Pitzer College", "link": "/strive2thrive", "size": "large", "color": "#94BDF2" },
+    { "title": "Pitzer Garden Logo", "about": "Drawing from a garden icon", "year": 2024, "school": "Pitzer College", "link": "/sonoma", "size": "small", "color": "#F6931D" },
+    { "title": "The Painting System", "about": "a modular workspace, never finished", "year": 2025, "school": "Pitzer College", "link": "/paintingsystem", "size": "small", "color": "#80B2D0" },
+    { "title": "Rainbow Bike", "about": "digital self portrait", "year": 2024, "school": "Pitzer College", "link": null, "size": "small", "color": "#8ECEF4" },
+    { "title": "Calmunication", "about": "Seamless Wellness Intervention Communication", "year": 2026, "school": "Pitzer College", "link": null, "size": "small", "color": "#27466D", "hidden": true }
+  ]
+}

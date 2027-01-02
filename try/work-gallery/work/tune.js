@@ -1,9 +1,9 @@
-// For this test page only: sliders for how bright the circles are and how many there are. On the list, on a phone, its two versions. The choice goes in the address, so a link brings it back.
+// For this test page only: sliders for how bright the circles are and how many there are. On the list, its versions, one of them for phones only. The choice goes in the address, so a link brings it back.
 const CSS = `
 .tn{box-sizing:border-box;width:min(1168px,100% - 32px);margin:16px auto 0;padding:10px 14px;border-radius:28px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;background:rgba(145,194,238,.28);color:#34577F;font:500 15px "Jost KD",Jost,sans-serif;font-feature-settings:"ss01"}
 .tn-two{display:flex;gap:2px}
 .tn [hidden]{display:none}
-@media (min-width:641px){.tn.phone{display:none}}
+@media (min-width:641px){.tn [data-l=between]{display:none}}
 .tn button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-feature-settings:inherit;cursor:pointer}
 .tn button[aria-pressed=true]{background:#91C2EE;color:#044D7E}
 .tn label{display:flex;align-items:center;gap:10px;flex:1 1 250px;min-height:44px}
@@ -17,11 +17,11 @@ body[framestack-theme="dark"] .tn{color:#B9D8F5}
 export function mountTune() {
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
   const q = new URLSearchParams(location.search), num = (k, d) => { const v = q.get(k); return v && isFinite(v) ? Math.max(0, Math.min(100, +v)) : d; };
-  const now = { list: q.get("list") === "between" ? "between" : "pair", bright: num("bright", 60), dots: num("dots", 50) };
+  const now = { list: ["grid", "between"].includes(q.get("list")) ? q.get("list") : "pair", bright: num("bright", 60), dots: num("dots", 50) };
   const box = Object.assign(document.createElement("div"), { className: "tn" });
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Try the gallery");
-  box.innerHTML = `<div class="tn-two" hidden><button type="button" data-l="pair">Two circles</button><button type="button" data-l="between">Words between</button></div>`
+  box.innerHTML = `<div class="tn-two" hidden><button type="button" data-l="pair">Pills</button><button type="button" data-l="grid">Grid</button><button type="button" data-l="between">Words between</button></div>`
     + [["bright", "Brightness"], ["dots", "Circles"]].map(([k, n]) => `<label><span>${n}</span><input type="range" min="0" max="100" step="5" data-k="${k}"><output></output></label>`).join("");
   const draw = () => {
     box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === now.list)));
@@ -35,7 +35,6 @@ export function mountTune() {
   addEventListener("kd-page-views", e => {
     const on = e.detail?.now; // nothing on a project's page
     box.style.display = on ? "" : "none";
-    box.classList.toggle("phone", on === "list");
     box.querySelector(".tn-two").hidden = on !== "list";
     box.querySelectorAll("label").forEach(l => l.hidden = on !== "gallery");
   });

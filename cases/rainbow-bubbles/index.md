@@ -19,6 +19,12 @@ Rainbow Bubbles notices when someone comes near and answers with light, mist and
 
 %%model bubble-machine | Rainbow Bubbles
 
+## Making it, with the sound on
+
+![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, the new design with three boards, teaching Elise to solder, and the rainbow maker working for the first time at 3 a.m.](film.mp4#film)
+
+Filmed by me, Ferril Samal, Youhyun Oh and other classmates.
+
 ## Okay… so we have so many ideas
 
 [Little Bubbles](https://kunaldutt.co/babybubbles), the 100 mm box I built in a week, ended with a slide of everything it could become. Rainbow Bubbles is what happened when I picked the ones I couldn't stop thinking about.
@@ -111,12 +117,6 @@ Most of what I learned came from the parts that didn't work the first time.
 - *Taking the motor out of the base.* In the end the base holds only power, the slip ring, the Nano and the three radars, and both steppers live up top. Fewer moving parts below means less to go wrong.
 
 Somewhere around the third all-nighter, my friend Ferril asked me, are you its creator, or is it your creator? Look how much it's taught you. He was right. I'm not really making the bubble machine. *The bubble machine is making me.*
-
-## Making it, with the sound on
-
-![A short film of making Rainbow Bubbles, with the sound on. The first circuit, the solution test, the new wand with spokes, the midterm where the bubbles follow my heartbeat, the laser cutter and the shell going together, the new design with three boards, teaching Elise to solder, and the rainbow maker working for the first time at 3 a.m.](film.mp4#film)
-
-Filmed by me, Ferril Samal, Youhyun Oh and other classmates.
 
 ## What's next
 

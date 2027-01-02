@@ -62,13 +62,15 @@ body[framestack-theme="dark"] .wk,body[data-framer-theme="dark"] .wk{--wk-ink:${
 .wk-go{position:absolute;right:5px;bottom:5px;width:38px;height:38px;color:var(--t)}
 a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--t) var(--hover,1%),transparent);pointer-events:none}
 
-/* The list, after the gallery's capsule. Each project is two whole circles side by side, the thing itself and a photo, a
-   film or a closer look. In .pair they share a pill with the words under it. In .beside the first circle stands alone, next
-   to a pill that holds the words and the second one. */
-.wk-list.rows{--stage:var(--wk-pill);grid-auto-rows:auto}
-.wk-list.rows>li{grid-column:auto}
-.wk-row{position:relative;display:grid;align-items:center;color:var(--t)}
-.wk-row::before{content:"";align-self:stretch;border-radius:999px;background:var(--wk-pill)}
+/* The list, Kunal's Work page in circles and pills. A card of one column is a circle, a wide one is a pill of two circles side
+   by side (three on a computer where the card takes the whole row), and the words sit under it. Every circle in a row is the
+   same size. On a phone .between is a pill for every project instead, with the words between its two circles. */
+.wk-list.rows{--stage:var(--wk-pill);display:flex;flex-wrap:wrap;align-items:flex-start;gap:44px 24px}
+.wk-list.rows>li{--n:min(var(--s),var(--most,3));flex:var(--n) 1 calc(var(--n)*30%);max-width:calc(var(--n)*34%)} /* the limit is for a search that leaves one alone */
+.wk-row{position:relative;color:var(--t)}
+.wk-art{position:relative;display:flex;border-radius:999px;background:var(--wk-pill)}
+.wk-end{flex:1}
+.only-one .two,.only-two .one{display:none}
 .wk-end{position:relative;min-width:0;aspect-ratio:1;border-radius:50%}
 .wk-end>.wk-disc{display:grid;grid-template:100%/100%;place-items:center;height:100%;border-radius:50%;overflow:hidden}
 .wk-disc img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%)}
@@ -77,29 +79,15 @@ a.wk-card:hover::after{content:"";position:absolute;inset:0;background:color-mix
 .wk-disc.near.mat img{object-position:50% 0}
 .wk-disc.mat{background:color-mix(in srgb,var(--t) 13%,var(--wk-pill))}
 .wk-end .wk-3d{z-index:2}
-.wk-end .wk-go{right:14.6%;bottom:14.6%;width:clamp(22px,14%,32px);height:auto;aspect-ratio:1;transform:translate(35%,35%);z-index:1}
+.wk-art .wk-go{right:calc(14.6%/var(--n));bottom:14.6%;width:clamp(22px,calc(14%/var(--n)),36px);height:auto;aspect-ratio:1;transform:translate(35%,35%);z-index:3;pointer-events:none}
 .wk-says{min-width:0;color:inherit;text-decoration:none}
 a.wk-says::after{content:"";position:absolute;z-index:1;inset:0;border-radius:36px} /* the whole row opens the project, a model still turns */
 .wk a.wk-says:focus-visible{outline:0}.wk a.wk-says:focus-visible::after{outline:2px solid var(--wk-ink);outline-offset:3px}
 .wk-says>*{display:block;text-wrap:balance}
-.wk-row .wk-name{font-size:24px;line-height:1.12}
+.wk-row .wk-name{font-size:28px;line-height:1.12}
 .wk-row .wk-about{margin:5px 0 0}
 .wk-where{font:var(--fine);font-weight:500;color:var(--w);margin-top:3px}
-.rows.pair{gap:36px 24px}
-.pair .wk-row{grid-template:"a b" auto "s s" auto/1fr 1fr}
-.pair .wk-row::before{grid-area:1/1/2/3}
-.pair .one{grid-area:a}.pair .two{grid-area:b}
-.pair .wk-says{grid-area:s;padding:14px 8% 0}
-.rows.beside{--h:176px;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
-.beside .wk-row{grid-template:"a s b" var(--h)/var(--h) minmax(0,1fr) var(--h)}
-.beside .wk-row::before{grid-area:1/2/2/4}
-.beside .one{grid-area:a;background:var(--wk-pill)}.beside .two{grid-area:b}
-.beside .wk-says{grid-area:s;padding:0 8px 0 calc(var(--h)*.2)}
-.beside .wk-row .wk-name{font-size:22px}
-@media (max-width:1180px){.rows.beside{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:350px){.wk .rows.beside{--h:92px}.wk .beside .wk-says{padding:0 2px 0 14px}.wk .beside .wk-row .wk-name{font-size:16px}.wk .beside .wk-where{font-size:12px}}
-.wk-vision .rows.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wk-vision .rows.beside{--h:220px;grid-template-columns:minmax(0,1fr)}
+.wk-says{display:block;padding:14px 8px 0;text-align:center}
 
 /* Gallery: large projects with bubbles between them, in the colours of the dots at the bottom of the live page. JS places them (lay, below).
    Paintings keep their square corners, ceramics are loose, and a 3D model shares a two-circle pill with a photo. */
@@ -164,15 +152,24 @@ body[framestack-theme="dark"] .wk-row,body[data-framer-theme="dark"] .wk-row,bod
 @media (max-width:1023px){
   .wk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wk-list>li{grid-column:span var(--s2,1)}
-  .rows.beside{--h:150px;grid-template-columns:minmax(0,1fr);gap:16px}
+  .wk-list.rows{--most:2;gap:36px 20px}
+  .wk-list.rows>li{flex-basis:calc(var(--n)*45%);max-width:calc(var(--n)*50%)}
+  .wk-end.three{display:none}
 }
 @media (max-width:640px){
   .wk-list{grid-template-columns:minmax(0,1fr)}
   .wk-h{font-size:clamp(56px,18.4vw,72px)}
   .wk-list>li{grid-column:auto}
-  .rows.pair{gap:30px}
-  .rows.beside{--h:112px;gap:14px}
-  .beside .wk-says{padding:0 4px 0 20px}.beside .wk-row .wk-name{font-size:18px;letter-spacing:-.01em;overflow-wrap:break-word}.beside .wk-about{display:none}.beside .wk-where{font-size:13px;line-height:1.25}
+  .wk-list.rows{gap:28px 14px}
+  .wk-says{padding:10px 2px 0}.wk-row .wk-name{font-size:20px;letter-spacing:-.01em}.wk-row .wk-about{font-size:14px;line-height:1.3;margin-top:3px}.wk-where{font-size:13px;line-height:1.3}
+  .rows.between{--h:min(112px,28vw);gap:14px}
+  .rows.between>li{--n:1;flex:0 0 100%;max-width:100%}
+  .between .wk-art{justify-content:space-between}
+  .between .wk-end{display:block;flex:0 0 var(--h)}.between .three{display:none}
+  .between .wk-says{position:absolute;inset:0 var(--h);display:flex;flex-direction:column;justify-content:center;padding:0 6px}
+  .between a.wk-says::after{inset:0 calc(-1*var(--h));border-radius:999px}
+  .between .wk-row .wk-name{font-size:clamp(15px,4.6vw,18px)}.between .wk-where{font-size:clamp(12px,3.4vw,13px)}.between .wk-row .wk-about{display:none}
+  .between .wk-go{right:calc(var(--h)*.146);width:22px}
   .wk-brief{display:inline}.wk-brief+.wk-long{display:none}
   .wk-pic.two img{width:100%}.wk-pic.two img+img{display:none}
   .wk-collage>picture img{object-fit:contain;object-position:50% 100%;background:#efe8de}
@@ -219,8 +216,9 @@ function card(p, i) {
   return `<li style="--s:${p.size || 1};--s2:${p.tablet || 1}"><${tag} class="wk-card wk-${esc(p.layout)}${p.collage ? " wk-collage" : ""}"${p.link ? ` href="${esc(site(p.link))}"` : ""} style="${colours(p)}${p.position ? `;--pos:${esc(p.position)}` : ""}${p.pad ? `;--pad:${esc(p.pad)}` : ""}">${words}${pic}${p.link ? GO : ""}</${tag}></li>`;
 }
 
-// The same projects as the gallery's capsule. The first circle is the thing itself, a 3D model where there is one, and the
+// The same projects in circles. The first circle is the thing itself, a 3D model where there is one, and the
 // second a photo, a film or a closer look ('pair' in data/work-page.json). A picture with corners fits whole in its circle.
+// A small card shows only one of them, the film if it has one and no model.
 function row(p) {
   const two = p.pair || {}, disc = (f, cls, vars = "") => `<span class="wk-disc ${cls}" style="${vars}"><img src="${src(f)}" alt="" loading="lazy" decoding="async"></span>`;
   const near = two.zoom ? `--zoom:${+two.zoom};--at:${esc(two.at || "50% 50%")}` : two.at ? `--pos:${esc(two.at)}` : "";
@@ -231,7 +229,8 @@ function row(p) {
   // The project's colour, deepened where small words in it would be too pale to read on the pill or the page.
   const d = p.colorDark || p.color, ink = `--t:${readableText(p.color, { on: PAGE.surface, target: AA.large })};--w:${readableText(p.color, { on: PAGE.surface })};--t-d:${readableText(d, { on: PILL_DARK, target: AA.large })};--w-d:${readableText(d, { on: PILL_DARK })}`;
   const tag = p.link ? "a" : "div";
-  return `<li><div class="wk-row" style="${ink}"><div class="wk-end one">${one}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></${tag}><div class="wk-end two">${other}${p.link ? GO_RIM : ""}</div></div></li>`;
+  const size = Math.min(p.size || 1, two.third ? 3 : 2), three = size > 2 ? `<div class="wk-end three">${disc(two.third, "whole", two.fit ? `--fit:${esc(two.fit)}` : "")}</div>` : "", hide = size > 1 ? "" : p.film && !p.model ? " only-two" : " only-one";
+  return `<li style="--s:${size}"><div class="wk-row${hide}" style="${ink}"><div class="wk-art"><div class="wk-end one">${one}</div><div class="wk-end two">${other}</div>${three}${p.link ? GO_RIM : ""}</div><${tag} class="wk-says"${p.link ? ` href="${esc(site(p.link))}"` : ""}><span class="wk-name" role="heading" aria-level="2">${esc(p.brief || p.title)}</span><span class="wk-about">${esc(p.about)}</span><span class="wk-where">${esc(p.school)}, ${esc(p.year)}</span></${tag}></div></li>`;
 }
 
 const LOOSE = "112%"; // the ceramics have air round them in their files
@@ -295,9 +294,9 @@ function cornerOf(file, fit) {
 const MEET = headset ? 1 : .68;
 // A window on Vision Pro has room to spare, so there the projects are far larger. ?vision shows that layout anywhere.
 const GRAND = headset || new URLSearchParams(location.search).has("vision");
-// The list is the gallery's capsules. ?list=beside puts a circle next to a pill, ?list=cards still shows the live page's cards.
+// The list is circles and pills. ?list=between is the phone's other version, ?list=cards still shows the live page's cards.
 const asked = new URLSearchParams(location.search).get("list"), rows = asked !== "cards";
-let listing = asked === "beside" ? "beside" : "pair";
+let listing = asked === "between" ? "between" : "pair";
 
 // How bright the dots are and how many of them stay, in percent. It starts as Kunal liked it. An address can set them
 // (?bright=85&dots=100) and a page can send kd-work-tune to change them.
@@ -479,7 +478,7 @@ export function renderWork(root, d) {
   const retune = e => {
     if (!root.isConnected) return removeEventListener("kd-work-tune", retune);
     setTune(e.detail || {});
-    if (rows && ["pair", "beside"].includes(e.detail?.list)) { list.classList.remove(listing); list.classList.add(listing = e.detail.list); }
+    if (rows && ["pair", "between"].includes(e.detail?.list)) { list.classList.remove(listing); list.classList.add(listing = e.detail.list); }
     if (gallery.children.length) thin(gallery);
   };
   addEventListener("kd-work-tune", retune);

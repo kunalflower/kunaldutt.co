@@ -1,6 +1,6 @@
 # 2D Design gallery
 
-This is a standalone page in the site's own code. It does not need a Framer page or component. After merge, its entry point is `https://kunalflower.github.io/kunaldutt.co/2d-design/`. The Work page links to `cases/2d-design/`.
+This is a standalone page in the site's own code. It does not need a Framer page or component. After merge, its entry point is `https://kunalflower.github.io/kunaldutt.co/2d-design/`. The Work page links to `/2ddesign`, a Framer page made on January 2 that loads `cases/2d-design/`, like the other case studies. Rainbow Bike has one too, `/rainbowbike`.
 
 The upload now contains 25 visually reviewed PNG exports in `cases/2d-design/`, with source-relative filenames, dates and SHA-256 hashes in `sources.json`. The original 16 were an initial selection, not the whole course. PNG text and EXIF chunks are omitted. Original pixels and color profiles are retained except for the large elevator export, resized with macOS sips to 1800 px on its long edge. Artboards are not cropped. Editable originals remain private.
 

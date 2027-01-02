@@ -25,6 +25,17 @@ const CSS = `
 .cs-clip{overflow:hidden;isolation:isolate;border-radius:calc(24px*var(--sq-k,1));corner-shape:var(--sq,round)}
 .cs-vid{max-width:640px;margin-left:auto!important;margin-right:auto!important}
 .cs-vid video{aspect-ratio:1;object-fit:cover}
+/* "cover_shape: circle" shows the cover clip as a circle with no controls on show. The poster stays until the clip really
+   plays, so an iPhone in Low Power Mode keeps the picture. As it first starts the page's color blooms, once, and the clip
+   comes in through it. Tapping the clip stops and starts it, and the keyboard finds a button. */
+.cs-vid.round{position:relative}
+.cs-vid.round .cs-clip{position:relative;aspect-ratio:1;border-radius:50%;corner-shape:round}
+.cs-vid.round :is(img,video){position:absolute;inset:0;height:100%;object-fit:cover;border-radius:0;transform:scale(1.14)} /* past the white the clip fades to, so the circle has an edge */
+.cs-vid.round video{opacity:0;transition:opacity .6s}.cs-vid.round video.on{opacity:1}
+.cs-vid.round.bloom .cs-clip::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--cs-c);pointer-events:none;animation:cs-clip-bloom 1.9s both}
+@keyframes cs-clip-bloom{0%{opacity:0;transform:scale(.3);animation-timing-function:cubic-bezier(.2,.7,.2,1)}40%{opacity:1;transform:none}55%{opacity:1;animation-timing-function:ease-in-out}100%{opacity:0}}
+.cs-pause{position:absolute;left:50%;bottom:4.5%;padding:10px 18px;transform:translateX(-50%);border:0;border-radius:999px;font:var(--fine);color:#044D7E;background:rgba(145,194,238,.8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.cs-pause:not(:focus-visible){opacity:0;pointer-events:none}
 .cs video.cs-film{aspect-ratio:1;background:#000}
 .cs-clip.film{max-width:720px;margin:0 auto}
 .cs video.cs-film::cue{font-family:"Jost KD",sans-serif;font-size:.9em;background:rgba(0,0,0,.55)}
@@ -40,6 +51,8 @@ const CSS = `
 .cs-figs.n2{grid-template-columns:1fr 1fr}.cs-figs.n3{grid-template-columns:repeat(3,1fr)}
 .cs-figs.n2 img,.cs-figs.n3 img{aspect-ratio:3/4;object-fit:cover}
 .cs-figs figure{margin:0}
+/* Posters and sheets keep their square corners, with a soft shadow. */
+.cs.gallery .cs-figs{gap:24px}.cs.gallery .cs-figs img{border-radius:0;box-shadow:2px 4px 14px rgba(0,0,0,.16)}
 @media (max-width:1100px){.cs-figs{margin-left:0;margin-right:0}}
 @media (max-width:640px){.cs-figs.n3{grid-template-columns:1fr 1fr}.cs-figs.n3 figure:first-child{grid-column:span 2}.cs-figs.n3 figure:first-child img{aspect-ratio:4/3}}
 .cs[data-ink] .cs-title{color:var(--cs-c)}
@@ -77,6 +90,8 @@ body[framestack-theme="dark"] .cs[data-body],body[data-framer-theme="dark"] .cs[
 body[framestack-theme="dark"] .cs[data-ink] .cs-story h2,body[data-framer-theme="dark"] .cs[data-ink] .cs-story h2{color:var(--cs-cd)}
 .cs-figs.whole{display:flex;align-items:flex-start}.cs-figs.whole figure{flex:1 1 0;min-width:0}
 .cs-figs.whole img{aspect-ratio:auto!important;height:auto;object-fit:contain!important}
+/* Study galleries keep each artboard readable on a phone. Other case pages keep their existing rows. */
+@media (max-width:640px){.cs.gallery .cs-figs.whole{flex-direction:column;gap:20px}.cs.gallery .cs-figs.whole figure{flex:none!important;width:100%}}
 .cs-story ul{font:var(--body);margin:0 0 1.1em;padding-left:1.1em}.cs-story li{margin:0 0 .4em;text-wrap:pretty}
 .cs-story a{color:var(--cs-c,inherit);text-decoration-thickness:1.5px;text-underline-offset:3px}
 /* Dark mode links: the project colour the engine checked on the dark page (--cs-ld), DESIGN.md rule 19. */
@@ -135,6 +150,22 @@ function video(src, alt, poster) {
   return `<div class="cs-clip"><video ${still ? "controls" : "autoplay"} muted loop playsinline preload="${still ? "none" : "auto"}"${poster ? ` poster="${esc(poster)}"` : ""} aria-label="${esc(alt)}"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(h264)}" type="video/mp4"></video></div>`;
 }
 
+// The same clip as a circle, see .cs-vid.round. playCircle() runs it.
+function circle(src, alt, poster) {
+  return `<div class="cs-clip"><img src="${esc(poster)}" alt="${esc(alt)}"><video muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="${esc(src)}" type='video/mp4; codecs="hvc1"'><source src="${esc(src.replace(/\.mp4$/i, "-h264.mp4"))}" type="video/mp4"></video></div><button class="cs-pause" type="button">Play</button>`;
+}
+function playCircle(box) {
+  const clip = box.querySelector("video"), button = box.querySelector("button"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const turn = () => clip.paused ? clip.play().catch(() => {}) : clip.pause(), label = () => { button.textContent = clip.paused ? "Play" : "Pause"; };
+  clip.muted = true; // Safari only starts a clip by itself when this is set here
+  clip.addEventListener("playing", () => { clip.classList.add("on"); if (!still) box.classList.add("bloom"); }, { once: true });
+  clip.addEventListener("play", label); clip.addEventListener("pause", label);
+  box.querySelector(".cs-clip").addEventListener("click", turn); button.addEventListener("click", turn);
+  // A busy phone can turn the first try down, so it asks a few more times.
+  const start = n => box.isConnected && clip.play().catch(() => { if (n) setTimeout(() => clip.paused && start(n - 1), 1500); });
+  if (!still) start(6);
+}
+
 // A short film with its own sound: "x.mp4#film". Nothing plays until the person presses play.
 // The poster is "x.jpg" and captions come from "x.vtt", off until the person turns them on in the player.
 function film(src, alt) {
@@ -155,12 +186,12 @@ export function renderCase(root, src, base) {
   const dk = darkRoles({ color: d.color, colorDark: d.color_dark, ink: d.ink, inkDark: d.ink_dark });
   const vars = [d.color && `--cs-c:${esc(d.color)};--cs-cd:${esc(dk.heading)};--cs-ld:${esc(dk.link)}`, d.ink && `--cs-i:${esc(d.ink)};--cs-id:${esc(dk.text)}`].filter(Boolean).join(";");
   const ink = (d.color ? " data-ink" : "") + (d.ink ? " data-body" : "") + (vars ? ` style="${vars}"` : "");
-  root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}"${ink}>
+  root.innerHTML = `<article class="cs${d.copy === "small" ? " small" : ""}${d.layout === "gallery" ? " gallery" : ""}"${ink}>
   ${Array.isArray(d.bloom) && d.bloom.length ? `<div class="cs-head"><div>` : ""}
   <h1 class="cs-title">${esc(d.title)}</h1>
   ${d.lede ? `<p class="cs-lede">${esc(d.lede)}</p>` : ""}
   ${Array.isArray(d.bloom) && d.bloom.length ? `</div><div class="cs-bloom" aria-hidden="true">${d.bloom.map((c, i) => `<i style="--c:${esc(c)};--a:${(360 / d.bloom.length) * i}deg;--i:${i}"></i>`).join("")}</div></div>` : ""}
-  ${d.cover && /\.mp4$/i.test(d.cover) ? `<figure class="cs-cover cs-vid">${video(new URL(d.cover, base).href, d.cover_alt || "", d.cover_poster && new URL(d.cover_poster, base).href)}</figure>` : d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
+  ${d.cover && /\.mp4$/i.test(d.cover) ? `<figure class="cs-cover cs-vid${d.cover_shape === "circle" ? " round" : ""}">${(d.cover_shape === "circle" ? circle : video)(new URL(d.cover, base).href, d.cover_alt || "", d.cover_poster && new URL(d.cover_poster, base).href)}</figure>` : d.cover ? `<figure class="cs-cover" style="margin-left:0;margin-right:0"><picture>${d.cover_phone ? `<source media="(max-width:640px)" srcset="${esc(new URL(d.cover_phone, base).href)}">` : ""}<img src="${esc(new URL(d.cover, base).href)}" alt="${esc(d.cover_alt || "")}"></picture></figure>` : ""}
   ${slides.length ? `<div class="cs-slides"><div class="cs-track">${slides.map(([u, a, fit], i) => `<figure><img src="${esc(new URL(u, base).href)}" alt="${esc(a)}"${fit ? ' class="fit"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(a)}</figcaption></figure>`).join("")}</div>
     <div class="cs-nav"><button type="button" aria-label="Previous">${chevron("left", "16")}</button><button type="button" aria-label="Next">${chevron("right", "16")}</button><span class="cs-count">1 / ${slides.length}</span></div></div>` : ""}
   ${Array.isArray(d.facts) ? `<dl class="cs-facts">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
@@ -169,6 +200,7 @@ export function renderCase(root, src, base) {
   // The colour engine gives this page's pill the project's hue at Ultra Blue's lightness and loudness
   // (assets/palette.js). No colour, or a grey one, keeps Ultra Blue. The pill drops it when the page goes.
   applyPill(root, { color: d.color, colorDark: d.color_dark });
+  const round = root.querySelector(".cs-vid.round"); if (round) playCircle(round);
   const ready = opticalHeadings(root); // every display heading, not just the title
   root.querySelectorAll(".cs-figs.whole img").forEach(img => {
     const fit = () => img.naturalWidth && (img.parentElement.style.flex = `${img.naturalWidth / img.naturalHeight} 1 0`);

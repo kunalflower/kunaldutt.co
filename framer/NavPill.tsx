@@ -72,6 +72,14 @@ const R_BTN = B / 2
 const R_PILL = R_BTN + PAD
 const BOTTOM = 32
 
+// Tools a page lends the menu. Only Work does so far (assets/work.js): a round button beside the pill that switches its view
+// (kd-page-views, answered with kd-page-view), and a search of the page (kd-page-search, kd-page-query).
+type PageViews = { views: { id: string; label: string; art: string }[]; now: string }
+type PageSearch = { on: boolean; label: string }
+// Vision Pro is picked by eye, so the pill is 1.5 times the size there (Kunal, 2027-01-01). It is the one Safari with both of these.
+const VISION_SIZE = 1.5
+const isVision = () => typeof window !== "undefined" && "HTMLModelElement" in window && "xr" in navigator && matchMedia("(any-pointer: coarse)").matches // Safari 27 on a Mac has the first two
+
 type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; tone?: "clear"; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }
 
@@ -484,6 +492,45 @@ export default function NavPill(props: Props) {
         // A short pause before swapping either way, so passing over a word on the way somewhere doesn't flip the panel.
         peekTimer.current = setTimeout(() => setPeek(label), label ? 140 : 350)
     }
+    const [tools, setTools] = useState<PageViews | null>(null)
+    const [find, setFind] = useState<PageSearch | null>(null)
+    const [words, setWords] = useState("") // typed in the page's own search
+    const [typing, setTyping] = useState(false)
+    const [zoom, setZoom] = useState(1)
+    const [narrow, setNarrow] = useState(false) // under 360 px
+    const [away, setAway] = useState(false) // the view button leaves while scrolling down and comes back on scroll up
+    useEffect(() => {
+        if (isVision()) setZoom(VISION_SIZE)
+        const onViews = (e: Event) => { const d = (e as CustomEvent).detail; setTools(d && d.views && d.views.length ? d : null) }
+        const onFind = (e: Event) => { const d = (e as CustomEvent).detail; setFind(d || null); if (!d) { setWords(""); setTyping(false) } }
+        window.addEventListener("kd-page-views", onViews)
+        window.addEventListener("kd-page-search", onFind)
+        window.dispatchEvent(new Event("kd-page-ask")) // the page may have been ready first
+        return () => {
+            window.removeEventListener("kd-page-views", onViews)
+            window.removeEventListener("kd-page-search", onFind)
+        }
+    }, [])
+    useEffect(() => {
+        if (!tools) return
+        let last = window.scrollY
+        const onScroll = () => {
+            const y = window.scrollY
+            if (y > last + 6 && y > 120) setAway(true)
+            else if (y < last - 6 || y < 120) setAway(false)
+            last = y
+        }
+        const onSize = () => setNarrow(window.innerWidth < 360)
+        onSize()
+        window.addEventListener("scroll", onScroll, { passive: true })
+        window.addEventListener("resize", onSize)
+        return () => {
+            window.removeEventListener("scroll", onScroll)
+            window.removeEventListener("resize", onSize)
+        }
+    }, [!!tools])
+    const finding = !!find && (find.on || !!words || typing)
+    const findFor = (text: string) => { setWords(text); window.dispatchEvent(new CustomEvent("kd-page-query", { detail: text })) }
     const [hidden, setHidden] = useState(false) // project pill hides while scrolling down
     // Tell the page, so things on the pill's line (Thoughts' back-to-top) can slide away with it.
     useEffect(() => {
@@ -756,7 +803,7 @@ export default function NavPill(props: Props) {
         pillW.current = to
         const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
         if (introJump.current) { introJump.current = false; return }
-        if (!from || Math.abs(from - to) < 2 || still || !el.animate) return
+        if (!from || Math.abs(from - to) < 2 || still || !el.animate || zoom !== 1) return
         el.style.overflow = "hidden"
         // The bar keeps the pill centred while its width animates, so it widens from the middle out.
         const a = el.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" })
@@ -764,7 +811,7 @@ export default function NavPill(props: Props) {
         for (const c of Array.from(el.children) as HTMLElement[]) {
             if (c.animate) c.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: "ease-out" })
         }
-    }, [open, searching, wide, stage])
+    }, [open, searching, wide, stage, finding, typing])
 
     // Project pages: the pill slides away while reading down and comes back on scroll up.
     useEffect(() => {
@@ -786,7 +833,7 @@ export default function NavPill(props: Props) {
     // Keep the pill and search field just above the keyboard instead of behind it.
     useEffect(() => {
         const vv = (window as any).visualViewport
-        if (!open || wide || !vv) {
+        if (!(open || typing) || wide || !vv) {
             setKb(0)
             setKbGap(0)
             setVvBox(null)
@@ -809,7 +856,7 @@ export default function NavPill(props: Props) {
             vv.removeEventListener("resize", onVV)
             vv.removeEventListener("scroll", onVV)
         }
-    }, [open, wide])
+    }, [open, wide, typing])
 
 
     // While the menu is open it behaves like a popup: the page behind can't be reached by Tab
@@ -960,8 +1007,28 @@ export default function NavPill(props: Props) {
     }
     const endSearch = () => { field.current && field.current.blur(); setSearching(false); setQuery("") }
     const stretch = open && searching
+    const roomy = wide || zoom !== 1
+    const tiny = narrow && !typing
+    // The view button sits this far from the edge, and the search leaves it room on both sides so the pill stays centred.
+    const sideGap = narrow ? "8px" : "max(16px, 3vw)"
+    const findWidth = `min(230px, ${100 / zoom}vw - ${typing && !wide ? "138px" : tools ? `2 * (${sideGap} / ${zoom} + ${B + PAD * 2 + 6}px) - ${(B + PAD * 2) * 2}px` : "150px"})`
+    const pageFind = (
+        <label className="np-find" style={{ ...btnBase, display: "flex", alignItems: "center", gap: roomy ? 8 : 5, height: B, boxSizing: "border-box", padding: roomy ? "0 12px" : "0 8px", borderRadius: R_BTN, cursor: "text", flex: "none", width: findWidth, background: fieldBg, color: blend ? "var(--np-ink)" : ink }}>
+            {tiny ? null : <span style={{ display: "flex", flex: "none" }}><Icon d={P.search} size={roomy ? 18 : 16} /></span>}
+            <input type="search" className="np-field" aria-label={find ? find.label : "Search"} value={words} placeholder={roomy && find ? find.label : "Search"} onChange={(e) => findFor(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onKeyDown={(e) => { if (e.key === "Escape") { findFor(""); e.currentTarget.blur() } }} enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} style={{ flex: 1, width: "100%", minWidth: 0, padding: 0, border: 0, background: "none", outline: "none", font: "inherit", fontSize: 17, color: "inherit" }} />
+        </label>
+    )
+    // The page's other view, as a round button on the pill's line, like the essays' up arrow (asked for by Kunal, 2027-01-01).
+    const next = tools && !isHome && !project && !open && !(typing && !wide) ? tools.views.find((v) => v.id !== tools.now) : undefined
+    const sideButton = next ? (
+        <div style={{ position: "fixed", right: sideGap, bottom: BOTTOM, zIndex: 2147483001, transform: away ? `translateY(${BOTTOM + (B + PAD * 2) * zoom + 32}px)` : "none", transition: "transform .35s cubic-bezier(.2,.8,.2,1)" }}>
+            <button type="button" className={`np-btn${blend ? " np-glass" : ""}`} aria-label={`Show as ${next.label.toLowerCase()}`} title={next.label} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setAway(false)} onClick={() => window.dispatchEvent(new CustomEvent("kd-page-view", { detail: next.id }))} style={{ ...btnBase, zoom: zoom === 1 ? undefined : zoom, display: "block", boxSizing: "border-box", width: B + PAD * 2, height: B + PAD * 2, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...(blend ? { background: "var(--np-fill)", boxShadow: "var(--np-rim)", WebkitBackdropFilter: "var(--np-bar)", backdropFilter: "var(--np-bar)" } : null) }}>
+                <span aria-hidden="true" style={chip}><span key={next.id} className="np-in" style={{ display: "block", width: 26, height: 26 }} dangerouslySetInnerHTML={{ __html: next.art }} /></span>
+            </button>
+        </div>
+    ) : null
     const pill = (
-        <div ref={pillEl} className={blend ? "np-glass" : undefined} style={{ pointerEvents: "auto", boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, transition: "background-color .25s", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...(blend ? { background: "var(--np-fill)", boxShadow: "var(--np-rim)", WebkitBackdropFilter: "var(--np-bar)", backdropFilter: "var(--np-bar)" } : null), ...font }}>
+        <div ref={pillEl} className={blend ? "np-glass" : undefined} style={{ pointerEvents: "auto", zoom: zoom === 1 ? undefined : zoom, transform: hidden && zoom !== 1 ? "translateY(100%)" : undefined, boxSizing: "border-box", width: stretch ? (wide ? 600 : "calc(100% - 32px)") : undefined, maxWidth: wide ? "calc(100% - 48px)" : 520, display: "flex", alignItems: "center", gap: PAD, padding: PAD, borderRadius: R_PILL, background: PILL_FILL, transition: "background-color .25s", boxShadow: "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", ...(blend ? { background: "var(--np-fill)", boxShadow: "var(--np-rim)", WebkitBackdropFilter: "var(--np-bar)", backdropFilter: "var(--np-bar)" } : null), ...font }}>
             {open ? (
                 <>
                     {!searching ? themeSwitch : null}
@@ -990,7 +1057,7 @@ export default function NavPill(props: Props) {
                     </A>
                     {stage < 2 ? null : isHome ? (
                         <A href={workHref} className={`np-chip np-btn${props.intro ? " np-in" : ""}`} style={word}>{sp("work", 400, 0, true)}</A>
-                    ) : (
+                    ) : finding ? pageFind : (
                         <button type="button" className={`np-chip np-btn${props.intro ? " np-in" : ""}`} onClick={() => setOpen(true)} aria-label={`You are on ${pageLabel}. Open menu`} style={{ ...word, ...on, ...bare }}>
                             {sp(pageLabel.toLowerCase(), 400, 0, true)}
                         </button>
@@ -1130,7 +1197,7 @@ export default function NavPill(props: Props) {
     const overlay = !open ? null : wide ? (
         <>
             <div onClick={close} aria-hidden="true" className="np-sheet" style={{ position: "fixed", inset: 0, background: blend ? "var(--np-scrim)" : dark ? "rgba(0,0,0,.35)" : "rgba(31,41,55,.18)", zIndex: 2147483000 }} />
-            <nav aria-label="Site menu" className="np-pop np-pane" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + B + PAD * 2 + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + B + PAD * 2 + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: blend ? "var(--np-panel)" : panelBg, color: ink, backdropFilter: blend ? "var(--np-soft)" : "blur(6px)", WebkitBackdropFilter: blend ? "var(--np-soft)" : "blur(6px)", boxShadow: blend ? "var(--np-rim)" : "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
+            <nav aria-label="Site menu" className="np-pop np-pane" style={{ position: "fixed", left: 0, right: 0, bottom: BOTTOM + (B + PAD * 2) * zoom + 12, margin: "0 auto", width: 1120, maxWidth: "calc(100% - 48px)", maxHeight: `calc(100vh - ${BOTTOM + (B + PAD * 2) * zoom + 36}px)`, overflowY: "auto", boxSizing: "border-box", padding: 8, borderRadius: R_PILL + 8, background: blend ? "var(--np-panel)" : panelBg, color: ink, backdropFilter: blend ? "var(--np-soft)" : "blur(6px)", WebkitBackdropFilter: blend ? "var(--np-soft)" : "blur(6px)", boxShadow: blend ? "var(--np-rim)" : "var(--shadow,2px 4px 12px rgba(0,0,0,.08))", display: "flex", flexDirection: "column", gap: 8, zIndex: 2147483000, ...font }}>
                 {deskPanel}
             </nav>
         </>
@@ -1138,7 +1205,7 @@ export default function NavPill(props: Props) {
         <>
             {/* Backdrop larger than the screen so a panned page never peeks out above the keyboard */}
             <div aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, top: "-100vh", bottom: "-100vh", background: blend ? (kb ? "var(--np-solid)" : "transparent") : sheetBg, zIndex: 2147482999 }} />
-            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet np-pane" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: blend ? (kb ? "var(--np-solid)" : "var(--np-sheet)") : sheetBg, ...(blend && !kb ? { WebkitBackdropFilter: "var(--np-soft)", backdropFilter: "var(--np-soft)" } : null), color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + (B + PAD * 2 + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
+            <nav ref={sheetEl} aria-label="Site menu" className="np-sheet np-pane" style={{ position: "fixed", left: 0, right: 0, top: vvBox ? vvBox[0] : 0, height: vvBox ? vvBox[1] : undefined, bottom: vvBox ? undefined : 0, background: blend ? (kb ? "var(--np-solid)" : "var(--np-sheet)") : sheetBg, ...(blend && !kb ? { WebkitBackdropFilter: "var(--np-soft)", backdropFilter: "var(--np-soft)" } : null), color: ink, padding: `${kb ? 24 : 60}px 24px ${(vvBox ? 10 : BOTTOM) + ((B + PAD * 2) * zoom + 24)}px`, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 20, zIndex: 2147483000, ...font }}>
                 {/* With the keyboard up there is no room for the big name: fold it away so the results show */}
                 <div style={{ flexShrink: 0, overflow: "hidden", maxHeight: kb || !nameSize ? 0 : nameSize * 2, opacity: kb || !nameSize ? 0 : 1, marginBottom: kb || !nameSize ? -20 : 0, transition: "max-height .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .3s ease" }}>{name}</div>
                 <div ref={scrollEl} className="np-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", display: "flex", flexDirection: "column" }}><div ref={listEl} style={{ marginTop: "auto" }}>{links(38, 1)}</div></div>
@@ -1164,6 +1231,7 @@ export default function NavPill(props: Props) {
                 <div ref={rootEl} className={blendClass} role={open ? "dialog" : undefined} aria-modal={open ? true : undefined} aria-label={open ? "Site menu" : undefined}>
                     {blendStyle}
                     {pillBar}
+                    {sideButton}
                     {overlay}
                     <div role="status" aria-live="polite" style={srOnly}>{open && searching && q ? (list.length ? `${list.length} result${list.length === 1 ? "" : "s"}` : "No results") : ""}</div>
                 </div>,

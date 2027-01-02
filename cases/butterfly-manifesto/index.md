@@ -6,6 +6,7 @@ color_dark: #F2A65A
 ink: #4F6B3C
 ink_dark: #BCD5A4
 cover: butterfly.mp4
+cover_shape: circle
 cover_poster: poster.jpg
 cover_alt: The paper butterfly on its white printed ring and pink acrylic base, its pleated milkweed wings slowly opening and closing.
 facts:

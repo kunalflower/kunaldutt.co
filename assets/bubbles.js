@@ -1,4 +1,4 @@
-// Baby Bubbles page renderer. Same building blocks as the About page: the site's type scale,
+// Little Bubbles page renderer. Same building blocks as the About page: the site's type scale,
 // its page/card/text colours and 24px cards. Content lives in data/bubbles.json.
 import { ROOT, esc, getJSON, loadType, opticalHeadings } from "./site.js?v=20261226c";
 import { reveal } from "./reveal.js?v=20261230a";
@@ -189,7 +189,7 @@ export function renderBubbles(root, d) {
 export const mountBubbles = root => reveal(root, async () => {
   const [, d] = await Promise.all([loadType(), getJSON("data/bubbles.json")]);
   const ready = renderBubbles(root, d);
-  // The pill wears Baby Bubbles' own colours exactly (sampled from the acrylic edges), light and dark.
+  // The pill wears Little Bubbles' own colours exactly (sampled from the acrylic edges), light and dark.
   applyPill(root, { color: d.color, colorDark: d.colorDark, mode: "project" });
   return { ready };
 });

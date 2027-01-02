@@ -1,11 +1,11 @@
 {
- "note": "Content for the Baby Bubbles page (bubbles/ now; bubbles.kunaldutt.co later). 'machines' lists every bubble machine: add one and it appears. Keep secrets out: no Worker URL, token or device IDs (this repo is public). Facts come from rainbow-bubbles-ar/DEVLOG.md.",
- "title": "Baby Bubbles",
+ "note": "Content for the Little Bubbles page (bubbles/ now; bubbles.kunaldutt.co later). 'machines' lists every bubble machine: add one and it appears. Keep secrets out: no Worker URL, token or device IDs (this repo is public). Facts come from rainbow-bubbles-ar/DEVLOG.md.",
+ "title": "Little Bubbles",
  "headline": "Seven days. 100 millimetres. Six ways to play.",
  "intro": "A bubble machine I built in a week. Inside a clear acrylic box 100 mm tall sit a blower and a slowly turning wand wheel, and an iPhone app, an Apple Watch and Siri drive it over the internet: pick a mood, breathe into your phone, or let your heartbeat set the bubbles.",
  "image": {
   "src": "baby.jpg",
-  "alt": "Baby Bubbles: a clear acrylic box with finger-jointed edges, a pink wand wheel and a blower inside, on a white table."
+  "alt": "Little Bubbles: a clear acrylic box with finger-jointed edges, a pink wand wheel and a blower inside, on a white table."
  },
  "status": "Major Studio 1 Prototype · Parsons School of Design · 2026",
  "machines": [
@@ -195,7 +195,7 @@
  },
  "ideas": {
   "title": "So many ideas…",
-  "intro": "At the midterm I put Baby Bubbles on the table next to everything it could become.",
+  "intro": "At the midterm I put Little Bubbles on the table next to everything it could become.",
   "words": [
    {
     "t": "A playful app",

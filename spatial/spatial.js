@@ -8,7 +8,7 @@ const CASES = new URL("../cases/", import.meta.url).href;
 const WORLDS = [
   { name: "Bubbles", color: "#2A62B8", blurb: "Machines that make bubbles, and everything they needed to work.", items: [
     { t: "Rainbow Bubbles", s: "Major Studio 1, 2026", href: "/rainbowbubbles", model: "bubble-machine", moods: true },
-    { t: "Baby Bubbles", s: "The seven-day prototype", href: "/babybubbles", model: "bubble-box" },
+    { t: "Little Bubbles", s: "The seven-day prototype", href: "/babybubbles", model: "bubble-box" },
     { t: "Rainbow Sensing", s: "The base, the radars, the fit", href: "/rainbowsensing", img: new URL("../sensing/plate.jpg", import.meta.url).href },
     { t: "Rainbow Maker", s: "Coming soon", soon: true },
   ]},

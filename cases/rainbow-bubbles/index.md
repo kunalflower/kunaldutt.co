@@ -19,7 +19,7 @@ Rainbow Bubbles notices when someone comes near and answers with light, mist and
 
 ## Okay… so we have so many ideas
 
-[Baby Bubbles](https://kunaldutt.co/babybubbles), the 100 mm box I built in a week, ended with a slide of everything it could become. Rainbow Bubbles is what happened when I picked the ones I couldn't stop thinking about.
+[Little Bubbles](https://kunaldutt.co/babybubbles), the 100 mm box I built in a week, ended with a slide of everything it could become. Rainbow Bubbles is what happened when I picked the ones I couldn't stop thinking about.
 
 %%ideas
 A playful app | #2C3983 | 1.1 | off
@@ -55,9 +55,9 @@ As a kid I didn't love Lego. It looked kind of ugly and aggressive, the boy toys
 
 ## The midterm
 
-Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. Baby Bubbles was my answer to that, and at the midterm I put it on the table and asked the studio where it should go next.
+Most bubble machines are an ugly closed box. You can't see how they work, and they work the same way for everyone. Little Bubbles was my answer to that, and at the midterm I put it on the table and asked the studio where it should go next.
 
-![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg) ![Laser cutting the Baby Bubbles box, a time lapse](laser-panels.mp4)
+![Presenting the next iteration next to the So many ideas slide](midterm.jpg) ![Bubbles in the park, the testing ground I kept coming back to](park.jpg) ![Laser cutting the Little Bubbles box, a time lapse](laser-panels.mp4)
 
 ## What I heard, and what changed
 

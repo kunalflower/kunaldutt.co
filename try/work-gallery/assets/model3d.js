@@ -7,7 +7,8 @@ const MODELS = new URL("../spatial/models/", import.meta.url).href;
 const VIEWER = new URL("vendor/model-viewer-4.4.0.min.js", import.meta.url).href;
 const native = "HTMLModelElement" in window;
 /** Vision Pro, the one Safari with WebXR. Its <model> has real depth, so it is worth keeping there. */
-export const headset = native && "xr" in navigator;
+// Safari 27 on a Mac has both too, so it also asks for a coarse pointer, which is how eyes and fingers count on the headset.
+export const headset = native && "xr" in navigator && matchMedia("(any-pointer:coarse)").matches;
 // AR Quick Look: iPhone, iPad and Vision Pro. Macs answer false.
 const quickLook = document.createElement("a").relList.supports("ar");
 // Where the viewer stands: turn, height, distance. tools/ar/poster.mjs takes the posters from the same place.

@@ -78,7 +78,7 @@ type PageViews = { views: { id: string; label: string; art: string }[]; now: str
 type PageSearch = { on: boolean; label: string }
 // Vision Pro is picked by eye, so the pill is 1.5 times the size there (Kunal, 2027-01-01). It is the one Safari with both of these.
 const VISION_SIZE = 1.5
-const isVision = () => typeof window !== "undefined" && "HTMLModelElement" in window && "xr" in navigator
+const isVision = () => typeof window !== "undefined" && "HTMLModelElement" in window && "xr" in navigator && matchMedia("(any-pointer: coarse)").matches // Safari 27 on a Mac has the first two
 
 type Item = { label: string; href?: string; aliases?: string[]; keywords?: string; tone?: "clear"; back?: string; backLabel?: string; hidden?: boolean; searchable?: boolean; pieces?: boolean; children?: Item[] }
 type Nav = { workHref?: string; sections: Item[]; projects: Item[] }

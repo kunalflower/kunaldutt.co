@@ -140,10 +140,14 @@ export async function render(el, text, options = {}) {
     el.style.fontVariantLigatures = "none"
     el.style.letterSpacing = "0"
     const multi = lines.length > 1
+    // Screen readers get the words whole, not letter by letter. A heading carries them as its label: a hidden second copy shows
+    // up twice in Safari's Reader and in spatial browsing on Vision Pro, which drop the page's styles.
+    const whole = String(text).replace(/\n/g, " "), heading = /^H[1-6]$/.test(el.tagName)
+    if (heading) el.setAttribute("aria-label", whole)
     el.innerHTML =
-        `<span style="${SR}">${esc(String(text).replace(/\n/g, " "))}</span>` +
+        (heading ? "" : `<span style="${SR}">${esc(whole)}</span>`) +
         `<span aria-hidden="true">${lines
             .map((l) => `<span${multi ? ' style="display:block"' : ""}>${l.map((x) => `<span style="letter-spacing:${x.em.toFixed(4)}em">${esc(x.c)}</span>`).join("")}</span>`)
-            .join("")}</span>`
+            .join(multi ? " " : "")}</span>`
     return lines
 }

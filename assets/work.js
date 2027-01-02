@@ -9,7 +9,7 @@ import { reveal } from "./reveal.js?v=20261230a";
 import { followDevice } from "./dark.js?v=20261230b";
 import { bubbles } from "./work-bubbles.js?v=20270104a";
 import { ringLabel, nameSize } from "./ring-label.js?v=20270101y";
-import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270105b";
+import { arButtonHTML, headset, modelHTML, watchModels } from "./model3d.js?v=20270102c";
 import { readableText, PAGE, AA } from "./palette.js?v=20261230a";
 
 const BLUE = "#91C2EE", INK = "#466F9D"; // Kunal Blue and Dark Blue
@@ -252,7 +252,7 @@ function row(p) {
 const LOOSE = "112%"; // the ceramics have air round them in their files
 const picture = (f, alt) => `<img src="${src(f)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-const stage = (p, whole = false) => modelHTML(p.model, p.title, { still: ROOT + (whole && p.stillWhole || p.still), clear: !headset, vision: true, whole }) + arButtonHTML(p.model, "wk-ar", CUBE);
+const stage = (p, whole = false) => modelHTML(p.model, p.title, { still: ROOT + (whole && p.stillWhole || p.still), clear: true, whole }) + arButtonHTML(p.model, "wk-ar", CUBE);
 
 function orb(p) {
   const name = ` data-name="${esc(p.brief || p.title)}" style="--t:${p.color};--say:${readableText(p.color, { on: PAGE.surface })};--say-d:${readableText(p.colorDark || p.color)}"`, vars = `${p.fit ? `--fit:${esc(p.fit)}` : ""}${p.focus ? `;--pos:${esc(p.focus)}` : ""}`, tag = p.link ? "a" : "div", href = p.link ? ` href="${esc(site(p.link))}"` : "";
@@ -305,9 +305,8 @@ function cornerOf(file, fit) {
   return line.length && tip > (x + y) * .88 ? `;--right:${(53.5 - x * 100).toFixed(1)}%;--foot:${(53.5 - y * 100).toFixed(1)}%` : "";
 }
 
-// How far apart a capsule's two circles are. The model stands partly in front of the photo. Vision Pro's own models can't
-// be see-through, so there the circles only touch.
-const MEET = headset ? 1 : .68;
+// How far apart a capsule's two circles are. The model stands partly in front of the photo.
+const MEET = .68;
 // A window on Vision Pro has room to spare, so there the projects are far larger. ?vision shows that layout anywhere.
 const GRAND = headset || new URLSearchParams(location.search).has("vision");
 // The list is circles and pills. ?list=grid is a strict grid and ?list=between the phone's other version, ?list=cards still shows the live page's cards.
@@ -334,7 +333,7 @@ function lay(list) {
   if (!w) return;
   const rand = mulberry(11), things = [...list.querySelectorAll("li")];
   const kinds = things.map(li => +(li.dataset.kind || 1));
-  list.classList.toggle("cover", !headset);
+  list.classList.add("cover");
   const g = bubbles(w, kinds, rand, { meet: MEET, grand: GRAND }, (i, size, step) => outlineOf(things[i], size, step), (i, size) => {
     const em = nameSize(size), foot = Math.max(...outlineOf(things[i], size, 0).map(p => p[1]));
     return { w: things[i].dataset.name.length * em * .52, h: em, y: foot + em * .2 }; // about what the letters take

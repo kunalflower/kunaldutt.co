@@ -3,6 +3,7 @@
  "title": "Little Bubbles",
  "headline": "Seven days. 100 millimetres. Six ways to play.",
  "intro": "A bubble machine I built in a week. Inside a clear acrylic box 100 mm tall sit a blower and a slowly turning wand wheel, and an iPhone app, an Apple Watch and Siri drive it over the internet: pick a mood, breathe into your phone, or let your heartbeat set the bubbles.",
+ "model": "bubble-box",
  "image": {
   "src": "baby.jpg",
   "alt": "Little Bubbles: a clear acrylic box with finger-jointed edges, a pink wand wheel and a blower inside, on a white table."

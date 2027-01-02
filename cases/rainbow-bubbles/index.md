@@ -17,6 +17,8 @@ facts:
 
 Rainbow Bubbles notices when someone comes near and answers with light, mist and bubbles. It's meant for spaces full of children, so I decided early that it would never use a camera. It senses presence, not faces.
 
+%%model bubble-machine | Rainbow Bubbles
+
 ## Okay… so we have so many ideas
 
 [Little Bubbles](https://kunaldutt.co/babybubbles), the 100 mm box I built in a week, ended with a slide of everything it could become. Rainbow Bubbles is what happened when I picked the ones I couldn't stop thinking about.

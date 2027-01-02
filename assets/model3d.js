@@ -83,7 +83,8 @@ export function acrylic(viewer, name) {
   }
   viewer[key].queueRender?.();
 }
-const arFile = src => `${src}${infoOf(src).ar ? "-ar" : ""}.usdz`;
+// Vision Pro's AR viewer gets the copy with stronger tints, because the others look washed out there.
+const arFile = src => `${src}${headset ? "-vision" : infoOf(src).ar ? "-ar" : ""}.usdz`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The picture part. Call watchModels() once it is on the page. `orbit: false` leaves turning the model to spatial CSS.
